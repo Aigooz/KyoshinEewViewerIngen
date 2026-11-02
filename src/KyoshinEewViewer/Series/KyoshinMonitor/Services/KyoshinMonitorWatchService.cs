@@ -1,0 +1,559 @@
+using KyoshinEewViewer.Core;
+using KyoshinEewViewer.Localization;
+using KyoshinEewViewer.Core.Models;
+using KyoshinEewViewer.Core.Models.KyoshinMonitorObservationPoint;
+using KyoshinEewViewer.Core.ShakeDetection;
+using KyoshinEewViewer.Series.KyoshinMonitor.Models;
+using KyoshinEewViewer.Series.KyoshinMonitor.Services.Eew;
+using KyoshinMonitorLib;
+using KyoshinMonitorLib.UrlGenerator;
+using Sentry;
+using SkiaSharp;
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Collections.Generic;
+using KyoshinEewViewer.Core.Models.EarthquakeReplay;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Sockets;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+
+namespace KyoshinEewViewer.Series.KyoshinMonitor.Services;
+
+public class KyoshinMonitorWatchService
+{
+	// 表示用画像の通信は震度・EEWの共有接続を占有しない。
+	private static readonly HttpClient DisplayImageClient = new(new SocketsHttpHandler
+	{
+		AutomaticDecompression = DecompressionMethods.All,
+		MaxConnectionsPerServer = 2,
+		ConnectTimeout = TimeSpan.FromSeconds(1),
+	}) { Timeout = TimeSpan.FromMilliseconds(1200) };
+	private static HttpClient? _httpClient;
+	private static WarmSocketPool? _socketPool;
+	private static HttpRequestDiagnostics? _httpDiagnostics;
+	private static readonly Lock _staticInitLock = new();
+
+	private static HttpClient HttpClient => _httpClient
+		?? throw new InvalidOperationException("HttpClient が初期化されていません。コンストラクタが先に呼ばれている必要があります。");
+
+	private static void EnsureStaticsInitialized(ILogger<KyoshinMonitorWatchService> logger)
+	{
+		if (_httpClient is not null) return;
+		lock (_staticInitLock)
+		{
+			if (_httpClient is not null) return;
+			_httpDiagnostics = new HttpRequestDiagnostics(logger);
+
+			var poolOptions = new WarmSocketPoolOptions();
+			var pool = new WarmSocketPool(
+				new DnsEndPoint("www.kmoni.bosai.go.jp", 80),
+				poolOptions,
+				logger, connectAsync: null, metrics: _httpDiagnostics.Metrics);
+			_socketPool = pool;
+
+			var handler = new SocketsHttpHandler()
+			{
+				AutomaticDecompression = DecompressionMethods.All,
+				MaxConnectionsPerServer = 1,
+				// 要求時の新規接続も背景補充と同じ期限で打ち切る。
+				ConnectTimeout = poolOptions.ConnectTimeout,
+				// サーバ負荷を最小化するため、切断は Connection: close に任せる
+				ConnectCallback = async (ctx, ct) =>
+				{
+					var socket = await pool.TakeAsync(ctx.DnsEndPoint, ct);
+					return new NetworkStream(socket, ownsSocket: true);
+				},
+			};
+
+			// 接続後の応答待ちを含む要求全体の期限は FetchTimeout で制御する。
+			_httpClient = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
+		}
+	}
+
+	/// <summary>ホストを管理する Series から、共有プールの稼働状態を反映する。</summary>
+	internal static void SetSocketPoolEnabled(bool enabled) => _socketPool?.SetEnabled(enabled);
+	internal static HttpMetricsSnapshot GetHttpMetrics() => _httpDiagnostics?.Metrics.GetSnapshot() ?? new();
+
+	private ILogger Logger { get; }
+	private KyoshinEewViewerConfiguration Config { get; }
+
+	/// <summary>
+	/// 取得遅延の警告を表示するまでの時間(取得間隔の2倍)
+	/// </summary>
+	private TimeSpan DelayWarningThreshold => TimeSpan.FromSeconds(Math.Max(Config.KyoshinMonitor.FetchFrequency, 1) * 2);
+
+	/// <summary>
+	/// 取得タイムアウト(警告表示閾値+8秒)。
+	/// サーバー負荷を抑えるため in-flight のリクエストは常に1本とし、これを超えるまで打ち切らずに
+	/// 遅延したレスポンスもそのまま処理する。超過時は接続が死んでいるとみなしてキャンセルし、接続ごと破棄する
+	/// </summary>
+	private TimeSpan FetchTimeout => DelayWarningThreshold + TimeSpan.FromSeconds(8);
+	private ObservationPointsUpdateService ObservationPointsUpdateService { get; }
+
+	private KyoshinMonitorLib.ApiResult.WebApi.Eew? LatestEew { get; set; }
+	private EewController EewController { get; }
+	private ShakeDetectionEngine ShakeDetectionEngine { get; }
+
+	private Stopwatch Stopwatch { get; } = Stopwatch.StartNew();
+	/// <summary>
+	/// タイムシフトなども含めた現在時刻
+	/// </summary>
+	public DateTime CurrentDisplayTime => LastElapsedDelayedTime + Stopwatch.Elapsed;
+	private DateTime LastElapsedDelayedTime { get; set; }
+	
+	public ObservationPointsFileHeader? PointsFileHeader { get; private set; }
+
+	public event Action<(DateTime time, RealtimeObservationPoint[] data, KyoshinEvent[] events)>? RealtimeDataUpdated;
+	public event Action<DateTime>? RealtimeDataParseProcessStarted;
+	public event Action<string>? WarningMessageUpdated;
+	/// <summary>
+	/// 画像取得成功時刻の比較で時刻ジャンプを検出した際に発火する
+	/// </summary>
+	public event Action<TimeSpan>? TimeJumpDetected;
+
+	private DateTime? _lastSuccessfulFetchTime;
+	private KyoshinMonitorOffsetAdjuster OffsetAdjuster { get; } = new();
+
+	public KyoshinMonitorWatchService(ILogger<KyoshinMonitorWatchService> logger, KyoshinEewViewerConfiguration config, EewController eewControlService, ObservationPointsUpdateService observationPointsUpdateService)
+	{
+		EnsureStaticsInitialized(logger);
+
+		Logger = logger;
+		EewController = eewControlService;
+		Config = config;
+		ObservationPointsUpdateService = observationPointsUpdateService;
+		ShakeDetectionEngine = new ShakeDetectionEngine(AppLog.Create<ShakeDetectionEngine>());
+	}
+
+	public async Task Initalize()
+	{
+		if (!TravelTimeTableService.IsInitialized)
+		{
+			Logger.LogInformation("走時表を準備しています。");
+			TravelTimeTableService.Initialize();
+			Logger.LogInformation("走時表を準備しました。");
+		}
+
+		if (ShakeDetectionEngine.Points == null)
+		{
+			Logger.LogInformation("観測点情報を読み込んでいます。");
+
+			// ObservationPointsUpdateServiceから観測点データを取得
+			var observationPoints = await ObservationPointsUpdateService.GetObservationPointsAsync();
+			PointsFileHeader = ObservationPointsUpdateService.CurrentHeader;
+
+			// RealtimeObservationPointを新規作成
+			var points = observationPoints
+				.Where(p => p is { Point: not null, IsSuspended: false })
+				.Select(p => new RealtimeObservationPoint(p))
+				.ToArray();
+
+			// ShakeDetectionEngineを初期化
+			ShakeDetectionEngine.Initialize(points);
+
+			Logger.LogInformation("観測点情報を読み込みました。表示対象: {Count}地点", points.Length);
+			// 震度画像の初回取得前から地点を表示できるよう、未観測状態で地図へ渡す。
+			RealtimeDataUpdated?.Invoke((DateTime.Now, points, []));
+		}
+		WarningMessageUpdated?.Invoke(LocalizedExtension.Get("MonitorFirstFetch"));
+	}
+
+	private bool IsRunning { get; set; }
+	public async Task TimerElapsed(DateTime time)
+	{
+		// 観測点が読み込みできていなければ処理しない
+		if (ShakeDetectionEngine.Points == null)
+			return;
+
+		// 時刻が変化したときのみ
+		if (LastElapsedDelayedTime != time)
+			Stopwatch.Restart();
+		LastElapsedDelayedTime = time;
+
+		// 通信量制限モードが有効であればその間隔以外のものについては処理しない
+		var hasConfirmedShakeDetect = ShakeDetectionEngine.KyoshinEvents.Any(e => e.IsConfirmed && e.Level >= Config.KyoshinMonitor.EventNotificationLevel);
+		if (Config.KyoshinMonitor.FetchFrequency > 1
+		 && (!EewController.Found || !Config.KyoshinMonitor.ForcefetchOnEew)
+		 && (!hasConfirmedShakeDetect || !Config.KyoshinMonitor.ForcefetchOnShakeDetect)
+		 && ((DateTimeOffset)time).ToUnixTimeSeconds() % Config.KyoshinMonitor.FetchFrequency != 0)
+			return;
+
+		// すでに処理中であれば戻る
+		if (IsRunning)
+			return;
+
+		// 無効化時はなにもしない
+		if (Config.KyoshinMonitor.ReceiveMode == KyoshinEewViewerConfiguration.KyoshinMonitorConfig.Mode.None)
+		{
+			RealtimeDataUpdated?.Invoke((time, [], []));
+			return;
+		}
+
+		IsRunning = true;
+		RealtimeDataParseProcessStarted?.Invoke(time);
+		var trans = SentrySdk.StartTransaction("kyoshin-monitor", "process");
+		var imageUrl = Config.KyoshinMonitor.ReceiveMode switch
+		{
+			KyoshinEewViewerConfiguration.KyoshinMonitorConfig.Mode.Kmoni => WebApiUrlGenerator.Generate(WebApiUrlType.RealtimeImg, time, RealtimeDataType.Shindo, false),
+			KyoshinEewViewerConfiguration.KyoshinMonitorConfig.Mode.Lmoni => LpgmWebApiUrlGenerator.Generate(LpgmWebApiUrlType.RealtimeImg, time, RealtimeDataType.Shindo, false),
+			_ => throw new InvalidOperationException("不明な受信モードです")
+		};
+		try
+		{
+			var displayMode = Config.KyoshinMonitor.DisplayMode;
+			var displayImageTask = FetchDisplayImageAsync(time, displayMode);
+			var pgaAlertTask = displayMode != KyoshinMonitorDisplayMode.Pga && ObservationAlertService.NeedsPga(Config)
+				? FetchDisplayImageAsync(time, KyoshinMonitorDisplayMode.Pga) : null;
+			// 画像をGET (タイムアウトまで打ち切らず、遅延データもそのまま処理する)
+			var offset = Config.Timer.Offset;
+			using var response = await OffsetAdjuster.FetchAsync(
+				Config.Timer, () => GetWithDelayWarningAsync(imageUrl, time));
+			if (response.StatusCode != HttpStatusCode.OK)
+			{
+				WarningMessageUpdated?.Invoke(response.StatusCode == HttpStatusCode.NotFound
+					? string.Format(
+						LocalizedExtension.Get(Config.Timer.Offset != offset ? "MonitorOffsetAdjusted" : "MonitorAdjustOffset"),
+						time.ToString("HH:mm:ss"))
+					: string.Format(LocalizedExtension.Get("MonitorHttpStatusError"), time.ToString("HH:mm:ss"), (int)response.StatusCode));
+				return;
+			}
+
+			// 画像取得成功時の時刻ジャンプ検出
+			if (_lastSuccessfulFetchTime is { } lastTime)
+			{
+				var gap = (time - lastTime).Duration();
+				var threshold = TimeSpan.FromSeconds(Math.Max(Config.KyoshinMonitor.FetchFrequency, 1) * 5);
+				if (gap >= threshold)
+				{
+					Logger.LogWarning("画像取得時刻のジャンプを検出しました: {TotalSeconds:F1}秒 ({LastTime:HH:mm:ss} -> {Time:HH:mm:ss})", gap.TotalSeconds, lastTime, time);
+					ResetHistories();
+					TimeJumpDetected?.Invoke(time - lastTime);
+				}
+			}
+			_lastSuccessfulFetchTime = time;
+
+			//画像から取得
+			byte[]? imageBytes = null;
+			using (var stream = await response.Content.ReadAsStreamAsync())
+			{
+				// 設定が有効な場合は画像データを保持
+				if (Config.KyoshinMonitor.SaveResponseOnHighMissingRate)
+				{
+					using var memoryStream = new MemoryStream();
+					await stream.CopyToAsync(memoryStream);
+					imageBytes = memoryStream.ToArray();
+
+					// Content-Lengthと実際のレスポンスサイズを比較
+					var contentLength = response.Content.Headers.ContentLength;
+					if (contentLength.HasValue && imageBytes.Length != contentLength.Value)
+					{
+						Logger.LogWarning("{Time:yyyy/MM/dd HH:mm:ss} レスポンスサイズが不一致です: Content-Length={ContentLength}, 実際のサイズ={ActualLength}", time, contentLength.Value, imageBytes.Length);
+					}
+
+					using var imageStream = new MemoryStream(imageBytes);
+					var bitmap = SKBitmap.Decode(imageStream);
+					if (bitmap != null)
+						using (bitmap)
+							ShakeDetectionEngine.ProcessImage(bitmap, time);
+				}
+				else
+				{
+					var bitmap = SKBitmap.Decode(stream);
+					if (bitmap != null)
+						using (bitmap)
+							ShakeDetectionEngine.ProcessImage(bitmap, time);
+				}
+			}
+
+			// 観測点の欠損率をチェック
+			if (ShakeDetectionEngine.Points is { } points)
+			{
+				var totalPoints = points.Length;
+				var missingPoints = points.Count(p => p.LatestIntensity == null);
+				var missingRate = (double)missingPoints / totalPoints;
+				if (missingRate >= 0.5)
+				{
+					Logger.LogWarning("{Time:yyyy/MM/dd HH:mm:ss} 観測点の欠損率が高くなっています: {MissingPoints}/{TotalPoints} ({MissingRate:P1})", time, missingPoints, totalPoints, missingRate);
+
+					// 設定が有効な場合はレスポンス画像を保存
+					if (Config.KyoshinMonitor.SaveResponseOnHighMissingRate && imageBytes != null)
+					{
+						try
+						{
+							var saveDirectory = Path.Combine(PlatformDirectories.ApplicationData, "HighMissingRateResponses");
+							Directory.CreateDirectory(saveDirectory);
+							var fileName = $"{time:yyyyMMdd_HHmmss}_{(int)Math.Floor(missingRate * 100):D2}.png";
+							var filePath = Path.Combine(saveDirectory, fileName);
+							await File.WriteAllBytesAsync(filePath, imageBytes);
+							Logger.LogInformation("レスポンス画像を保存しました: {FilePath}", filePath);
+						}
+						catch (Exception ex)
+						{
+							Logger.LogWarning(ex, "レスポンス画像の保存に失敗しました");
+						}
+					}
+				}
+			}
+
+			// 追加画像が遅れても主データの更新待ちは最大100msに抑える。
+			var additionalImages = pgaAlertTask == null ? (Task)displayImageTask : Task.WhenAll(displayImageTask, pgaAlertTask);
+			await Task.WhenAny(additionalImages, Task.Delay(100));
+			var displayBytes = displayImageTask.IsCompletedSuccessfully ? displayImageTask.Result : null;
+			using (var displayImage = DecodeDisplayImage(displayBytes))
+			{
+				var pgaBytes = pgaAlertTask is { IsCompletedSuccessfully: true } ? pgaAlertTask.Result : null;
+				using var pgaImage = DecodeDisplayImage(pgaBytes);
+				KyoshinMonitorDisplay.ApplyPgaImage(ShakeDetectionEngine.Points!, displayMode == KyoshinMonitorDisplayMode.Pga ? displayImage : pgaImage);
+				KyoshinMonitorDisplay.ApplyForecastImage(ShakeDetectionEngine.Points!, KyoshinMonitorDisplay.ShowsForecast(displayMode) ? displayImage : null);
+			}
+			if (Config.Eew.EnableKyoshinMonitor)
+			{
+				var eewResult = await GetEewInfo(time);
+				if (eewResult.IsSucceeded)
+					UpdateKyoshinMonitorEew(eewResult.Data, time);
+				else
+					Logger.LogWarning("{Time:yyyy/MM/dd HH:mm:ss} EEW情報の取得に失敗しました: {FailureReason}", time, eewResult.FailureReason);
+			}
+			// 確定済みイベントのみを送信
+			var confirmedEvents = ShakeDetectionEngine.KyoshinEvents.Where(e => e.IsConfirmed).ToArray();
+			RealtimeDataUpdated?.Invoke((time, ShakeDetectionEngine.Points!, confirmedEvents));
+
+			trans.Finish(SpanStatus.Ok);
+		}
+		catch (AggregateException ex)
+		{
+			WarningMessageUpdated?.Invoke(string.Format(LocalizedExtension.Get("MonitorFetchError"), time.ToString("HH:mm:ss")));
+			Logger.LogWarning(ex, "取得に失敗しました。");
+			trans.Finish(ex, SpanStatus.InternalError);
+		}
+		catch (TaskCanceledException ex)
+		{
+			WarningMessageUpdated?.Invoke(string.Format(LocalizedExtension.Get("MonitorFetchTimeout"), time.ToString("HH:mm:ss")));
+			Logger.LogWarning(ex, "取得にタイムアウトしました。");
+			trans.Finish(ex, SpanStatus.DeadlineExceeded);
+		}
+		catch (KyoshinMonitorException ex)
+		{
+			WarningMessageUpdated?.Invoke($"{time:HH:mm:ss} {ex.Message}");
+			Logger.LogWarning(ex, "取得にタイムアウトしました。");
+			trans.Finish(ex, SpanStatus.DeadlineExceeded);
+		}
+		catch (HttpRequestException ex)
+		{
+			WarningMessageUpdated?.Invoke(string.Format(LocalizedExtension.Get("MonitorHttpError"), time.ToString("HH:mm:ss")));
+			Logger.LogWarning(ex, "HTTPエラー");
+			trans.Finish(ex);
+		}
+		catch (Exception ex)
+		{
+			WarningMessageUpdated?.Invoke(string.Format(LocalizedExtension.Get("MonitorGenericError"), time.ToString("HH:mm:ss"), ex.Message));
+			Logger.LogWarning(ex, "汎用エラー");
+			trans.Finish(ex);
+		}
+		finally
+		{
+			IsRunning = false;
+		}
+	}
+
+	public void LoadImageForReplay(DateTime time, IReadOnlyDictionary<KyoshinMonitorImageReplayData.ImageType, byte[]>? images, string? eewJson)
+	{
+		// 観測点が読み込みできていなければ処理しない
+		if (ShakeDetectionEngine.Points == null)
+			return;
+
+		// 時刻ジャンプ検出
+		if (_lastSuccessfulFetchTime is { } lastTime)
+		{
+			var gap = (time - lastTime).Duration();
+			var threshold = TimeSpan.FromSeconds(Math.Max(Config.KyoshinMonitor.FetchFrequency, 1) * 5);
+			if (gap >= threshold)
+			{
+				Logger.LogWarning("リプレイ時刻のジャンプを検出しました: {TotalSeconds:F1}秒 ({LastTime:HH:mm:ss} -> {Time:HH:mm:ss})", gap.TotalSeconds, lastTime, time);
+				ResetHistories();
+				TimeJumpDetected?.Invoke(time - lastTime);
+			}
+		}
+		_lastSuccessfulFetchTime = time;
+
+		if (images != null)
+		{
+			using var bitmap = DecodeDisplayImage(images.GetValueOrDefault(KyoshinMonitorImageReplayData.ImageType.Shindo));
+			if (bitmap != null)
+				ShakeDetectionEngine.ProcessImage(bitmap, time);
+			else
+			{
+				ShakeDetectionEngine.ResetHistories();
+				foreach (var point in ShakeDetectionEngine.Points)
+					point.Update(null, null);
+			}
+		}
+		if (images != null)
+		{
+			using var pga = DecodeDisplayImage(images.GetValueOrDefault(KyoshinMonitorImageReplayData.ImageType.Pga));
+			using var forecast = DecodeDisplayImage(images.GetValueOrDefault(KyoshinMonitorImageReplayData.ImageType.EstShindo));
+			KyoshinMonitorDisplay.ApplyPgaImage(ShakeDetectionEngine.Points, pga);
+			KyoshinMonitorDisplay.ApplyForecastImage(ShakeDetectionEngine.Points, forecast);
+		}
+
+		if (!string.IsNullOrEmpty(eewJson) && Config.Eew.EnableKyoshinMonitor)
+		{
+			UpdateKyoshinMonitorEew(
+				JsonSerializer.Deserialize<KyoshinMonitorLib.ApiResult.WebApi.Eew>(json: eewJson),
+				time);
+		}
+		// 確定済みイベントのみを送信
+		var confirmedEvents = ShakeDetectionEngine.KyoshinEvents.Where(e => e.IsConfirmed).ToArray();
+		RealtimeDataUpdated?.Invoke((time, ShakeDetectionEngine.Points, confirmedEvents));
+	}
+
+	public void ResetHistories()
+	{
+		ShakeDetectionEngine.ResetHistories();
+		LatestEew = null;
+		_lastSuccessfulFetchTime = null;
+	}
+
+	private static SKBitmap? DecodeDisplayImage(byte[]? bytes)
+	{
+		if (bytes == null)
+			return null;
+		try { return SKBitmap.Decode(bytes); }
+		catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+		{
+			AppLog.Default.LogDebug(ex, "表示用画像をデコードできませんでした");
+			return null;
+		}
+	}
+
+	private async Task<byte[]?> FetchDisplayImageAsync(DateTime time, KyoshinMonitorDisplayMode mode)
+	{
+		if (mode != KyoshinMonitorDisplayMode.Pga && (!KyoshinMonitorDisplay.ShowsForecast(mode) || !EewController.Found))
+			return null;
+		try
+		{
+			var forecast = KyoshinMonitorDisplay.ShowsForecast(mode);
+			var url = Config.KyoshinMonitor.ReceiveMode == KyoshinEewViewerConfiguration.KyoshinMonitorConfig.Mode.Lmoni
+				? LpgmWebApiUrlGenerator.Generate(forecast ? LpgmWebApiUrlType.EstShindo : LpgmWebApiUrlType.RealtimeImg, time, RealtimeDataType.Pga, false)
+				: WebApiUrlGenerator.Generate(forecast ? WebApiUrlType.EstShindo : WebApiUrlType.RealtimeImg, time, RealtimeDataType.Pga, false);
+			using var response = await DisplayImageClient.GetAsync(url);
+			if (!response.IsSuccessStatusCode)
+				return null;
+			return await response.Content.ReadAsByteArrayAsync();
+		}
+		catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException)
+		{
+			Logger.LogDebug(ex, "表示用画像を取得できませんでした: {Time} {DisplayMode}", time, mode);
+			return null;
+		}
+	}
+
+	private void UpdateKyoshinMonitorEew(KyoshinMonitorLib.ApiResult.WebApi.Eew? eewData, DateTime time)
+	{
+		// 新しい情報の場合のみ更新を通知する
+		if (eewData?.ReportId != LatestEew?.ReportId ||
+			eewData?.ReportNum > LatestEew?.ReportNum)
+		{
+			// キャンセルの場合はキャンセル通知
+			if (string.IsNullOrEmpty(eewData?.ReportId))
+				EewController.Cancelled(null, time);
+			else
+				EewController.Update(
+					new Models.Eew
+					{
+						Source = EewSource.KyoshinMonitor,
+						DisplaySource = "強震モニタ",
+						Id = eewData.ReportId,
+						SerialNo = eewData.ReportNum ?? 0,
+						IsFinal = eewData.IsFinal ?? false,
+						MaxIntensity = eewData.Calcintensity ?? JmaIntensity.Error,
+						Hypocenter = new EewHypocenter()
+						{
+							OccurrenceTime = eewData.OriginTime ?? time,
+							Place = eewData.RegionName,
+							Location = eewData.Location,
+							Magnitude = eewData.Magunitude ?? 0,
+							Depth = eewData.Depth ?? 0,
+							IsTemporary = eewData.Depth == 10 && eewData.Magunitude is { } m && Math.Abs(m - 1.0) < 0.01,
+						},
+						ReceiveTime = eewData.ReportTime ?? time,
+						IsWarning = eewData.IsAlert,
+					}, time);
+		}
+		LatestEew = eewData;
+	}
+
+	/// <summary>
+	/// 遅延警告を表示しつつ GET する。
+	/// 新規 TCP 接続が張りにくい環境 (MAP-E など) では確立済みの keep-alive 接続が貴重なため、
+	/// <see cref="FetchTimeout"/> までリクエストを打ち切らず、遅延したレスポンスもそのまま処理できるようにする
+	/// </summary>
+	private async Task<HttpResponseMessage> GetWithDelayWarningAsync(string url, DateTime time)
+	{
+		var timeout = FetchTimeout;
+		using var trace = _httpDiagnostics?.Begin(url, timeout);
+		using var timeoutCts = new CancellationTokenSource(timeout);
+		try
+		{
+			var responseTask = HttpClient.GetAsync(url, timeoutCts.Token);
+			if (await Task.WhenAny(responseTask, Task.Delay(DelayWarningThreshold)) != responseTask)
+			{
+				trace?.MarkDelayed();
+				WarningMessageUpdated?.Invoke(string.Format(LocalizedExtension.Get("MonitorFetchDelayed"), time.ToString("HH:mm:ss")));
+			}
+			var response = await responseTask;
+			trace?.Complete(response);
+			return response;
+		}
+		catch (Exception ex)
+		{
+			trace?.Fail(ex, timeoutCts.IsCancellationRequested);
+			// 使用中の接続は HttpClient が閉じる。別の待機接続は次回の死活確認に任せる。
+			throw;
+		}
+	}
+
+	private async Task<EewFetchResult> GetEewInfo(DateTime time)
+	{
+		var url = Config.KyoshinMonitor.ReceiveMode switch
+		{
+			KyoshinEewViewerConfiguration.KyoshinMonitorConfig.Mode.Kmoni => WebApiUrlGenerator.Generate(WebApiUrlType.EewJson, time),
+			KyoshinEewViewerConfiguration.KyoshinMonitorConfig.Mode.Lmoni => LpgmWebApiUrlGenerator.Generate(LpgmWebApiUrlType.EewJson, time),
+			_ => throw new InvalidOperationException("不明な受信モードです")
+		};
+		try
+		{
+			using var response = await GetWithDelayWarningAsync(url, time);
+			if (!response.IsSuccessStatusCode)
+				return EewFetchResult.Failed($"HTTP {(int)response.StatusCode} {response.StatusCode}");
+			return EewFetchResult.Succeeded(JsonSerializer.Deserialize<KyoshinMonitorLib.ApiResult.WebApi.Eew>(await response.Content.ReadAsStringAsync()));
+		}
+		catch (TaskCanceledException ex)
+		{
+			return EewFetchResult.Failed("Request Timeout: " + url, ex);
+		}
+		catch (HttpRequestException ex)
+		{
+			return EewFetchResult.Failed("HTTP Error: " + url, ex);
+		}
+		catch (JsonException ex)
+		{
+			return EewFetchResult.Failed("Invalid JSON: " + url, ex);
+		}
+	}
+
+	private record EewFetchResult(bool IsSucceeded, KyoshinMonitorLib.ApiResult.WebApi.Eew? Data, string FailureReason)
+	{
+		public static EewFetchResult Succeeded(KyoshinMonitorLib.ApiResult.WebApi.Eew? data)
+			=> new(true, data, "");
+
+		public static EewFetchResult Failed(string reason, Exception? exception = null)
+			=> new(false, null, exception == null ? reason : $"{reason} ({exception.Message})");
+	}
+}

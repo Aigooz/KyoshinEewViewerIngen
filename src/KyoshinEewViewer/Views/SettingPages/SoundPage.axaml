@@ -1,0 +1,113 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 xmlns:vm="using:KyoshinEewViewer.ViewModels"
+			 xmlns:svc="using:KyoshinEewViewer.Services"
+			 xmlns:converter="using:KyoshinEewViewer.Converters"
+			 xmlns:ui="using:FluentAvalonia.UI.Controls"
+			 xmlns:loc="using:KyoshinEewViewer.Localization"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="400"
+             x:Class="KyoshinEewViewer.Views.SettingPages.SoundPage"
+			 x:DataType="vm:SettingWindowViewModel" x:CompileBindings="True">
+	<UserControl.Styles>
+		<Style Selector="Label">
+			<Setter Property="Foreground" Value="{DynamicResource MainForegroundColor}" />
+		</Style>
+		<Style Selector="TextBlock">
+			<Setter Property="VerticalAlignment" Value="Center" />
+			<Setter Property="TextWrapping" Value="Wrap" />
+		</Style>
+		<Style Selector="ui|FASettingsExpander">
+			<Setter Property="Margin" Value="10,3,10,0" />
+		</Style>
+		<Style Selector="ScrollViewer">
+			<Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+		</Style>
+		<Style Selector="TabItem:selected /template/ Border">
+			<Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
+		</Style>
+	</UserControl.Styles>
+	<Panel x:Name="AudioConfig">
+		<ScrollViewer>
+			<StackPanel>
+				<ui:FASettingsExpander Header="{loc:Localized SoundGlobalVolume}">
+					<ui:FASettingsExpander.IconSource>
+						<ui:FAFontIconSource Glyph="&#xf028;" FontFamily="{StaticResource IconFont}" />
+					</ui:FASettingsExpander.IconSource>
+					<ui:FASettingsExpander.Footer>
+						<Grid ColumnDefinitions="auto,auto,*" Margin="0,5" MinWidth="300">
+						<ToggleButton IsChecked="{Binding Config.Audio.IsMuted}" Grid.Column="0" Width="40" Height="32" Padding="8" ToolTip.Tip="{loc:Localized SoundMute}">
+								<ui:FASymbolIcon Symbol="{Binding Config.Audio.IsMuted, Converter={x:Static converter:BoolToStringConverter.VolumeIcon}}" FontSize="18" />
+							</ToggleButton>
+							<TextBlock Text="{Binding Config.Audio.GlobalVolume, StringFormat={}{0:P0}}" Width="50" TextAlignment="Right" Grid.Column="1" IsEnabled="{Binding !Config.Audio.IsMuted}" />
+							<Slider Value="{Binding Config.Audio.GlobalVolume}" Grid.Column="2" Minimum="0" Maximum="1" TickFrequency=".01" IsSnapToTickEnabled="True" Margin="5,-10" IsEnabled="{Binding !Config.Audio.IsMuted}" />
+						</Grid>
+					</ui:FASettingsExpander.Footer>
+				</ui:FASettingsExpander>
+				<ui:FASettingsExpander Header="{loc:Localized SoundShowMainWindowMuteButton}">
+					<ui:FASettingsExpander.IconSource>
+						<ui:FASymbolIconSource Symbol="SlideShow" />
+					</ui:FASettingsExpander.IconSource>
+					<ui:FASettingsExpander.Footer>
+						<ToggleSwitch IsChecked="{Binding Config.Audio.ShowMuteButtonInMainWindow}" />
+					</ui:FASettingsExpander.Footer>
+				</ui:FASettingsExpander>
+				<ItemsControl ItemsSource="{Binding RegisteredSounds}" Margin="10,0">
+					<ItemsControl.Styles>
+						<Style Selector="Expander">
+							<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+							<Setter Property="Padding" Value="5" />
+						</Style>
+					</ItemsControl.Styles>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:SoundConfigViewModel">
+                            <Expander IsExpanded="True" Margin="0,5">
+                                <Expander.Header>
+                                    <TextBlock Text="{Binding Category.LocalizedDisplayName}" />
+                                </Expander.Header>
+                                <ItemsControl ItemsSource="{Binding Sounds}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="svc:Sound">
+                                                    <Expander IsExpanded="{Binding Config.Enabled}">
+                                                <Expander.Header>
+                                                    <CheckBox Grid.Column="0" IsChecked="{Binding Config.Enabled}" Content="{Binding LocalizedDisplayName}" />
+                                                </Expander.Header>
+                                                <StackPanel>
+                                                    <Grid ColumnDefinitions="auto,*,auto,auto">
+										<TextBlock Text="{loc:Localized SoundVolumeLabel}" Grid.Column="0" />
+                                                        <Slider Value="{Binding Config.Volume}" Minimum="0" Maximum="1" TickFrequency=".01" IsSnapToTickEnabled="True" Grid.Column="1" Margin="5,-10" />
+                                                        <TextBlock Text="{Binding Config.Volume, StringFormat={}{0:P0}}" Width="50" Grid.Column="2" />
+                                                        <CheckBox IsChecked="{Binding Config.AllowMultiPlay}" Grid.Column="3" Margin="5,0,0,0">
+										<TextBlock Text="{loc:Localized SoundAllowOverlap}" />
+                                                        </CheckBox>
+                                                    </Grid>
+                                                    <Grid ColumnDefinitions="*,auto,auto">
+                                                        <TextBox Text="{Binding Config.FilePath}" />
+                                                        <Button Command="{Binding #AudioConfig.((vm:SettingWindowViewModel)DataContext).OpenSoundFile}" CommandParameter="{Binding Config}" Grid.Column="1" VerticalAlignment="Stretch" Width="30" Margin="5,0,0,0" Padding="5">
+                                                            <ui:FASymbolIcon Symbol="Folder" />
+                                                        </Button>
+                                                        <Button Command="{Binding PlayFromGui}" Grid.Column="2" VerticalAlignment="Stretch" Width="30" Padding="5" Margin="5,0,0,0">
+                                                            <ui:FASymbolIcon Symbol="Play" />
+                                                        </Button>
+                                                    </Grid>
+                                                    <TextBlock Text="{Binding LocalizedDescription}" />
+                                                </StackPanel>
+                                            </Expander>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Expander>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+				</ItemsControl>
+			</StackPanel>
+		</ScrollViewer>
+		<Panel IsVisible="{Binding !IsSoundActivated}" Background="{DynamicResource DockTitleBackgroundColor}">
+			<StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+				<TextBlock Text="{loc:Localized SoundUnavailable}" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" Margin="10" />
+				<TextBlock Text="{loc:Localized SoundUnavailableDescription}" HorizontalAlignment="Center" />
+			</StackPanel>
+		</Panel>
+	</Panel>
+</UserControl>

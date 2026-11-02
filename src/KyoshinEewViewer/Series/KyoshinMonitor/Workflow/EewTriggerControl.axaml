@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+		     xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             xmlns:wf="clr-namespace:KyoshinEewViewer.Series.KyoshinMonitor.Workflow;assembly=KyoshinEewViewer"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:DataType="wf:EewTrigger" x:CompileBindings="True"
+             x:Class="KyoshinEewViewer.Series.KyoshinMonitor.Workflow.EewTriggerControl">
+    <StackPanel>
+        <TextBlock Text="{loc:Localized EewTriggerIntensityMagnitude}" FontWeight="Bold" />
+        <TextBlock Text="{loc:Localized EewTriggerIntensityMagnitudeDescription}" FontSize="12" Foreground="{DynamicResource SubForegroundColor}" />
+        <StackPanel Orientation="Horizontal" Margin="5,5,0,0">
+            <TextBlock Text="{loc:Localized EewTriggerMaximumIntensity}" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{x:Static wf:EewTrigger.ShindoNames}" SelectedValue="{Binding Intensity}" SelectedValueBinding="{ReflectionBinding Key}" DisplayMemberBinding="{ReflectionBinding Value.Value}" />
+            <CheckBox Content="{loc:Localized EewTriggerIncludeGreater}" IsChecked="{Binding IncludeGreaterIntensity}" Margin="8,0,0,0" VerticalAlignment="Center" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="5,5,0,0"
+                    ToolTip.Tip="{loc:Localized EewTriggerAssumedHypocenterNote}">
+            <TextBlock Text="{loc:Localized EewTriggerMagnitude}" VerticalAlignment="Center" />
+            <NumericUpDown Value="{Binding Magnitude}" Minimum="0" Maximum="9.9" Increment="0.1" FormatString="0.0" Width="140" />
+            <TextBlock Text="{loc:Localized IntensityAtLeastSuffix}" VerticalAlignment="Center" Margin="4,0,0,0" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="5,5,0,5">
+            <RadioButton Content="{loc:Localized EewTriggerBothAnd}" IsChecked="{Binding UseAndCondition}" />
+            <RadioButton Content="{loc:Localized EewTriggerEitherOr}" IsChecked="{Binding !UseAndCondition}" Margin="10,0,0,0" />
+        </StackPanel>
+        <TextBlock Text="{loc:Localized EewTriggerAnnouncementUpdate}" FontWeight="Bold" />
+        <TextBlock Text="{loc:Localized EewTriggerAnnouncementUpdateDescription}" FontSize="12" Foreground="{DynamicResource SubForegroundColor}" />
+        <WrapPanel Margin="5,0">
+            <CheckBox Content="{loc:Localized EewTriggerNew}" IsChecked="{Binding New}" />
+            <CheckBox Content="{loc:Localized EewTriggerContinue}" IsChecked="{Binding Continue}" />
+            <CheckBox Content="{loc:Localized EewTriggerMoreAccurate}" IsChecked="{Binding UpdateWithMoreAccurate}"
+                      ToolTip.Tip="{loc:Localized EewTriggerMoreAccurateTooltip}" />
+            <CheckBox Content="{loc:Localized EewTriggerFinal}" IsChecked="{Binding Final}" />
+            <CheckBox Content="{loc:Localized EewTriggerCancel}" IsChecked="{Binding Cancel}" />
+        </WrapPanel>
+        <WrapPanel Margin="5,0">
+            <CheckBox Content="{loc:Localized EewTriggerNewWarning}" IsChecked="{Binding NewWarning}"
+                      ToolTip.Tip="{loc:Localized EewTriggerDmdataWarningTooltip}" />
+            <CheckBox Content="{loc:Localized EewTriggerContinueWarning}" IsChecked="{Binding ContinueWarning}"
+                      ToolTip.Tip="{loc:Localized EewTriggerDmdataWarningTooltip}" />
+            <CheckBox Content="{loc:Localized EewTriggerCancelWarning}" IsChecked="{Binding CancelWarning}"
+                      ToolTip.Tip="{loc:Localized EewTriggerDmdataWarningTooltip}" />
+        </WrapPanel>
+        <TextBlock Text="{loc:Localized EewTriggerChanges}" FontWeight="Bold" />
+        <TextBlock Text="{loc:Localized EewTriggerChangesDescription}" FontSize="12" Foreground="{DynamicResource SubForegroundColor}" />
+        <WrapPanel Margin="5,0">
+            <CheckBox Content="{loc:Localized EewTriggerWarningReached}" IsChecked="{Binding WarningLevelReached}"
+                      ToolTip.Tip="{loc:Localized EewTriggerWarningReachedTooltip}" />
+            <CheckBox Content="{loc:Localized EewTriggerIntensityIncrease}" IsChecked="{Binding IncreaseInIntensity}"
+                      ToolTip.Tip="{loc:Localized EewTriggerIntensityChangeTooltip}" />
+            <CheckBox Content="{loc:Localized EewTriggerIntensityDecrease}" IsChecked="{Binding DecreaseInIntensity}"
+                      ToolTip.Tip="{loc:Localized EewTriggerIntensityChangeTooltip}" />
+        </WrapPanel>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,347 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:KyoshinEewViewer.CustomControl;assembly=KyoshinEewViewer.CustomControl"
+             xmlns:conv="clr-namespace:KyoshinEewViewer.Series.KyoshinMonitor.Converters;assembly=KyoshinEewViewer"
+             xmlns:b="clr-namespace:KyoshinEewViewer.Behaviors;assembly=KyoshinEewViewer"
+             xmlns:local="clr-namespace:KyoshinEewViewer.Series.KyoshinMonitor;assembly=KyoshinEewViewer"
+             xmlns:models="clr-namespace:KyoshinEewViewer.Series.KyoshinMonitor.Models;assembly=KyoshinEewViewer"
+             xmlns:controlSeries="clr-namespace:KyoshinEewViewer.Series.KyoshinMonitor.Controls;assembly=KyoshinEewViewer"
+             xmlns:root="clr-namespace:KyoshinEewViewer;assembly=KyoshinEewViewer"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="1000" FontFamily="{DynamicResource MainFont}" FontSize="14"
+             Foreground="{DynamicResource MainForegroundColor}"
+             x:Class="KyoshinEewViewer.Series.KyoshinMonitor.KyoshinMonitorView"
+             x:DataType="local:IKyoshinMonitorDisplay" x:CompileBindings="True"
+             root:BoundsObserver.ObservedBounds="{Binding ViewRect, Mode=OneWayToSource}">
+    <UserControl.Resources>
+        <conv:AccuracyDetailToStringConverter x:Key="AccuracyDetailToStringConverter" />
+    </UserControl.Resources>
+    <Interaction.Behaviors>
+        <root:BoundsObserver ObservedBounds="{Binding ViewRect}" />
+    </Interaction.Behaviors>
+
+    <Grid ColumnDefinitions="*,auto" RowDefinitions="*,auto">
+        <!-- 配色例 -->
+        <Border IsVisible="{Binding ShowColorSample}" Background="{DynamicResource DockTitleBackgroundColor}" Height="250" Width="62" Margin="5" Padding="0,2,0,7" CornerRadius="4" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+            <Grid RowDefinitions="20,*">
+                <TextBlock IsVisible="{Binding IsRealtimeIntensityMode}" Text="{Binding IntensityLegendTitle}" FontWeight="Bold" FontSize="10" Foreground="{DynamicResource SubForegroundColor}" VerticalAlignment="Top" HorizontalAlignment="Center" />
+                <TextBlock IsVisible="{Binding IsForecastDisplay}" Text="{loc:Localized MonitorForecastLegendTitle}" FontWeight="Bold" FontSize="10" Foreground="{DynamicResource SubForegroundColor}" HorizontalAlignment="Center" />
+                <TextBlock IsVisible="{Binding IsPgaMode}" Text="PGA (gal)" FontWeight="Bold" FontSize="10" Foreground="{DynamicResource SubForegroundColor}" HorizontalAlignment="Center" />
+                <Rectangle IsVisible="{Binding !IsForecastDisplay}" Grid.Row="1" Margin="5,0,0,0" HorizontalAlignment="Left" Width="10">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                            <LinearGradientBrush.GradientStops>
+                                <GradientStop Offset="0" Color="#aa0000"/>
+                                <GradientStop Offset=".1" Color="#f50000"/>
+                                <GradientStop Offset=".2" Color="#ff4400"/>
+                                <GradientStop Offset=".3" Color="#ff9000"/>
+                                <GradientStop Offset=".4" Color="#ffdd00"/>
+                                <GradientStop Offset=".5" Color="#ffff00"/>
+                                <GradientStop Offset=".6" Color="#bdff0c"/>
+                                <GradientStop Offset=".7" Color="#3ffa36"/>
+                                <GradientStop Offset=".8" Color="#00d08b"/>
+                                <GradientStop Offset=".9" Color="#0048fa"/>
+                                <GradientStop Offset="1" Color="#0000cd"/>
+                            </LinearGradientBrush.GradientStops>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Grid IsVisible="{Binding IsForecastDisplay}" Grid.Row="1" Margin="5,0,2,0" ColumnDefinitions="10,*" RowDefinitions="*,*,*,*,*,*,*,*,*,*">
+                    <Grid.Styles>
+                        <Style Selector="TextBlock">
+                            <Setter Property="Grid.Column" Value="1" />
+                            <Setter Property="FontSize" Value="11" />
+                            <Setter Property="VerticalAlignment" Value="Center" />
+                            <Setter Property="Margin" Value="5,0,0,0" />
+                            <Setter Property="Foreground" Value="{DynamicResource SubForegroundColor}" />
+                        </Style>
+                    </Grid.Styles>
+                    <Rectangle Fill="{DynamicResource Int7Background}" />
+                    <TextBlock Text="7" />
+                    <Rectangle Grid.Row="1" Fill="{DynamicResource Int6UpperBackground}" />
+                    <TextBlock Grid.Row="1" Text="6+" />
+                    <Rectangle Grid.Row="2" Fill="{DynamicResource Int6LowerBackground}" />
+                    <TextBlock Grid.Row="2" Text="6-" />
+                    <Rectangle Grid.Row="3" Fill="{DynamicResource Int5UpperBackground}" />
+                    <TextBlock Grid.Row="3" Text="5+" />
+                    <Rectangle Grid.Row="4" Fill="{DynamicResource Int5LowerBackground}" />
+                    <TextBlock Grid.Row="4" Text="5-" />
+                    <Rectangle Grid.Row="5" Fill="{DynamicResource Int4Background}" />
+                    <TextBlock Grid.Row="5" Text="4" />
+                    <Rectangle Grid.Row="6" Fill="{DynamicResource Int3Background}" />
+                    <TextBlock Grid.Row="6" Text="3" />
+                    <Rectangle Grid.Row="7" Fill="{DynamicResource Int2Background}" />
+                    <TextBlock Grid.Row="7" Text="2" />
+                    <Rectangle Grid.Row="8" Fill="{DynamicResource Int1Background}" />
+                    <TextBlock Grid.Row="8" Text="1" />
+                    <Rectangle Grid.Row="9" Fill="{DynamicResource Int0Background}" />
+                    <TextBlock Grid.Row="9" Text="0" />
+                </Grid>
+                <Grid IsVisible="{Binding IsRealtimeIntensityMode}" Grid.Row="1" Margin="5,0,2,0" RowDefinitions="1,*,1,*,1,*,1,*,1,*,1,*,1,*,1,*,1,*,1,*,1" ColumnDefinitions="15,*">
+                    <Grid.Styles>
+                        <Style Selector="TextBlock">
+                            <Setter Property="FontSize" Value="11" />
+                            <Setter Property="Margin" Value="3,-9,0,0" />
+                            <Setter Property="Grid.Column" Value="1" />
+                            <Setter Property="Foreground" Value="{DynamicResource SubForegroundColor}" />
+                            <Setter Property="ClipToBounds" Value="false" />
+                        </Style>
+                        <Style Selector="Rectangle">
+                            <Setter Property="Fill" Value="{DynamicResource DockBackgroundColor}" />
+                        </Style>
+                    </Grid.Styles>
+                    <Rectangle Height="1" />
+                    <TextBlock Text="7" />
+                    <Rectangle Grid.Row="2" Height="1" />
+                    <TextBlock Grid.Row="2" Text="6" />
+                    <Rectangle Grid.Row="4" Height="1" />
+                    <TextBlock Grid.Row="4" Text="5" />
+                    <Rectangle Grid.Row="6" Height="1" />
+                    <TextBlock Grid.Row="6" Text="4" />
+                    <Rectangle Grid.Row="8" Height="1" />
+                    <TextBlock Grid.Row="8" Text="3" />
+                    <Rectangle Grid.Row="10" Height="1" />
+                    <TextBlock Grid.Row="10" Text="2" />
+                    <Rectangle Grid.Row="12" Height="1" />
+                    <TextBlock Grid.Row="12" Text="1" />
+                    <Rectangle Grid.Row="14" Height="1" />
+                    <TextBlock Grid.Row="14" Text="0" />
+                    <Rectangle Grid.Row="16" Height="1" />
+                    <TextBlock Grid.Row="16" Text="-1" />
+                    <Rectangle Grid.Row="18" Height="1" />
+                    <TextBlock Grid.Row="18" Text="-2" />
+                    <Rectangle Grid.Row="20" Height="1" />
+                    <TextBlock Grid.Row="20" Text="-3" />
+                </Grid>
+                <Grid IsVisible="{Binding IsPgaMode}" Grid.Row="1" Margin="20,0,2,0" RowDefinitions="1,*,1,*,1,*,1,*,1,*,1">
+                    <Grid.Styles>
+                        <Style Selector="TextBlock">
+                            <Setter Property="FontSize" Value="10" />
+                            <Setter Property="Margin" Value="2,-7,0,0" />
+                            <Setter Property="Foreground" Value="{DynamicResource SubForegroundColor}" />
+                        </Style>
+                    </Grid.Styles>
+                    <TextBlock Text="1000" />
+                    <TextBlock Grid.Row="2" Text="100" />
+                    <TextBlock Grid.Row="4" Text="10" />
+                    <TextBlock Grid.Row="6" Text="1" />
+                    <TextBlock Grid.Row="8" Text="0.1" />
+                    <TextBlock Grid.Row="10" Text="0.01" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- 左上情報 -->
+        <StackPanel root:BoundsObserver.ObservedBounds="{Binding WidgetRect, Mode=OneWayToSource}"
+                    Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Interaction.Behaviors>
+                <root:BoundsObserver ObservedBounds="{Binding WidgetRect}" />
+            </Interaction.Behaviors>
+
+            <Border Background="{DynamicResource DockTitleBackgroundColor}" Width="300" CornerRadius="4" Margin="5,5,5,0" Padding="0,-1,0,0">
+                <StackPanel>
+                    <StackPanel Margin="5,2" HorizontalAlignment="Center">
+                        <Panel VerticalAlignment="Center">
+                            <Panel.Styles>
+                                <Style Selector="StackPanel.replay">
+                                    <Setter Property="TextElement.Foreground" Value="{DynamicResource EmphasisForegroundColor}" />
+                                </Style>
+                            </Panel.Styles>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                        Classes.replay="{Binding CurrentInformationHost.IsReplay}">
+                                <TextBlock Text="{Binding CurrentInformationHost.CurrentDisplayTime, Mode=OneWay, StringFormat={}{0:yyyy-MM-dd}}" FontSize="18" Margin="0,0,0,4" VerticalAlignment="Bottom" />
+                                <TextBlock Text="{Binding CurrentInformationHost.CurrentDisplayTime, Mode=OneWay, StringFormat={}{0:HH:mm:ss}}" FontSize="32" FontWeight="Bold" Margin="5,-2,5,0" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Spacing="5"
+                                        Classes.replay="{Binding CurrentInformationHost.IsReplay}">
+                                <TextBlock FontSize="14" Text="{loc:Localized MonitorDisplayTime}" Foreground="{DynamicResource SubForegroundColor}" />
+                                <TextBlock IsVisible="{Binding CurrentInformationHost.IsReplay}" ToolTip.Tip="{Binding CurrentInformationHost.ReplayDescription}" Text="&#xf1da;" Classes="icon" FontSize="10" Foreground="{DynamicResource SubForegroundColor}" VerticalAlignment="Center" />
+                                <TextBlock IsVisible="{Binding CurrentInformationHost.IsWorking}" Text="&#xf017;" Classes="icon" FontSize="10" Foreground="{DynamicResource SubForegroundColor}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Panel>
+                        <UniformGrid Margin="5,-5,0,0" Rows="1" TextElement.Foreground="{DynamicResource SubForegroundColor}">
+                            <UniformGrid.Styles>
+                                <Style Selector="StackPanel.disconnected">
+                                    <Setter Property="TextElement.Foreground" Value="{DynamicResource EmphasisForegroundColor}" />
+                                    <Setter Property="ToolTip.Tip" Value="{loc:Localized MonitorWebSocketDisconnected}" />
+                                </Style>
+                            </UniformGrid.Styles>
+                            <StackPanel Orientation="Horizontal" IsVisible="{Binding CurrentInformationHost.IsSignalNowEewReceiving}" ToolTip.Tip="{loc:Localized MonitorSignalNowReceivingTooltip}" ToolTip.ShowDelay="0">
+                                <TextBlock Text="&#xf09e;" Classes="icon" FontSize="11" VerticalAlignment="Center" />
+                                <TextBlock FontSize="9" Margin="3,0" Text="SignalNowProfessional" VerticalAlignment="Bottom" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" IsVisible="{Binding CurrentInformationHost.DmdataReceiving}" VerticalAlignment="Top" HorizontalAlignment="Left"
+                                        Classes.disconnected="{Binding CurrentInformationHost.DmdataDisconnected}">
+                                <TextBlock IsVisible="{Binding !CurrentInformationHost.DmdataDisconnected}" Text="&#xf09e;" Classes="icon" FontSize="11" VerticalAlignment="Center" />
+                                <TextBlock IsVisible="{Binding CurrentInformationHost.DmdataDisconnected}" Text="&#xf127;" Classes="icon" FontSize="11" VerticalAlignment="Center" />
+                                <TextBlock FontSize="11" Margin="3,0" Text="DM-D.S.S" ToolTip.Tip="{loc:Localized MonitorDmdataReceivingTooltip}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" IsVisible="{Binding CurrentInformationHost.DmdataWarningOnlyReceiving}" VerticalAlignment="Top" HorizontalAlignment="Left"
+                                        Classes.disconnected="{Binding CurrentInformationHost.DmdataDisconnected}">
+                                <TextBlock IsVisible="{Binding !CurrentInformationHost.DmdataDisconnected}" Text="&#xf09e;" Classes="icon" FontSize="11" VerticalAlignment="Center" />
+                                <TextBlock IsVisible="{Binding CurrentInformationHost.DmdataDisconnected}" Text="&#xf127;" Classes="icon" FontSize="11" VerticalAlignment="Center" />
+                                <TextBlock FontSize="11" Margin="3,0" Text="{loc:Localized MonitorDmdataWarningOnly}" ToolTip.Tip="{loc:Localized MonitorDmdataWarningReceivingTooltip}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" IsVisible="{Binding CurrentInformationHost.AxisReceiving}" VerticalAlignment="Top" HorizontalAlignment="Left"
+                                        Classes.disconnected="{Binding CurrentInformationHost.AxisDisconnected}">
+                                <TextBlock IsVisible="{Binding !CurrentInformationHost.AxisDisconnected}" Text="&#xf09e;" Classes="icon" FontSize="11" VerticalAlignment="Center" />
+                                <TextBlock IsVisible="{Binding CurrentInformationHost.AxisDisconnected}" Text="&#xf127;" Classes="icon" FontSize="11" VerticalAlignment="Center" />
+                                <TextBlock FontSize="11" Margin="3,0" Text="AXIS" ToolTip.Tip="{loc:Localized MonitorAxisReceivingTooltip}" />
+                            </StackPanel>
+                        </UniformGrid>
+                    </StackPanel>
+                    <TextBlock IsVisible="{Binding CurrentInformationHost.AllEewSourceFailed}" Text="{loc:Localized MonitorNoEewSource}" FontSize="18" HorizontalAlignment="Center" Foreground="{DynamicResource EmphasisForegroundColor}" />
+                </StackPanel>
+            </Border>
+            <Button Name="DisplayModeButton" Width="300" MinHeight="34" Margin="5,5,5,0" Padding="8,5"
+                    HorizontalContentAlignment="Stretch" ToolTip.Tip="{loc:Localized MonitorDisplayData}">
+                <Button.Flyout>
+                    <MenuFlyout>
+                        <MenuItem Header="{loc:Localized MonitorModePga}" ToggleType="Radio" IsChecked="{Binding IsPgaMode, Mode=OneWay}" Command="{Binding SelectPgaMode}" />
+                        <MenuItem Header="{loc:Localized MonitorModeRealtimeIntensity}" ToggleType="Radio" IsChecked="{Binding IsRealtimeIntensityMode, Mode=OneWay}" Command="{Binding SelectRealtimeIntensityMode}" />
+                        <MenuItem Header="{loc:Localized MonitorModeMeasuredAndForecast}" ToggleType="Radio" IsChecked="{Binding IsMeasuredAndForecastMode, Mode=OneWay}" Command="{Binding SelectMeasuredAndForecastMode}" />
+                        <MenuItem Header="{loc:Localized MonitorModeForecast}" ToggleType="Radio" IsChecked="{Binding IsForecastMode, Mode=OneWay}" Command="{Binding SelectForecastMode}" />
+                    </MenuFlyout>
+                </Button.Flyout>
+                <Grid ColumnDefinitions="20,*,16">
+                    <TextBlock Classes="icon" Text="&#xf5fd;" VerticalAlignment="Center" FontSize="13" />
+                    <TextBlock Grid.Column="1" Text="{Binding DisplayModeName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="2" Classes="icon" Text="&#xf107;" VerticalAlignment="Center" />
+                </Grid>
+            </Button>
+            <TextBlock Text="{Binding DisplayDataStatus}" Width="290" Margin="10,3,10,0" FontSize="11" TextWrapping="Wrap"
+                       Foreground="{DynamicResource SubForegroundColor}"
+                       IsVisible="{Binding DisplayDataStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <ItemsControl ItemsSource="{Binding DisplayEews}" Width="300" Margin="5" HorizontalAlignment="Left">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="models:Eew">
+                        <controlSeries:EewPanel Margin="0,0,0,5" ShowAccuracy="{Binding $parent[UserControl].((local:IKyoshinMonitorDisplay)DataContext).ShowEewAccuracy}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <controlSeries:ShakeDetectedRegionPanel
+                Regions="{Binding CurrentInformationHost.ShakeDetectedRegions}"
+                Level="{Binding CurrentInformationHost.ShakeDetectedLevel}"
+                Width="300" MaxHeight="300" Margin="5,0,5,5" HorizontalAlignment="Left">
+                <controlSeries:ShakeDetectedRegionPanel.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="CurrentInformationHost.ShowShakeDetectedPanel" />
+                        <Binding Path="!DisplayEews.Length" />
+                    </MultiBinding>
+                </controlSeries:ShakeDetectedRegionPanel.IsVisible>
+            </controlSeries:ShakeDetectedRegionPanel>
+        </StackPanel>
+
+        <Border CornerRadius="4" Margin="5"
+                IsVisible="{Binding CurrentInformationHost.WarningMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                Background="{DynamicResource WarningBackgroundColor}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xf071;" Foreground="{DynamicResource WarningForegroundColor}" Margin="5,0,0,0"
+                           VerticalAlignment="Center" FontSize="15" Classes="icon" />
+                <TextBlock Text="{Binding CurrentInformationHost.WarningMessage}" Margin="0,0,5,0" TextWrapping="WrapWithOverflow"
+                           TextTrimming="CharacterEllipsis" Foreground="{DynamicResource WarningForegroundColor}"
+                           VerticalAlignment="Center" MaxWidth="400" Height="20" FontSize="14" />
+            </StackPanel>
+        </Border>
+
+        <Border IsVisible="{Binding IsReplayFileActive}"
+                Grid.Row="1" Grid.ColumnSpan="2"
+                HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="5"
+                Padding="7,4" CornerRadius="4"
+                Background="{DynamicResource DockTitleBackgroundColor}"
+                BorderBrush="{DynamicResource DockBackgroundColor}" BorderThickness="1">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="6" MinWidth="340">
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" MinWidth="86">
+                    <TextBlock Text="{Binding ReplayFileInformationHost.PlaybackRangeText}"
+                               FontSize="11" HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding ReplayFileInformationHost.HistoricalReplayAvailableFrames, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=HistoricalReplayFrameCount}"
+                               IsVisible="{Binding ReplayFileInformationHost.HasHistoricalReplayFrames}"
+                               FontSize="9" Foreground="{DynamicResource SubForegroundColor}" HorizontalAlignment="Center" />
+                </StackPanel>
+                <Slider Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding ReplayFileInformationHost.PlaybackPosition, Mode=TwoWay}"
+                        IsEnabled="{Binding ReplayFileInformationHost.CanControlPlayback}"
+                        VerticalAlignment="Center" MinWidth="130" />
+                <ComboBox Grid.Column="2" Width="72" VerticalAlignment="Center"
+                          ItemsSource="{Binding ReplayFileInformationHost.PlaybackSpeeds}"
+                          SelectedItem="{Binding ReplayFileInformationHost.SelectedPlaybackSpeed}"
+                          IsEnabled="{Binding ReplayFileInformationHost.CanControlPlayback}"
+                          ToolTip.Tip="{loc:Localized PlaybackSpeedTooltip}"
+                          ToolTip.ShowDelay="0">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding StringFormat={}{0:0.0}x}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Grid.Column="3" Width="34" Height="32" Padding="0"
+                        IsEnabled="{Binding ReplayFileInformationHost.CanControlPlayback}"
+                        Command="{Binding ReplayFileInformationHost.TogglePlaybackCommand}"
+                        ToolTip.Tip="{Binding ReplayFileInformationHost.PlaybackButtonTooltip}"
+                        ToolTip.ShowDelay="0">
+                    <TextBlock Text="{Binding ReplayFileInformationHost.PlaybackButtonIcon}"
+                               FontFamily="{StaticResource IconFont}" FontSize="14" />
+                </Button>
+                <Button Grid.Column="4" Width="34" Height="32" Padding="0"
+                        Command="{Binding ReturnToRealtimeCommand}"
+                        ToolTip.Tip="{Binding ReplayExitTooltip}"
+                        ToolTip.ShowDelay="0">
+                    <TextBlock Text="{Binding ReplayExitIcon}" Classes="icon" />
+                </Button>
+            </Grid>
+        </Border>
+
+        <Border IsVisible="{Binding ReplayFileInformationHost.IsHistoricalReplay}"
+                Grid.Column="1" Width="300" Margin="5" Padding="8,6"
+                Background="{DynamicResource DockTitleBackgroundColor}">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,*" RowSpacing="6">
+                <TextBlock Text="{Binding ReplayFileInformationHost.HistoricalReplayModeLabel}"
+                           FontWeight="Bold" Foreground="{DynamicResource EmphasisForegroundColor}"
+                           TextWrapping="Wrap" />
+                <TextBlock Grid.Row="1" Text="{Binding ReplayFileInformationHost.HistoricalReplaySummary}"
+                           Foreground="{DynamicResource SubForegroundColor}"
+                           TextWrapping="Wrap" />
+                <TextBlock Grid.Row="2" Text="{Binding ReplayFileInformationHost.HistoricalReplayDataSummary}"
+                           Foreground="{DynamicResource SubForegroundColor}" FontSize="11" TextWrapping="Wrap" />
+                <StackPanel Grid.Row="3" Spacing="2">
+                    <TextBlock Text="{loc:Localized HistoricalReplayCurrentMaximumPga}" FontSize="12" />
+                    <TextBlock Name="ReplayMaximumPga" Text="{Binding ReplayFileInformationHost.ReplayMaximumPga}" FontSize="15" FontWeight="Bold" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Grid.Row="4" Spacing="2">
+                    <TextBlock Text="{Binding ReplayFileInformationHost.ReplayIntensityHeading}" FontSize="12" TextWrapping="Wrap" />
+                    <TextBlock Name="ReplayMaximumIntensity" Text="{Binding ReplayFileInformationHost.ReplayMaximumIntensity}" FontSize="15" FontWeight="Bold" TextWrapping="Wrap" />
+                </StackPanel>
+                <TextBlock Grid.Row="5" Text="{Binding ReplayFileInformationHost.ReplayStationCoverage}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource SubForegroundColor}" />
+                <Grid Grid.Row="6" ColumnDefinitions="*,80,62" ColumnSpacing="8">
+                    <TextBlock Text="{loc:Localized HistoricalReplayStationName}" FontSize="11" />
+                    <TextBlock Grid.Column="1" Text="PGA (gal)" FontSize="11" HorizontalAlignment="Right" />
+                    <TextBlock Grid.Column="2" Text="{loc:Localized HistoricalReplayStationIntensity}" FontSize="11" HorizontalAlignment="Right" />
+                </Grid>
+                    <ScrollViewer Grid.Row="7" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding ReplayFileInformationHost.StationWaveformReadings}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="models:StationWaveformReading">
+                                    <Grid ColumnDefinitions="*,80,62" Margin="0,3" ColumnSpacing="8">
+                                        <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Name}" TextTrimming="CharacterEllipsis" FontSize="12" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Value}" HorizontalAlignment="Right" FontSize="12" />
+                                        <TextBlock Grid.Column="2" Text="{Binding IntensityValue}" HorizontalAlignment="Right" FontSize="12" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <Border IsVisible="{Binding ReplayFileInformationHost.IsHistoricalReplayLoading}"
+                HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="5,0,5,54"
+                Padding="8,4" CornerRadius="4" Background="{DynamicResource DockTitleBackgroundColor}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+                <ProgressBar IsIndeterminate="True" Width="80" Height="5" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding ReplayFileInformationHost.HistoricalReplayLoadingText}" FontSize="12" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

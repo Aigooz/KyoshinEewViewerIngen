@@ -1,0 +1,298 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:KyoshinEewViewer.ViewModels"
+        xmlns:loc="using:KyoshinEewViewer.Localization"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:cc="using:KyoshinEewViewer.CustomControl"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+        x:Class="KyoshinEewViewer.Views.DebugWindow"
+        x:DataType="vm:DebugWindowViewModel" x:CompileBindings="True"
+
+        MinWidth="800" MinHeight="500"
+        Width="1100" Height="760"
+        FontSize="14"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource TitleBackgroundColor}"
+        Foreground="{DynamicResource MainForegroundColor}"
+        FontFamily="{DynamicResource MainFont}"
+        FontWeight="Regular"
+        Icon="/Assets/logo.ico"
+		Title="{Binding SimulationWindowTitle}">
+
+	<TabControl SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
+		<TabItem Header="{loc:Localized DebugInteractiveSimulationTab}">
+			<Grid RowDefinitions="Auto,Auto,Auto,*" Margin="10">
+				<Border Grid.Row="0" Padding="10" Background="{DynamicResource CardBackgroundColor}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1" CornerRadius="4">
+					<StackPanel Spacing="8">
+						<Grid ColumnDefinitions="Auto,100,Auto,100,Auto,85,Auto,85" ColumnSpacing="6" RowDefinitions="Auto,Auto" RowSpacing="6">
+							<TextBlock Text="纬度" VerticalAlignment="Center"/><TextBox Grid.Column="1" Text="{Binding SimulationLatitude}"/>
+							<TextBlock Grid.Column="2" Text="经度" VerticalAlignment="Center"/><TextBox Grid.Column="3" Text="{Binding SimulationLongitude}"/>
+							<TextBlock Grid.Column="4" Text="矩震级 M" VerticalAlignment="Center"/><TextBox Grid.Column="5" Text="{Binding SimulationMagnitude}"/>
+							<TextBlock Grid.Column="6" Text="深度 km" VerticalAlignment="Center"/><TextBox Grid.Column="7" Text="{Binding SimulationDepth}"/>
+							<TextBlock Grid.Row="1" Text="发震时刻" VerticalAlignment="Center"/><TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding SimulationOriginTime}" PlaceholderText="yyyy-MM-dd HH:mm:ss"/>
+							<CheckBox Grid.Row="1" Grid.Column="4" Grid.ColumnSpan="3" Content="断层机制为海域逆断层" IsChecked="{Binding SimulationOffshoreReverseFault}" VerticalAlignment="Center"/>
+							<Button Grid.Row="1" Grid.Column="7" Content="计算" Command="{Binding CalculateSimulationCommand}"/>
+						</Grid>
+						<TextBlock Text="{Binding SimulationError}" Foreground="#D64545" TextWrapping="Wrap"/>
+					</StackPanel>
+				</Border>
+				<StackPanel Grid.Row="1" Margin="0,8" Spacing="3">
+					<TextBlock Text="{Binding SimulationMetadata}" FontWeight="Bold"/>
+					<TextBlock Text="{Binding SimulationRupture}"/>
+					<TextBlock Text="矩震级 M 是事件规模；震度是各站点的摇晃强度。表中为 MMI 近似值（非日本气象厅震度阶级）：日本 Si–Midorikawa PGA 衰减 + USGS ShakeMap 实现的 Worden et al. (2012) MMI 转换（WGRW12）。这是快速混合估算，不是完整 ShakeMap GMPE；未考虑场地放大，结果不作官方预报。海啸到时与波高为简化经验估算，不含海底地形。" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SubForegroundColor}"/>
+					<TextBlock Text="{Binding SimulationTsunamiMessage}" TextWrapping="Wrap" FontWeight="Bold"/>
+				</StackPanel>
+				<Border Grid.Row="2" Margin="0,0,0,8" Padding="8" Background="{DynamicResource CardBackgroundColor}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1" CornerRadius="3">
+					<Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+						<Button Grid.Column="0" Content="播放" Command="{Binding PlaySimulationCommand}" IsVisible="{Binding !IsSimulationPlaying}"/>
+						<Button Grid.Column="0" Content="暂停" Command="{Binding PauseSimulationCommand}" IsVisible="{Binding IsSimulationPlaying}"/>
+						<Button Grid.Column="1" Content="重播" Command="{Binding RestartSimulationCommand}"/>
+						<TextBlock Grid.Column="2" Text="{Binding SimulationTimeText}" VerticalAlignment="Center" MinWidth="230"/>
+						<Slider Grid.Column="3" Minimum="0" Maximum="{Binding SimulationDurationSeconds}" Value="{Binding SimulationSeconds, Mode=TwoWay}" VerticalAlignment="Center" ToolTip.Tip="拖动以定位模拟时刻"/>
+						<StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+							<TextBlock Text="速度" VerticalAlignment="Center"/>
+							<Slider Minimum="1" Maximum="300" Value="{Binding SimulationSpeed}" Width="90" VerticalAlignment="Center"/>
+						</StackPanel>
+						<TextBlock Grid.Column="5" Text="{Binding SimulationSpeed, StringFormat={}{0:F0}×}" VerticalAlignment="Center" MinWidth="40"/>
+					</Grid>
+				</Border>
+				<Grid Grid.Row="3" ColumnDefinitions="2*,3*" ColumnSpacing="8">
+					<StackPanel Grid.Column="0" Spacing="5">
+						<TextBlock Text="动态地震 / 海啸传播模拟" FontWeight="Bold"/>
+						<Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="1" CornerRadius="3" ClipToBounds="True" Height="220">
+							<cc:MapControl Layers="{Binding SimulationMapLayers}"
+							              Zoom="{Binding SimulationZoom, Mode=TwoWay}"
+							              CenterLocation="{Binding SimulationCenter, Mode=TwoWay}"
+							              MinZoom="4" MaxZoom="10"
+							              IsInertiaEnabled="False"/>
+						</Border>
+						<StackPanel Orientation="Horizontal" Spacing="10">
+							<TextBlock Text="P 波前" Foreground="#22AEDD"/>
+							<TextBlock Text="S 波前" Foreground="#FAAC37"/>
+							<TextBlock Text="海啸波前" Foreground="#2073DF"/>
+							<TextBlock Text="震度等值圈" Foreground="{DynamicResource SubForegroundColor}"/>
+						</StackPanel>
+						<DataGrid ItemsSource="{Binding SimulationContours}" AutoGenerateColumns="False" IsReadOnly="True" Height="105" GridLinesVisibility="All">
+							<DataGrid.Columns><DataGridTextColumn Header="等级" Binding="{Binding Name}" Width="*"/><DataGridTextColumn Header="半径" Binding="{Binding Radius}" Width="*"/></DataGrid.Columns>
+						</DataGrid>
+						<StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="模拟海啸等级：" FontWeight="Bold"/><TextBlock Text="{Binding SimulationTsunamiLevel}" FontWeight="Bold"/></StackPanel>
+					</StackPanel>
+					<StackPanel Grid.Column="1" Spacing="5">
+						<TextBlock Text="预设站点估算（P/S 为震后相对到时）" FontWeight="Bold"/>
+						<DataGrid ItemsSource="{Binding SimulationSites}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All">
+							<DataGrid.Columns>
+								<DataGridTextColumn Header="站点" Binding="{Binding Name}" Width="*" MinWidth="90"/>
+								<DataGridTextColumn Header="距离" Binding="{Binding Distance}" Width="75"/>
+								<DataGridTextColumn Header="MMI" Binding="{Binding Intensity}" Width="55"/>
+								<DataGridTextColumn Header="P 波" Binding="{Binding PArrival}" Width="70"/>
+								<DataGridTextColumn Header="S 波" Binding="{Binding SArrival}" Width="70"/>
+								<DataGridTextColumn Header="海啸到时" Binding="{Binding TsunamiArrival}" Width="85"/>
+								<DataGridTextColumn Header="波高" Binding="{Binding WaveHeight}" Width="70"/>
+								<DataGridTextColumn Header="估算等级" Binding="{Binding TsunamiLevel}" Width="100"/>
+								<DataGridTextColumn Header="当前状态" Binding="{Binding Status}" Width="150"/>
+							</DataGrid.Columns>
+						</DataGrid>
+					</StackPanel>
+				</Grid>
+			</Grid>
+		</TabItem>
+		<!-- メトリクスタブ -->
+		<TabItem Header="{loc:Localized DebugTabRendering}">
+			<Grid RowDefinitions="Auto,10,Auto,10,*">
+				<!-- ツールバー -->
+				<StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="5">
+					<Button Content="{loc:Localized DebugSaveMapImage}" Command="{Binding SaveMapImageAsync}" />
+				</StackPanel>
+
+				<!-- ヘッダー情報 -->
+				<Border Grid.Row="2"
+				        Background="{DynamicResource CardBackgroundColor}"
+				        BorderBrush="{DynamicResource BorderColor}"
+				        BorderThickness="1"
+				        CornerRadius="4"
+				        Padding="10">
+					<Grid RowDefinitions="Auto,5,Auto,5,Auto,5,Auto,5,Auto" ColumnDefinitions="Auto,10,*">
+						<TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Localized DebugUpdatedAt}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Timestamp}"/>
+
+						<TextBlock Grid.Row="4" Grid.Column="0" Text="{loc:Localized DebugTotalFrameTime}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding TotalFrameTime}"/>
+
+						<TextBlock Grid.Row="6" Grid.Column="0" Text="{loc:Localized DebugZoom}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="6" Grid.Column="2" Text="{Binding Zoom}"/>
+
+						<TextBlock Grid.Row="8" Grid.Column="0" Text="{loc:Localized DebugNavigating}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="8" Grid.Column="2" Text="{Binding IsNavigating}"/>
+					</Grid>
+				</Border>
+
+				<!-- レイヤー詳細 -->
+				<Border Grid.Row="4"
+				        Background="{DynamicResource CardBackgroundColor}"
+				        BorderBrush="{DynamicResource BorderColor}"
+				        BorderThickness="1"
+				        CornerRadius="4">
+					<Grid RowDefinitions="Auto,*">
+						<TextBlock Grid.Row="0"
+						           Text="{loc:Localized DebugLayerDetails}"
+						           FontWeight="Bold"
+						           FontSize="16"
+						           Margin="10,10,10,5"/>
+
+						<ScrollViewer Grid.Row="1">
+							<DataGrid ItemsSource="{Binding LayerMetrics}"
+							          AutoGenerateColumns="False"
+							          IsReadOnly="True"
+							          GridLinesVisibility="All"
+							          BorderThickness="0"
+							          Background="Transparent"
+							          CanUserReorderColumns="False"
+							          CanUserResizeColumns="True"
+							          CanUserSortColumns="False">
+								<DataGrid.Columns>
+									<DataGridTextColumn Header="{loc:Localized DebugLayerName}" Binding="{Binding LayerName}" Width="*" MinWidth="150"/>
+									<DataGridTextColumn Header="{loc:Localized DebugProcessingTime}" Binding="{Binding RenderTime}" Width="Auto" MinWidth="100"/>
+									<DataGridTextColumn Header="{loc:Localized DebugRenderInfo}" Binding="{Binding RenderInfo}" Width="2*" MinWidth="200"/>
+								</DataGrid.Columns>
+							</DataGrid>
+						</ScrollViewer>
+					</Grid>
+				</Border>
+			</Grid>
+		</TabItem>
+
+		<TabItem Header="{loc:Localized DebugTabHttp}">
+			<ScrollViewer>
+				<StackPanel Margin="10" Spacing="10">
+					<TextBlock Text="{loc:Localized DebugHttpMetricsTitle}" FontSize="16" FontWeight="Bold"/>
+					<TextBlock Text="{loc:Localized DebugHttpMetricsDescription}" TextWrapping="Wrap" FontSize="12"/>
+					<TextBlock IsVisible="{Binding !HttpConnectionEventsSupported}" Text="{loc:Localized DebugHttpEventsUnavailable}" TextWrapping="Wrap"/>
+					<Border Background="{DynamicResource CardBackgroundColor}" CornerRadius="4" Padding="10">
+					<Grid ColumnDefinitions="*,Auto,24,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+						<Grid.Styles>
+							<Style Selector="TextBlock"><Setter Property="Margin" Value="0,2"/></Style>
+						</Grid.Styles>
+						<TextBlock Grid.Row="0" Grid.Column="0" Text="{loc:Localized DebugCompletedRequests}"/>
+						<TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding HttpMetrics.Completed}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="0" Grid.Column="3" Text="{loc:Localized DebugInFlight}"/>
+						<TextBlock Grid.Row="0" Grid.Column="4" Text="{Binding HttpMetrics.InFlight}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Localized DebugSucceeded2xx}"/>
+						<TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding HttpMetrics.Succeeded}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="1" Grid.Column="3" Text="{loc:Localized DebugFailedTotal}"/>
+						<TextBlock Grid.Row="1" Grid.Column="4" Text="{Binding HttpMetrics.Failed}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Localized DebugHttpErrors}"/>
+						<TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding HttpMetrics.HttpErrors}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="2" Grid.Column="3" Text="{loc:Localized DebugTimeouts}"/>
+						<TextBlock Grid.Row="2" Grid.Column="4" Text="{Binding HttpMetrics.Timeouts}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="3" Grid.Column="0" Text="{loc:Localized DebugDelayedWarnings}"/>
+						<TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding HttpMetrics.Delayed}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="3" Grid.Column="3" Text="{loc:Localized DebugReceivedBodyBytes}"/>
+						<TextBlock Grid.Row="3" Grid.Column="4" Text="{Binding HttpMetrics.ReceivedBytes}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="4" Grid.Column="0" Text="{loc:Localized DebugConnectionsOpened}"/>
+						<TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding HttpMetrics.ConnectionsOpened}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="4" Grid.Column="3" Text="{loc:Localized DebugActiveConnections}"/>
+						<TextBlock Grid.Row="4" Grid.Column="4" Text="{Binding HttpMetrics.ActiveConnections}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="5" Grid.Column="0" Text="{loc:Localized DebugReusedRequests}"/>
+						<TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding HttpMetrics.ReusedRequests}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="5" Grid.Column="3" Text="{loc:Localized DebugConnectionsClosed}"/>
+						<TextBlock Grid.Row="5" Grid.Column="4" Text="{Binding HttpMetrics.ConnectionsClosed}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="6" Grid.Column="0" Text="{loc:Localized DebugWarmSocketHits}"/>
+						<TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding HttpMetrics.WarmHits}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="6" Grid.Column="3" Text="{loc:Localized DebugColdConnects}"/>
+						<TextBlock Grid.Row="6" Grid.Column="4" Text="{Binding HttpMetrics.ColdConnects}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="7" Grid.Column="0" Text="{loc:Localized DebugTcpSucceeded}"/>
+						<TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding HttpMetrics.TcpSucceeded}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="7" Grid.Column="3" Text="{loc:Localized DebugTcpFailed}"/>
+						<TextBlock Grid.Row="7" Grid.Column="4" Text="{Binding HttpMetrics.TcpFailed}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="8" Grid.Column="0" Text="{loc:Localized DebugRefillFailed}"/>
+						<TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding HttpMetrics.RefillFailed}" FontWeight="Bold"/>
+						<TextBlock Grid.Row="8" Grid.Column="3" Text="{loc:Localized DebugWarmDiscarded}"/>
+						<TextBlock Grid.Row="8" Grid.Column="4" Text="{Binding HttpMetrics.WarmDiscarded}" FontWeight="Bold"/>
+					</Grid>
+					</Border>
+					<StackPanel Orientation="Horizontal" Spacing="8">
+						<TextBlock Text="{loc:Localized DebugLastCompleted}"/>
+						<TextBlock Text="{Binding HttpMetrics.LastCompletedAt, StringFormat={}{0:HH:mm:ss}, TargetNullValue=-}"/>
+						<TextBlock Text="{loc:Localized DebugHttpLabel}" Margin="10,0,0,0"/>
+						<TextBlock Text="{Binding HttpMetrics.LastStatusCode, TargetNullValue=-}"/>
+						<TextBlock Text="{loc:Localized DebugConnectionId}" Margin="10,0,0,0"/>
+						<TextBlock Text="{Binding HttpMetrics.LastConnectionId, TargetNullValue=-}"/>
+					</StackPanel>
+					<DataGrid ItemsSource="{Binding HttpTimings}" Height="200"
+					          AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="All"
+					          CanUserReorderColumns="False" CanUserSortColumns="False" CanUserResizeColumns="True">
+						<DataGrid.Columns>
+							<DataGridTextColumn x:DataType="vm:HttpTimingRow" Header="{loc:Localized DebugTimingPhase}" Binding="{Binding Name}" Width="*" MinWidth="210"/>
+							<DataGridTextColumn x:DataType="vm:HttpTimingRow" Header="{loc:Localized DebugCount}" Binding="{Binding Timing.Count}" Width="65"/>
+							<DataGridTextColumn x:DataType="vm:HttpTimingRow" Header="{loc:Localized DebugRecentMs}" Binding="{Binding Timing.LastMs, StringFormat={}{0:F1}}" Width="90"/>
+							<DataGridTextColumn x:DataType="vm:HttpTimingRow" Header="{loc:Localized DebugAverageMs}" Binding="{Binding Timing.AverageMs, StringFormat={}{0:F1}}" Width="90"/>
+							<DataGridTextColumn x:DataType="vm:HttpTimingRow" Header="{loc:Localized DebugMaximumMs}" Binding="{Binding Timing.MaxMs, StringFormat={}{0:F1}}" Width="90"/>
+						</DataGrid.Columns>
+					</DataGrid>
+					<TextBlock Text="{loc:Localized DebugHttpTimingNote}" TextWrapping="Wrap" FontSize="12"/>
+				</StackPanel>
+			</ScrollViewer>
+		</TabItem>
+
+		<!-- ログタブ -->
+		<TabItem Header="{loc:Localized DebugTabLogs}">
+			<Grid RowDefinitions="Auto,10,*">
+				<!-- ツールバー -->
+				<StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="5">
+					<Button Content="{loc:Localized DebugClear}" Command="{Binding ClearLogs}" />
+					<CheckBox Content="{loc:Localized DebugAutoScroll}" IsChecked="{Binding AutoScroll}" VerticalAlignment="Center" Margin="10,0,0,0" />
+				</StackPanel>
+
+				<!-- ログ表示 -->
+				<Border Grid.Row="2"
+				        Background="{DynamicResource CardBackgroundColor}"
+				        BorderBrush="{DynamicResource BorderColor}"
+				        BorderThickness="1"
+				        CornerRadius="4">
+					<DataGrid x:Name="LogDataGrid"
+					          ItemsSource="{Binding LogEntries}"
+					          AutoGenerateColumns="False"
+					          IsReadOnly="True"
+					          GridLinesVisibility="All"
+					          BorderThickness="0"
+					          Background="Transparent"
+					          CanUserReorderColumns="False"
+					          CanUserResizeColumns="True"
+					          CanUserSortColumns="False">
+						<DataGrid.Columns>
+							<DataGridTextColumn Header="{loc:Localized DebugTime}" Binding="{Binding Timestamp}" Width="Auto" MinWidth="90"/>
+							<DataGridTextColumn Header="{loc:Localized DebugLevel}" Binding="{Binding LogLevel}" Width="Auto" MinWidth="80"/>
+							<DataGridTextColumn Header="{loc:Localized DebugCategory}" Binding="{Binding Category}" Width="Auto" MinWidth="150"/>
+							<DataGridTextColumn Header="{loc:Localized DebugMessage}" Binding="{Binding Message}" Width="*" MinWidth="300"/>
+						</DataGrid.Columns>
+					</DataGrid>
+				</Border>
+			</Grid>
+		</TabItem>
+
+		<!-- 設定タブ -->
+		<TabItem Header="{loc:Localized DebugTabSettings}">
+			<ScrollViewer>
+				<StackPanel Margin="10" Spacing="15">
+					<!-- 強震モニタ設定 -->
+					<Border Background="{DynamicResource CardBackgroundColor}"
+					        BorderBrush="{DynamicResource BorderColor}"
+					        BorderThickness="1"
+					        CornerRadius="4"
+					        Padding="15">
+						<StackPanel Spacing="10">
+							<TextBlock Text="{loc:Localized DebugKyoshinMonitor}" FontWeight="Bold" FontSize="16"/>
+							<CheckBox Content="{loc:Localized DebugSaveResponseImage}"
+							          IsChecked="{Binding Config.KyoshinMonitor.SaveResponseOnHighMissingRate}"/>
+							<TextBlock Text="{loc:Localized DebugSaveResponseImageDescription}"
+							           Foreground="{DynamicResource SubForegroundColor}"
+							           TextWrapping="Wrap"
+							           FontSize="12"/>
+						</StackPanel>
+					</Border>
+				</StackPanel>
+			</ScrollViewer>
+		</TabItem>
+	</TabControl>
+</Window>

@@ -1,0 +1,16 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:KyoshinEewViewer.Localization"
+        x:Class="KyoshinEewViewer.Desktop.Views.SplashWindow"
+		
+		WindowStartupLocation="CenterScreen"
+		WindowDecorations="None"
+		Width="620" Height="300"
+        CanResize="False"
+		Topmost="True"
+		
+        Title="{loc:Localized StartupSplashTitle}">
+	<Panel>
+		<Image Source="/Assets/splash.png" />
+	</Panel>
+</Window>

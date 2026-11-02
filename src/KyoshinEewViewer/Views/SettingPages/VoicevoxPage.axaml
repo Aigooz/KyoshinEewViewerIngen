@@ -1,0 +1,129 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:control="clr-namespace:KyoshinEewViewer.Controls;assembly=KyoshinEewViewer"
+             xmlns:coreModel="clr-namespace:KyoshinEewViewer.Core.Models;assembly=KyoshinEewViewer.Core"
+			 xmlns:vm="using:KyoshinEewViewer.ViewModels"
+			 xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:m="clr-namespace:KyoshinEewViewer.Services.Voicevox;assembly=KyoshinEewViewer"
+			 xmlns:loc="using:KyoshinEewViewer.Localization"
+			 x:DataType="vm:SettingWindowViewModel" x:CompileBindings="True"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="800"
+             x:Class="KyoshinEewViewer.Views.SettingPages.VoicevoxPage">
+    <UserControl.Styles>
+        <Style Selector="Label">
+            <Setter Property="Foreground" Value="{DynamicResource MainForegroundColor}" />
+        </Style>
+        <Style Selector="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="ui|FASettingsExpander">
+            <Setter Property="Margin" Value="10,3,10,0" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer>
+        <StackPanel>
+            <Expander Header="{loc:Localized VoicevoxAbout}" IsExpanded="True" Margin="10">
+                <control:MarkdownViewer HorizontalAlignment="Stretch" Markdown="{loc:Localized VoicevoxAboutMarkdown}" />
+            </Expander>
+
+            <ui:FASettingsExpander Header="{loc:Localized VoicevoxEnable}" Grid.Row="2">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf075;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Voicevox.Enabled}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                </ui:FASettingsExpander.Footer>
+                <ui:FASettingsExpanderItem Content="{loc:Localized VoicevoxBaseUrl}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <TextBox Width="300" Text="{Binding Config.Voicevox.Address}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+                <TextBlock TextWrapping="WrapWithOverflow"
+                    Text="{loc:Localized VoicevoxBaseUrlDescription}" FontSize="12" />
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="{loc:Localized VoicevoxSpeakerSelection}" Grid.Row="2" IsExpanded="True">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf4fc;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <Grid ColumnDefinitions="*,auto,auto" Width="300">
+                        <Button IsEnabled="{Binding VoicevoxService.Speakers.Length}" HorizontalAlignment="Stretch">
+                            <Button.Flyout>
+                                <MenuFlyout ItemsSource="{Binding VoicevoxService.Speakers}">
+                                    <MenuFlyout.ItemContainerTheme>
+                                        <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="m:Speaker">
+                                            <Setter Property="Header" Value="{Binding Name}"/>
+                                            <Setter Property="ItemsSource" Value="{ReflectionBinding Styles}"/>
+                                            <Setter Property="Command" Value="{Binding $parent[UserControl].DataContext(vm:SettingWindowViewModel).UpdateVoicevoxSpeaker}"/>
+                                            <Setter Property="CommandParameter" Value="{Binding}"/>
+                                        </ControlTheme>
+                                    </MenuFlyout.ItemContainerTheme>
+                                </MenuFlyout>
+                            </Button.Flyout>
+                            <TextBlock Text="{Binding VoicevoxSpeakerName}" />
+                        </Button>
+                        <Button ToolTip.Tip="{loc:Localized VoicevoxPlayTest}" Command="{Binding PlayVoicevoxTestSound}" IsEnabled="{Binding !IsVoicevoxTestPlaying}" Grid.Column="1" Margin="5,0" Padding="8">
+                            <TextBlock Text="&#xf04b;" Classes="icon" />
+                        </Button>
+                        <Button ToolTip.Tip="{loc:Localized VoicevoxRefreshSpeakers}" Command="{Binding UpdateVoicevoxSpeakers}" IsEnabled="{Binding !VoicevoxService.SpeakersLoading}" Grid.Column="2" Padding="8">
+                            <TextBlock Text="&#xf2f1;" Classes="icon" />
+                        </Button>
+                    </Grid>
+                </ui:FASettingsExpander.Footer>
+                <Grid ColumnDefinitions="auto,*,auto" Margin="10,0">
+                    <TextBlock Text="{loc:Localized VoicevoxSpeed}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                    <Slider Value="{Binding Config.Voicevox.SpeedScale}" Minimum="0.5" Maximum="2" TickFrequency="0.01" IsSnapToTickEnabled="True" Grid.Column="1" HorizontalAlignment="Stretch" Margin="0,-10" />
+                    <TextBlock Text="{Binding Config.Voicevox.SpeedScale, StringFormat=0.00}" Margin="10,0,0,0" Width="40" TextAlignment="Right" VerticalAlignment="Center" Grid.Column="2" />
+                </Grid>
+                <Grid ColumnDefinitions="auto,*,auto" Margin="10,0">
+                    <TextBlock Text="{loc:Localized VoicevoxPitch}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                    <Slider Value="{Binding Config.Voicevox.PitchScale}" Minimum="-0.15" Maximum="0.15" TickFrequency="0.01" IsSnapToTickEnabled="True" Grid.Column="1" HorizontalAlignment="Stretch" Margin="0,-10" />
+                    <TextBlock Text="{Binding Config.Voicevox.PitchScale, StringFormat=0.00}" Margin="10,0,0,0" Width="40" TextAlignment="Right" VerticalAlignment="Center" Grid.Column="2" />
+                </Grid>
+                <Grid ColumnDefinitions="auto,*,auto" Margin="10,0">
+                    <TextBlock Text="{loc:Localized VoicevoxIntonation}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                    <Slider Value="{Binding Config.Voicevox.IntonationScale}" Minimum="0" Maximum="2" TickFrequency="0.01" IsSnapToTickEnabled="True" Grid.Column="1" HorizontalAlignment="Stretch" Margin="0,-10" />
+                    <TextBlock Text="{Binding Config.Voicevox.IntonationScale, StringFormat=0.00}" Margin="10,0,0,0" Width="40" TextAlignment="Right" VerticalAlignment="Center" Grid.Column="2" />
+                </Grid>
+                <Grid ColumnDefinitions="auto,*,auto" Margin="10,0">
+                    <TextBlock Text="{loc:Localized VoicevoxVolume}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                    <Slider Value="{Binding Config.Voicevox.VolumeScale}" Minimum="0" Maximum="2" TickFrequency="0.01" IsSnapToTickEnabled="True" Grid.Column="1" HorizontalAlignment="Stretch" Margin="0,-10" />
+                    <TextBlock Text="{Binding Config.Voicevox.VolumeScale, StringFormat=0.00}" Margin="10,0,0,0" Width="40" TextAlignment="Right" VerticalAlignment="Center" Grid.Column="2" />
+                </Grid>
+                <Grid ColumnDefinitions="auto,*,auto" Margin="10,0">
+                    <TextBlock Text="{loc:Localized VoicevoxPauseLength}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                    <Slider Value="{Binding Config.Voicevox.PauseLengthScale}" Minimum="0" Maximum="2" TickFrequency="0.01" IsSnapToTickEnabled="True" Grid.Column="1" HorizontalAlignment="Stretch" Margin="0,-10" />
+                    <TextBlock Text="{Binding Config.Voicevox.PauseLengthScale, StringFormat=0.00}" Margin="10,0,0,0" Width="40" TextAlignment="Right" VerticalAlignment="Center" Grid.Column="2" />
+                </Grid>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="{loc:Localized VoicevoxCacheManagement}">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf1c0;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpanderItem Content="{loc:Localized VoicevoxDisableCache}" Description="{loc:Localized VoicevoxDisableCacheDescription}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Config.Voicevox.ClearCacheImmediately}" OnContent="{loc:Localized VoicevoxCacheOff}" OffContent="{loc:Localized VoicevoxCacheOn}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+                <ui:FASettingsExpanderItem Content="{loc:Localized VoicevoxAutoCleanup}" Description="{loc:Localized VoicevoxAutoCleanupDescription}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Config.Voicevox.EnableAutoCacheCleanup}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+                <ui:FASettingsExpanderItem Content="{loc:Localized VoicevoxCacheRetention}" Description="{loc:Localized VoicevoxCacheRetentionDescription}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <NumericUpDown Value="{Binding Config.Voicevox.CacheMaxDays}" Minimum="1" Maximum="30" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+                <ui:FASettingsExpanderItem Content="{loc:Localized VoicevoxClearCache}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <Button Content="{loc:Localized VoicevoxClearAllCache}" Command="{Binding ClearVoicevoxCache}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+            </ui:FASettingsExpander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

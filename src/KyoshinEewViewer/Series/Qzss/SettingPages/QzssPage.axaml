@@ -1,0 +1,253 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:control="clr-namespace:KyoshinEewViewer.Controls;assembly=KyoshinEewViewer"
+			 xmlns:loc="using:KyoshinEewViewer.Localization"
+			 xmlns:vm="using:KyoshinEewViewer.Series.Qzss.SettingPages"
+			 xmlns:ui="using:FluentAvalonia.UI.Controls"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="1600"
+			 x:DataType="vm:QzssSettingPage" x:CompileBindings="True"
+             x:Class="KyoshinEewViewer.Series.Qzss.SettingPages.QzssPage">
+    <UserControl.Styles>
+        <Style Selector="Label">
+            <Setter Property="Foreground" Value="{DynamicResource MainForegroundColor}" />
+        </Style>
+        <Style Selector="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="ui|FASettingsExpander">
+            <Setter Property="Margin" Value="10,3,10,0" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer>
+        <StackPanel>
+            <Expander Header="{loc:Localized QzssAbout}" IsExpanded="True" Margin="5">
+                <control:MarkdownViewer HorizontalAlignment="Stretch" Markdown="{loc:Localized QzssAboutMarkdown}" />
+            </Expander>
+
+            <TextBlock Text="{loc:Localized QzssStatus}" FontWeight="Bold" Margin="10,20,10,5" />
+            <ui:FASettingsExpander Header="{loc:Localized QzssConnectionInfo}" IsExpanded="True">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpanderItem Content="{loc:Localized QzssConnectionType}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ComboBox IsEnabled="{Binding CanEditConnection}"
+                                  ItemsSource="{x:Static vm:QzssSettingPage.ConnectionTypeNames}"
+                                  SelectedValue="{Binding Config.Qzss.ConnectionType}"
+                                  SelectedValueBinding="{ReflectionBinding Key}" DisplayMemberBinding="{ReflectionBinding Value.Value}"
+                                  HorizontalAlignment="Right" MinWidth="200" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+                <ui:FASettingsExpanderItem Content="{loc:Localized QzssTcpHost}" Description="{loc:Localized QzssTcpHostDescription}" IsVisible="{Binding IsTcpConnection}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <TextBox IsEnabled="{Binding CanEditConnection}" Text="{Binding Config.Qzss.TcpHost}" HorizontalAlignment="Right" MinWidth="200" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+                <ui:FASettingsExpanderItem Content="{loc:Localized QzssPortNumber}" IsVisible="{Binding IsTcpConnection}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ui:FANumberBox IsEnabled="{Binding CanEditConnection}" Value="{Binding Config.Qzss.TcpPort}" Minimum="1" Maximum="65535" HorizontalAlignment="Right" MinWidth="100" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+                <ui:FASettingsExpanderItem Content="{loc:Localized QzssSerialPort}" IsVisible="{Binding IsSerialConnection}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <StackPanel Orientation="Horizontal">
+                            <ComboBox IsEnabled="{Binding CanEditConnection}"
+                                      SelectedItem="{Binding Config.Qzss.SerialPort}"
+                                      ItemsSource="{Binding SerialPorts}"
+                                      HorizontalAlignment="Right" MinWidth="200" IsTextSearchEnabled="True" />
+                            <Button IsEnabled="{Binding CanEditConnection}" Content="{loc:Localized QzssRefresh}" Command="{Binding UpdateSerialPorts}" Margin="5,0,0,0" />
+                        </StackPanel>
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+                <ui:FASettingsExpanderItem Content="{loc:Localized QzssBaudRate}" IsVisible="{Binding IsSerialConnection}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <ComboBox IsEnabled="{Binding CanEditConnection}"
+                                      SelectedItem="{Binding Config.Qzss.BaudRate}"
+                                      ItemsSource="{Binding SerialBaudRates}"
+                                      HorizontalAlignment="Right" MinWidth="100" />
+                            <Button Content="{Binding DetectBaudRateButtonLabel}"
+                                    Command="{Binding DetectOrCancelBaudRate}"
+                                    IsEnabled="{Binding !Config.Qzss.Connect}"
+                                    ToolTip.Tip="{loc:Localized QzssDetectBaudRateTooltip}" />
+                        </StackPanel>
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+                <ui:FASettingsExpanderItem>
+                    <ui:FASettingsExpanderItem.Footer>
+                        <CheckBox IsChecked="{Binding Config.Qzss.Connect}" IsEnabled="{Binding !IsDetectingBaudRate}" Content="{loc:Localized QzssConnect}" HorizontalAlignment="Center" Padding="15,7" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+            </ui:FASettingsExpander>
+
+            <ui:FASettingsExpander Header="{loc:Localized QzssDeviceSetup}" Description="{loc:Localized QzssDeviceSetupDescription}" IsVisible="{Binding IsSerialConnection}">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf013;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpanderItem Content="{loc:Localized QzssEnableSfrbx}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Config.Qzss.SetupSendSfrbx}" IsEnabled="{Binding !IsSettingUp}" OnContent="{loc:Localized QzssSend}" OffContent="{loc:Localized QzssDoNotSend}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+                <ui:FASettingsExpanderItem Content="{loc:Localized QzssEnableRmc}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Config.Qzss.SetupSendRmc}" IsEnabled="{Binding !IsSettingUp}" OnContent="{loc:Localized QzssSend}" OffContent="{loc:Localized QzssDoNotSend}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+                <ui:FASettingsExpanderItem Content="{loc:Localized QzssEnableQzss}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Config.Qzss.SetupEnableQzss}" IsEnabled="{Binding !IsSettingUp}" OnContent="{loc:Localized QzssSend}" OffContent="{loc:Localized QzssDoNotSend}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+                <ui:FASettingsExpanderItem Content="{loc:Localized QzssChangeUpdateRate}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <ComboBox SelectedItem="{Binding Config.Qzss.SetupUpdateRateMs}"
+                                      ItemsSource="{Binding SetupUpdateRates}"
+                                      IsEnabled="{Binding Config.Qzss.SetupChangeUpdateRate}"
+                                      MinWidth="100">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding StringFormat={}{0} ms}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <ToggleSwitch IsChecked="{Binding Config.Qzss.SetupChangeUpdateRate}" IsEnabled="{Binding !IsSettingUp}" OnContent="{loc:Localized QzssSend}" OffContent="{loc:Localized QzssDoNotSend}" />
+                        </StackPanel>
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+                <ui:FASettingsExpanderItem Content="{loc:Localized QzssChangeBaudRate}" Description="{loc:Localized QzssBaudRateLastDescription}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <ComboBox SelectedItem="{Binding Config.Qzss.SetupBaudRate}"
+                                      ItemsSource="{Binding SetupBaudRates}"
+                                      IsEnabled="{Binding Config.Qzss.SetupChangeBaudRate}"
+                                      MinWidth="100" />
+                            <ToggleSwitch IsChecked="{Binding Config.Qzss.SetupChangeBaudRate}" IsEnabled="{Binding !IsSettingUp}" OnContent="{loc:Localized QzssSend}" OffContent="{loc:Localized QzssDoNotSend}" />
+                        </StackPanel>
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+                <ui:FASettingsExpanderItem Description="{loc:Localized QzssSetupDescription}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <Button Content="{loc:Localized QzssSendSetup}" Command="{Binding SetupForUBlox}" IsEnabled="{Binding CanRunSetup}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+                <ui:FASettingsExpanderItem IsVisible="{Binding HasSetupSteps}">
+                    <ItemsControl ItemsSource="{Binding SetupSteps}" Margin="0,5">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:SetupStep">
+                                <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,2">
+                                    <TextBlock Grid.Column="0" Width="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Classes.pending="{Binding IsPending}"
+                                               Classes.running="{Binding IsRunning}"
+                                               Classes.success="{Binding IsSuccess}"
+                                               Classes.failed="{Binding IsFailed}"
+                                               Classes.skipped="{Binding IsSkipped}">
+                                        <TextBlock.Styles>
+                                            <Style Selector="TextBlock.pending">
+                                                <Setter Property="Text" Value="…" />
+                                                <Setter Property="Opacity" Value="0.5" />
+                                            </Style>
+                                            <Style Selector="TextBlock.running">
+                                                <Setter Property="Text" Value="&gt;" />
+                                                <Setter Property="FontWeight" Value="Bold" />
+                                            </Style>
+                                            <Style Selector="TextBlock.success">
+                                                <Setter Property="Text" Value="&#xf00c;" />
+                                                <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+                                                <Setter Property="Foreground" Value="LimeGreen" />
+                                            </Style>
+                                            <Style Selector="TextBlock.failed">
+                                                <Setter Property="Text" Value="&#xf00d;" />
+                                                <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+                                                <Setter Property="Foreground" Value="OrangeRed" />
+                                            </Style>
+                                            <Style Selector="TextBlock.skipped">
+                                                <Setter Property="Text" Value="—" />
+                                                <Setter Property="Opacity" Value="0.5" />
+                                            </Style>
+                                        </TextBlock.Styles>
+                                    </TextBlock>
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Message}" VerticalAlignment="Center" Foreground="OrangeRed" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ui:FASettingsExpanderItem>
+            </ui:FASettingsExpander>
+
+            <TextBlock Text="{loc:Localized QzssDisplaySettings}" FontWeight="Bold" Margin="10,20,10,5" />
+
+            <ui:FASettingsExpander Header="{loc:Localized QzssHideCoordinates}" Description="{loc:Localized QzssHideCoordinatesDescription}">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf3c5;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Qzss.HidePositionNumber}" OnContent="{loc:Localized QzssHide}" OffContent="{loc:Localized QzssDoNotHide}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="{loc:Localized QzssShowCurrentPosition}">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf3c5;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Qzss.ShowCurrentPositionInMap}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="{loc:Localized QzssIgnoreOtherOrganizations}">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf3c5;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Qzss.IgnoreOtherOrganizationReport}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="{loc:Localized QzssIgnoreTraining}">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf3c5;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Qzss.IgnoreTrainingOrTestReport}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="{loc:Localized QzssTimezoneOffset}" Description="{loc:Localized QzssTimezoneOffsetDescription}">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf017;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ui:FANumberBox Value="{Binding Config.Qzss.TimezoneOffset}" Minimum="-12" Maximum="14" SpinButtonPlacementMode="Inline" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+
+            <HeaderedContentControl IsVisible="False">
+                <HeaderedContentControl.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xf7c0;" Classes="icon" />
+                        <TextBlock Text="{loc:Localized QzssLegacyReceiveSettings}" />
+                    </StackPanel>
+                </HeaderedContentControl.Header>
+                <StackPanel>
+                    <CheckBox Content="{loc:Localized QzssLegacyEew}" />
+                    <TextBlock Text="{loc:Localized QzssLegacyEewDescription}" FontSize="12" Margin="0,-9,0,0" />
+                    <CheckBox Content="{loc:Localized QzssLegacyTsunami}" />
+                    <TextBlock Text="{loc:Localized QzssLegacyTsunamiDescription}" FontSize="12" Margin="0,-9,0,0" />
+                    <TextBlock Text="{loc:Localized QzssLegacyOtherInfoDescription}" Margin="0,20" />
+                    <CheckBox Content="{loc:Localized QzssLegacyEarthquake}" />
+                    <TextBlock Text="{loc:Localized QzssLegacyEarthquakeDescription}" FontSize="12" Margin="0,-9,0,0" />
+                    <CheckBox Content="{loc:Localized QzssLegacyNankai}" />
+                    <CheckBox Content="{loc:Localized QzssLegacyNorthwestPacific}" />
+                    <CheckBox Content="{loc:Localized QzssLegacyVolcano}" IsEnabled="False" />
+                    <CheckBox Content="{loc:Localized QzssLegacyAshfall}" IsEnabled="False" />
+                    <CheckBox Content="{loc:Localized QzssLegacyWeather}" IsEnabled="False" />
+                    <CheckBox Content="{loc:Localized QzssLegacyFlood}" IsEnabled="False" />
+                    <CheckBox Content="{loc:Localized QzssLegacyTyphoon}" IsEnabled="False" />
+                    <CheckBox Content="{loc:Localized QzssLegacyMarine}" IsEnabled="False" />
+                </StackPanel>
+            </HeaderedContentControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

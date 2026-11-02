@@ -1,0 +1,85 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:ui="using:FluentAvalonia.UI.Controls"
+        xmlns:cc="clr-namespace:KyoshinEewViewer.CustomControl;assembly=KyoshinEewViewer.CustomControl"
+        xmlns:vm="using:KyoshinEewViewer.ViewModels"
+        xmlns:converter="clr-namespace:KyoshinEewViewer.Converters"
+        xmlns:loc="using:KyoshinEewViewer.Localization"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+        x:DataType="vm:SeriesWindowViewModel" x:CompileBindings="True"
+        x:Class="KyoshinEewViewer.Views.SeriesWindow"
+        Title="{Binding Series.Meta.LocalizedName, StringFormat='{}{0} - KyoshinEewViewer'}"
+        Width="800" Height="600"
+        MinWidth="320" MinHeight="350" 
+        Background="{DynamicResource MainBackgroundColor}">
+    <Window.Resources>
+        <converter:MiniMapPathConverter x:Key="MiniMapPathConverter" />
+        <converter:ThicknessScaleConverter x:Key="ThicknessScaleConverter" />
+    </Window.Resources>
+    <Panel>
+        <cc:MapControl Name="Map"
+                       ClipToBounds="True"
+                       MinZoom="3"
+                       MaxNavigateZoom="{Binding MaxMapNavigateZoom}"
+                       Layers="{Binding MapLayers}"
+                       IsInertiaEnabled="{Binding Config.Map.IsInertiaEnabled}">
+            <cc:MapControl.Padding>
+                <MultiBinding Converter="{StaticResource ThicknessScaleConverter}">
+                    <Binding Path="MapPadding" />
+                    <Binding Path="EffectiveScale" ElementName="SeriesScaleBox" />
+                </MultiBinding>
+            </cc:MapControl.Padding>
+        </cc:MapControl>
+
+        <Grid Name="MiniMapContainer" Margin="{Binding MapPadding}" ColumnDefinitions="5*,6*" RowDefinitions="5*,6*">
+            <Panel Name="MiniMapPanel" Margin="5" MaxWidth="400" MaxHeight="300">
+                <!-- 背景 -->
+                <Border Name="MiniMapBackgroundBorder" Background="{DynamicResource MainBackgroundColor}">
+                    <Border.Clip>
+                        <MultiBinding Converter="{StaticResource MiniMapPathConverter}">
+                            <Binding Path="Bounds.Width" ElementName="MiniMapBackgroundBorder" />
+                            <Binding Path="Bounds.Height" ElementName="MiniMapBackgroundBorder" />
+                        </MultiBinding>
+                    </Border.Clip>
+                    <cc:MapControl Name="MiniMap"
+                                   MinZoom="1"
+                                   Layers="{Binding MapLayers}"
+                                   IsDisableManualControl="True" />
+                </Border>
+                <!-- 擬似的なボーダー -->
+                <Path Stroke="{DynamicResource SubForegroundColor}" StrokeThickness="1" Fill="Transparent">
+                    <Path.Data>
+                        <MultiBinding Converter="{StaticResource MiniMapPathConverter}">
+                            <Binding Path="Bounds.Width" ElementName="MiniMapPanel" />
+                            <Binding Path="Bounds.Height" ElementName="MiniMapPanel" />
+                        </MultiBinding>
+                    </Path.Data>
+                </Path>
+            </Panel>
+        </Grid>
+
+        <!-- Series の Control -->
+        <cc:MinScaleViewbox Name="SeriesScaleBox"
+                            MinViewWidth="{Binding Series.MinViewSize.Width}"
+                            MinViewHeight="{Binding Series.MinViewSize.Height}">
+            <ContentControl Name="SeriesDisplayControl" />
+        </cc:MinScaleViewbox>
+
+        <!-- 左下コントロール（ホームボタンのみ） -->
+        <Panel Width="64" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,8">
+            <StackPanel HorizontalAlignment="Center" Spacing="3">
+                <Button Name="HomeButton"
+                        Command="{Binding ReturnToHomeMap}"
+                        Padding="10,7"
+                        Theme="{StaticResource TransparentButton}"
+                        ToolTip.Tip="{loc:Localized ReturnMapCoordinatesTooltip}">
+                    <Viewbox Height="28" Margin="0,2">
+                        <ui:FASymbolIcon Symbol="Home" />
+                    </Viewbox>
+                </Button>
+            </StackPanel>
+        </Panel>
+    </Panel>
+</Window>

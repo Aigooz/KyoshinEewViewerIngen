@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:KyoshinEewViewer.CustomControl;assembly=KyoshinEewViewer.CustomControl"
+             xmlns:local="clr-namespace:KyoshinEewViewer.Series.Qzss.Models"
+             xmlns:conv="clr-namespace:KyoshinEewViewer.Series.Qzss.Converters"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             Foreground="{DynamicResource WarningForegroundColor}"
+             x:DataType="local:EewReportGroup"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             x:Class="KyoshinEewViewer.Series.Qzss.Models.EewReportControl">
+    <UserControl.Resources>
+        <conv:DCReportConverters x:Key="DCReportConverter" />
+    </UserControl.Resources>
+    <StackPanel VerticalAlignment="Top" HorizontalAlignment="Left" Width="300">
+        <local:DCReportHeaderControl Title="{loc:Localized QzssReportHeaderEew}" />
+
+        <Border CornerRadius="4,4,0,0" Background="{DynamicResource DockWarningTitleBackgroundColor}">
+            <TextBlock Text="{loc:Localized QzssTriggerEew}" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" />
+        </Border>
+        <Border Background="{DynamicResource DockWarningBackgroundColor}">
+            <Panel Grid.Row="1" Classes="container" VerticalAlignment="Top">
+                <StackPanel Margin="5,-3,0,0" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Left">
+                    <TextBlock Text="{Binding OccurrenceTime, StringFormat={}{0:dd HH:mm}}" FontSize="18" />
+                    <TextBlock Text="{loc:Localized QzssReportOccurrence}" FontSize="14" VerticalAlignment="Bottom" Margin="3,0,0,2" />
+                </StackPanel>
+                <TextBlock Margin="5,-2,75,0" Text="{loc:Localized QzssReportMaximumIntensity}" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Right" />
+                <Viewbox Stretch="Fill" StretchDirection="DownOnly" Margin="10,17,0,0" Height="33" Width="210" VerticalAlignment="Top" HorizontalAlignment="Left">
+                    <TextBlock Text="{Binding Epicenter, Converter={StaticResource DCReportConverter}, ConverterParameter=Epicenter}" FontWeight="Bold" FontSize="22" />
+                </Viewbox>
+                <StackPanel Margin="0,0,75,0" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+                    <StackPanel IsVisible="{Binding !IsTemporary}" Orientation="Horizontal">
+                        <TextBlock Text="{loc:Localized QzssReportDepth}:" VerticalAlignment="Bottom" FontSize="16" />
+                        <TextBlock Text="{Binding Depth}" FontSize="22" VerticalAlignment="Bottom" Margin="0,0,0,-2" />
+                        <TextBlock Text="km" VerticalAlignment="Bottom" FontSize="16" Margin="0,0,10,0" />
+                        <TextBlock Text="{loc:Localized QzssReportMagnitude}: " VerticalAlignment="Bottom" FontSize="16" />
+                        <TextBlock Text="M" VerticalAlignment="Bottom" FontSize="22" FontWeight="Bold" Margin="0,0,0,-2" />
+                        <TextBlock Text="{loc:Localized QzssReportMagnitudeUnknown}" IsVisible="{Binding Magnitude, Converter={x:Static ObjectConverters.IsNull}}" FontWeight="Bold" FontSize="28" Margin="0,0,0,-4" />
+                        <TextBlock Text="{Binding Magnitude, StringFormat={}{0:f1}}" IsVisible="{Binding Magnitude, Converter={x:Static ObjectConverters.IsNotNull}}" FontWeight="Bold" FontSize="28" Margin="0,0,0,-4" />
+                    </StackPanel>
+                    <TextBlock IsVisible="{Binding IsTemporary}" Text="{loc:Localized QzssReportMagnitudeNotReceived}" FontSize="18" Margin="5,2" />
+                </StackPanel>
+                <controls:IntensityIcon Intensity="{Binding Intensity, Mode=OneWay, Converter={StaticResource DCReportConverter}, ConverterParameter=EewSeismicIntensity}" Height="75" VerticalAlignment="Top" HorizontalAlignment="Right" />
+                <TextBlock Text="{loc:Localized QzssReportIntensityOrMore}"
+                            IsVisible="{Binding IsIntensityOver}"
+                            Foreground="{Binding Intensity, Converter={StaticResource DCReportConverter}, ConverterParameter=EewSeismicIntensityToBackgroundColor}"
+                            HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+            </Panel>
+        </Border>
+
+        <Border Background="{DynamicResource DockWarningTitleBackgroundColor}">
+            <StackPanel Orientation="Horizontal" Spacing="5" Margin="5,0">
+                <TextBlock Text="{loc:Localized QzssReportWarningArea}" FontSize="15" />
+                <TextBlock Text="{Binding WarningRegions.Count, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=QzssAreaCountFormat}" FontSize="12" VerticalAlignment="Bottom" />
+            </StackPanel>
+        </Border>
+
+        <Border Background="{DynamicResource DockWarningBackgroundColor}">
+            <ItemsControl ItemsSource="{Binding WarningRegions}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Margin="5" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" Margin="0,0,5,0" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+
+        <Border CornerRadius="0,0,4,4" Background="{DynamicResource DockWarningTitleBackgroundColor}">
+            <TextBlock Text="{Binding ReportTime, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=QzssDateFormatReportPublished}" HorizontalAlignment="Right" Margin="5,0" />
+        </Border>
+    </StackPanel>
+</UserControl>

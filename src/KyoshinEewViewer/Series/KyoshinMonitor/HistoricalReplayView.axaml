@@ -1,0 +1,763 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:KyoshinEewViewer.Series.KyoshinMonitor"
+             xmlns:models="using:KyoshinEewViewer.Series.KyoshinMonitor.Models"
+             xmlns:panels="using:KyoshinEewViewer.Series.KyoshinMonitor.Controls"
+             xmlns:controls="using:KyoshinEewViewer.CustomControl"
+             xmlns:converters="using:KyoshinEewViewer.Series.KyoshinMonitor.Converters"
+             xmlns:root="using:KyoshinEewViewer"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             x:Class="KyoshinEewViewer.Series.KyoshinMonitor.HistoricalReplayView"
+             x:DataType="local:HistoricalReplaySeries" x:CompileBindings="True"
+             FontFamily="{DynamicResource MainFont}" FontSize="13"
+             Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+             root:BoundsObserver.ObservedBounds="{Binding ViewRect, Mode=OneWayToSource}">
+    <Interaction.Behaviors>
+        <root:BoundsObserver ObservedBounds="{Binding ViewRect}" />
+    </Interaction.Behaviors>
+    <UserControl.Resources>
+        <converters:EewTitleConverter x:Key="EewTitleConverter" />
+        <converters:IntensityToColorConverter x:Key="IntensityToColor" />
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="Button.tool">
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.header">
+            <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
+        </Style>
+        <Style Selector="Border.header TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SubForegroundColor}" />
+        </Style>
+        <Style Selector="Border.tsunami-major">
+            <Setter Property="Background" Value="{DynamicResource TsunamiMajorWarningColor}" />
+        </Style>
+        <Style Selector="Border.tsunami-warning">
+            <Setter Property="Background" Value="{DynamicResource TsunamiWarningColor}" />
+        </Style>
+        <Style Selector="Border.tsunami-advisory">
+            <Setter Property="Background" Value="{DynamicResource TsunamiAdvisoryColor}" />
+        </Style>
+        <Style Selector="Border.tsunami-forecast">
+            <Setter Property="Background" Value="{DynamicResource TsunamiForecastColor}" />
+        </Style>
+        <Style Selector="TextBlock.tsunami-major">
+            <Setter Property="Foreground" Value="{DynamicResource TsunamiMajorWarningForegroundColor}" />
+        </Style>
+        <Style Selector="TextBlock.tsunami-warning">
+            <Setter Property="Foreground" Value="{DynamicResource TsunamiWarningForegroundColor}" />
+        </Style>
+        <Style Selector="TextBlock.tsunami-advisory">
+            <Setter Property="Foreground" Value="{DynamicResource TsunamiAdvisoryForegroundColor}" />
+        </Style>
+        <Style Selector="TextBlock.tsunami-forecast">
+            <Setter Property="Foreground" Value="{DynamicResource TsunamiForecastForegroundColor}" />
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="76,*,Auto" ColumnDefinitions="*,Auto">
+        <Border Name="ReplayHeader" Grid.ColumnSpan="2" Background="{DynamicResource ReplayDockBackgroundColor}"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" Padding="16,10">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="20">
+                <StackPanel VerticalAlignment="Center" Spacing="3">
+                    <TextBlock Text="{loc:Localized HistoricalReplayWorkspaceTitle}" Classes="muted" />
+                    <TextBlock Text="{Binding ReplayFileInformationHost.HistoricalReplaySummary}" FontSize="16" FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ReplayFileInformationHost.HistoricalReplaySummary}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <TextBlock Classes="muted" HorizontalAlignment="Right"
+                               Text="{Binding CurrentInformationHost.CurrentDisplayTime, StringFormat={}{0:yyyy-MM-dd}}" />
+                    <TextBlock Text="{Binding CurrentInformationHost.CurrentDisplayTime, StringFormat={}{0:HH:mm:ss}}"
+                               FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                </StackPanel>
+                <Button Grid.Column="2" Classes="tool" VerticalAlignment="Center" Command="{Binding ReturnToRealtimeCommand}"
+                        ToolTip.Tip="{Binding ReplayExitTooltip}" ToolTip.ShowDelay="0">
+                    <TextBlock Classes="icon" Text="&#xf00d;" FontSize="14" />
+                </Button>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" ClipToBounds="True">
+            <StackPanel Name="ReplayUpperLeftPanel" Width="340" Margin="12,12,0,0" Spacing="8"
+                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                        root:BoundsObserver.ObservedBounds="{Binding WidgetRect, Mode=OneWayToSource}">
+                <Interaction.Behaviors>
+                    <root:BoundsObserver ObservedBounds="{Binding WidgetRect}" />
+                </Interaction.Behaviors>
+                <Grid Name="ReplayEewSummaryPanel" IsVisible="{Binding HasCurrentEew}">
+                    <panels:EewPanel Name="ReplayEewPanel" Width="340" DataContext="{Binding CurrentEew}"
+                                     ShowAccuracy="{Binding $parent[UserControl].((local:HistoricalReplaySeries)DataContext).ShowEewAccuracy}" />
+                </Grid>
+                <Border Name="ReplayObservedPanel" CornerRadius="4" ClipToBounds="True" Margin="0,0,0,0"
+                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1"
+                        Background="{DynamicResource ReplayDockBackgroundColor}" IsVisible="{Binding ReplayFileInformationHost.HasReplayObservedData}">
+                    <Grid RowDefinitions="28,*">
+                        <Border Classes="header" Padding="10,4">
+                            <TextBlock Text="{Binding ReplayFileInformationHost.ReplayMaximumIntensityLabel}" FontSize="13" FontWeight="SemiBold" />
+                        </Border>
+                        <Grid Grid.Row="1" ColumnDefinitions="132,*" MinHeight="104">
+                            <StackPanel Spacing="3" Margin="8,6">
+                                <Panel Height="52" Background="{Binding ReplayFileInformationHost.ReplayMaximumJmaIntensity, Converter={StaticResource IntensityToColor}, ConverterParameter=Background}">
+                                    <controls:IntensityIcon Name="ReplayObservedMaximumIntensity" Height="48" HorizontalAlignment="Center"
+                                                            Intensity="{Binding ReplayFileInformationHost.ReplayMaximumJmaIntensity}" />
+                                </Panel>
+                                <StackPanel Orientation="Horizontal" Spacing="3" HorizontalAlignment="Center">
+                                    <TextBlock Text="PGA" Classes="muted" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                                    <TextBlock Name="ReplayObservedMaximumPga" Text="{Binding ReplayFileInformationHost.ReplayMaximumPgaValue}"
+                                               FontSize="17" FontWeight="SemiBold" />
+                                    <TextBlock Text="gal" Classes="muted" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Border Grid.Column="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1,0,0,0" Padding="10,8">
+                                <StackPanel VerticalAlignment="Center" Spacing="5">
+                                    <TextBlock Text="{Binding ReplayFileInformationHost.ReplayMaximumIntensityStation}" FontSize="14" FontWeight="SemiBold"
+                                               TextWrapping="Wrap" MaxHeight="40" TextTrimming="CharacterEllipsis"
+                                               ToolTip.Tip="{Binding ReplayFileInformationHost.ReplayMaximumIntensityStation}" />
+                                    <TextBlock Text="{Binding ReplayFileInformationHost.ReplayMaximumPgaStation}" Classes="muted" TextWrapping="Wrap" MaxHeight="36"
+                                               ToolTip.Tip="{Binding ReplayFileInformationHost.ReplayMaximumPgaStation}" />
+                                    <TextBlock Text="{Binding ReplayFileInformationHost.ReplayStationCoverage}" Classes="muted" TextWrapping="Wrap" MaxHeight="48" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Border>
+                <Border Name="ReplayHypocenterPanel" Padding="0,0,0,8"
+                        Background="{DynamicResource ReplayDockBackgroundColor}"
+                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4">
+                    <Border.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="!HasCurrentEew" />
+                            <Binding Path="ReplayFileInformationHost.CurrentHistoricalHypocenter" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                        </MultiBinding>
+                    </Border.IsVisible>
+                    <StackPanel>
+                    <Border Background="{DynamicResource DockTitleBackgroundColor}" CornerRadius="3,3,0,0" Padding="12,6">
+                        <TextBlock Name="ReplayHypocenterTitle" Text="{loc:Localized EpicenterIntensityInfo}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                    </Border>
+                    <Panel Background="{Binding ReplayFileInformationHost.CurrentHistoricalHypocenter.Intensity, Converter={StaticResource IntensityToColor}, ConverterParameter=Background}">
+                        <Grid ColumnDefinitions="*,88" Margin="12,3" Height="56"
+                              IsVisible="{Binding ReplayFileInformationHost.CurrentHistoricalHypocenter.IsKnownIntensity}">
+                            <TextBlock Text="{loc:Localized EewMaximumIntensity}" FontSize="19" VerticalAlignment="Center"
+                                       Foreground="{Binding ReplayFileInformationHost.CurrentHistoricalHypocenter.Intensity, Converter={StaticResource IntensityToColor}}" />
+                            <controls:IntensityIcon Name="ReplayHypocenterIntensity" Grid.Column="1" WideMode="True" Height="54"
+                                                    HorizontalAlignment="Right"
+                                                    Intensity="{Binding ReplayFileInformationHost.CurrentHistoricalHypocenter.Intensity}" />
+                        </Grid>
+                        <TextBlock Name="ReplayHypocenterUnknownIntensity" Text="{loc:Localized Unknown}" FontSize="24" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,14"
+                                   IsVisible="{Binding !ReplayFileInformationHost.CurrentHistoricalHypocenter.IsKnownIntensity}" />
+                    </Panel>
+                    <Grid Margin="12,9,12,4" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="7">
+                        <Grid ColumnDefinitions="82,*" ColumnSpacing="8">
+                            <TextBlock Text="{loc:Localized OccurrenceTime}" Classes="muted" FontSize="13" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+                            <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                                <TextBlock Text="{Binding ReplayFileInformationHost.CurrentHistoricalHypocenter.OccurrenceTime, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=EarthquakeDateFormat}"
+                                           FontSize="13" HorizontalAlignment="Right" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="3">
+                                    <TextBlock Text="{Binding ReplayFileInformationHost.CurrentHistoricalHypocenter.OccurrenceTime, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=EarthquakeTimeFormat}"
+                                           FontSize="20" FontWeight="SemiBold" />
+                                    <TextBlock Text="{loc:Localized ApproximateTime}" Classes="muted" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                        <Grid Grid.Row="1" ColumnDefinitions="82,*" ColumnSpacing="8">
+                            <TextBlock Text="{loc:Localized EarthquakeEpicenter}" Classes="muted" FontSize="13" VerticalAlignment="Center" />
+                            <TextBlock Name="ReplayHypocenterPlace" Grid.Column="1"
+                                       Text="{Binding ReplayFileInformationHost.CurrentHistoricalHypocenter.Place, TargetNullValue={loc:Localized Unknown}, FallbackValue={loc:Localized Unknown}}"
+                                       FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Right"
+                                       TextWrapping="Wrap" TextAlignment="Right" MaxWidth="180"
+                                       ToolTip.Tip="{Binding ReplayFileInformationHost.CurrentHistoricalHypocenter.Place}" />
+                        </Grid>
+                        <Grid Grid.Row="2" ColumnDefinitions="82,*" ColumnSpacing="8">
+                            <TextBlock Text="{loc:Localized EarthquakeMagnitude}" Classes="muted" FontSize="13" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="2"
+                                        IsVisible="{Binding ReplayFileInformationHost.CurrentHistoricalHypocenter.Magnitude, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <TextBlock Text="M" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                                <TextBlock Name="ReplayHypocenterMagnitude"
+                                           Text="{Binding ReplayFileInformationHost.CurrentHistoricalHypocenter.Magnitude, StringFormat={}{0:0.0}}"
+                                           FontSize="20" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{loc:Localized Unknown}" FontSize="18" HorizontalAlignment="Right"
+                                       IsVisible="{Binding ReplayFileInformationHost.CurrentHistoricalHypocenter.Magnitude, Converter={x:Static ObjectConverters.IsNull}}" />
+                        </Grid>
+                        <Grid Grid.Row="3" ColumnDefinitions="82,*" ColumnSpacing="8">
+                            <TextBlock Text="{loc:Localized EarthquakeHypocenterDepth}" Classes="muted" FontSize="13" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="5">
+                                <TextBlock Name="ReplayHypocenterDepth" Text="{Binding ReplayFileInformationHost.CurrentHistoricalHypocenter.Depth}"
+                                           FontSize="18" FontWeight="SemiBold"
+                                           IsVisible="{Binding ReplayFileInformationHost.CurrentHistoricalHypocenter.IsKnownDepth}" />
+                                <TextBlock Name="ReplayHypocenterDepthUnit" Text="km" Classes="muted" FontSize="14" VerticalAlignment="Bottom" Margin="0,0,0,3"
+                                           IsVisible="{Binding ReplayFileInformationHost.CurrentHistoricalHypocenter.IsKnownDepth}" />
+                                <TextBlock Name="ReplayHypocenterVeryShallow" Text="{loc:Localized EarthquakeVeryShallow}" FontSize="18" FontWeight="SemiBold"
+                                           IsVisible="{Binding ReplayFileInformationHost.CurrentHistoricalHypocenter.IsVeryShallow}" />
+                                <TextBlock Name="ReplayHypocenterUnknownDepth" Text="{loc:Localized Unknown}" FontSize="18"
+                                           IsVisible="{Binding ReplayFileInformationHost.CurrentHistoricalHypocenter.IsUnknownDepth}" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                    </StackPanel>
+                </Border>
+                <Border Name="HistoricalTsunamiReplayPanel" Padding="9" MaxHeight="260"
+                        Background="{DynamicResource ReplayDockBackgroundColor}"
+                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="4"
+                        IsVisible="{Binding ReplayFileInformationHost.IsHistoricalReplay}">
+                    <StackPanel Spacing="6">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBlock Text="{loc:Localized HistoricalTsunamiActiveTitle}" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="{Binding HistoricalTsunamiPageIndicator}"
+                                       Classes="muted" TextWrapping="Wrap" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8"
+                              IsVisible="{Binding ReplayFileInformationHost.HasHistoricalTsunamiCurrentUpdate}">
+                            <TextBlock Text="{Binding ReplayFileInformationHost.CurrentHistoricalTsunamiUpdate.Summary}"
+                                       Classes="muted" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="32" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding ReplayFileInformationHost.CurrentHistoricalTsunamiUpdate.PublishedAt, StringFormat={}{0:HH:mm}}"
+                                       Classes="muted" VerticalAlignment="Top" />
+                        </Grid>
+                        <ScrollViewer MaxHeight="166" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl Name="HistoricalTsunamiReplayAreas" ItemsSource="{Binding VisibleHistoricalTsunamiAreas}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="models:HistoricalTsunamiAreaDisplay">
+                                        <Grid ColumnDefinitions="60,*,56" ColumnSpacing="5" Margin="0,1">
+                                            <Border Width="60" Padding="0,3" HorizontalAlignment="Left" CornerRadius="2"
+                                                    Classes.tsunami-major="{Binding IsMajorWarning}"
+                                                    Classes.tsunami-warning="{Binding IsWarning}"
+                                                    Classes.tsunami-advisory="{Binding IsAdvisory}"
+                                                    Classes.tsunami-forecast="{Binding IsForecast}">
+                                                <TextBlock Text="{Binding LevelLabel}" FontSize="12" FontWeight="SemiBold"
+                                                           TextAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Classes.tsunami-major="{Binding IsMajorWarning}"
+                                                           Classes.tsunami-warning="{Binding IsWarning}"
+                                                           Classes.tsunami-advisory="{Binding IsAdvisory}"
+                                                           Classes.tsunami-forecast="{Binding IsForecast}" />
+                                            </Border>
+                                            <TextBlock Grid.Column="1" Text="{Binding Area}" VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Area}" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Forecast}" Classes="muted"
+                                                       HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <TextBlock Text="{Binding ReplayFileInformationHost.HistoricalTsunamiNoUpdateText}"
+                                   Classes="muted" TextWrapping="Wrap"
+                                   IsVisible="{Binding !ReplayFileInformationHost.HasHistoricalTsunamiCurrentUpdate}" />
+                        <TextBlock Text="{loc:Localized HistoricalTsunamiAllAreasCleared}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                   IsVisible="{Binding ReplayFileInformationHost.HasHistoricalTsunamiAllAreasCleared}" />
+                        <TextBlock Text="{loc:Localized HistoricalTsunamiArchiveForecastNote}" Classes="muted" FontSize="11"
+                                   TextWrapping="Wrap" IsVisible="{Binding ReplayFileInformationHost.HasHistoricalTsunamiObservations}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+            <Button Classes="tool" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12"
+                    Command="{Binding FocusHypocenterCommand}" ToolTip.Tip="{loc:Localized HistoricalReplayFocusEpicenter}" ToolTip.ShowDelay="0">
+                <TextBlock Classes="icon" Text="&#xf05b;" FontSize="17" />
+            </Button>
+        </Grid>
+
+        <Border Name="ReplayReadingsPanel" Grid.Row="1" Grid.Column="1" Width="{Binding ReplayReadingsPanelWidth}" Background="{DynamicResource ReplayDockBackgroundColor}"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1,0,0,0">
+            <Grid RowDefinitions="*,Auto">
+            <TabControl Name="ReplayDataTabs" Grid.Row="0" Padding="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                        IsVisible="{Binding !IsReplayReadingsCollapsed}">
+                <TabItem>
+                    <TabItem.Header><TextBlock Text="{loc:Localized HistoricalReplayStationReadings}" FontSize="14" /></TabItem.Header>
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*,Auto">
+                <Grid Margin="16,8,12,8" ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding ReplayFileInformationHost.ReplayDataSourceLabel}" Classes="muted" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <Button Name="ReplayDataSourceButton" Grid.Column="1" Classes="tool" ToolTip.Tip="{loc:Localized DataSource}">
+                        <TextBlock Classes="icon" Text="&#xf05a;" FontSize="15" />
+                        <Button.Flyout>
+                            <Flyout>
+                                <StackPanel MaxWidth="360" Spacing="8">
+                                    <TextBlock Text="{Binding ReplayFileInformationHost.HistoricalReplayModeLabel}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding ReplayFileInformationHost.HistoricalReplayDataSummary}" TextWrapping="Wrap" FontSize="12" />
+                                    <TextBlock Text="{Binding DisplayDataStatus}" TextWrapping="Wrap" FontSize="12"
+                                               IsVisible="{Binding DisplayDataStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                </Grid>
+                <StackPanel Name="ReplayLoadingProgress" Grid.Row="1" Margin="16,0,16,12" Spacing="7"
+                            IsVisible="{Binding ReplayFileInformationHost.IsHistoricalReplayLoading}">
+                    <TextBlock Text="{Binding ReplayFileInformationHost.HistoricalReplayLoadingText}" FontSize="12" TextWrapping="Wrap" />
+                    <ProgressBar IsIndeterminate="True" Height="3" />
+                </StackPanel>
+                <Border Grid.Row="2" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,1" Padding="16,12">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{loc:Localized HistoricalReplayPeakPga}" Classes="muted" ToolTip.Tip="{loc:Localized HistoricalReplayCurrentMaximumPga}" />
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <TextBlock Name="ReplayMaximumPga" Text="{Binding ReplayFileInformationHost.ReplayMaximumPgaValue}" FontSize="24" FontWeight="SemiBold" />
+                                <TextBlock Text="gal" Classes="muted" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding ReplayFileInformationHost.ReplayMaximumPgaStation}" Classes="muted" TextTrimming="CharacterEllipsis"
+                                       ToolTip.Tip="{Binding ReplayFileInformationHost.ReplayMaximumPgaStation}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Text="{Binding ReplayFileInformationHost.ReplayMaximumIntensityLabel}" Classes="muted" TextWrapping="Wrap" />
+                            <TextBlock Name="ReplayMaximumIntensity" Text="{Binding ReplayFileInformationHost.ReplayMaximumIntensityValue}" FontSize="24" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding ReplayFileInformationHost.ReplayMaximumIntensityStation}" Classes="muted" TextTrimming="CharacterEllipsis"
+                                       ToolTip.Tip="{Binding ReplayFileInformationHost.ReplayMaximumIntensityStation}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <TextBlock Grid.Row="3" Text="{Binding ReplayFileInformationHost.ReplayStationCoverage}" Classes="muted" Margin="16,10,16,8" TextWrapping="Wrap" />
+                <Border Grid.Row="4" Padding="12,8" Background="{DynamicResource WarningBackgroundColor}"
+                        IsVisible="{Binding CurrentInformationHost.WarningMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <TextBlock Text="{Binding CurrentInformationHost.WarningMessage}" Foreground="{DynamicResource WarningForegroundColor}"
+                               FontSize="12" TextWrapping="Wrap" MaxHeight="64" TextTrimming="CharacterEllipsis" />
+                </Border>
+                <Border Grid.Row="5" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,1" Padding="16,8">
+                    <Grid ColumnDefinitions="*,72,52" ColumnSpacing="8">
+                        <TextBlock Text="{loc:Localized HistoricalReplayStationName}" Classes="muted" />
+                        <TextBlock Grid.Column="1" Text="PGA (gal)" Classes="muted" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Column="2" Text="{Binding ReplayFileInformationHost.ReplayStationIntensityLabel}" Classes="muted" HorizontalAlignment="Right" />
+                    </Grid>
+                </Border>
+                <Grid Grid.Row="6" ClipToBounds="True">
+                    <ScrollViewer Name="ReplayStationScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding ReplayFileInformationHost.StationWaveformReadings}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="models:StationWaveformReading">
+                                    <Border BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,0,0.5" Padding="16,7">
+                                        <Grid ColumnDefinitions="*,72,52" ColumnSpacing="8">
+                                            <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Name}" TextTrimming="CharacterEllipsis" FontSize="13" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Value}" HorizontalAlignment="Right" FontSize="13" />
+                                            <TextBlock Grid.Column="2" Text="{Binding IntensityValue}" HorizontalAlignment="Right" FontSize="13" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <TextBlock Text="{Binding ReplayFileInformationHost.ReplayStationEmptyText}"
+                               Classes="muted" Margin="24" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="!ReplayFileInformationHost.HasReplayStationReadings" />
+                                <Binding Path="!ReplayFileInformationHost.IsHistoricalReplayLoading" />
+                            </MultiBinding>
+                        </TextBlock.IsVisible>
+                    </TextBlock>
+                </Grid>
+                <Border Grid.Row="7" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="16,9"
+                        IsVisible="{Binding ReplayFileInformationHost.IsStationWaveformReplay}">
+                    <TextBlock Text="{loc:Localized HistoricalReplayReferenceDisclosure}" Classes="muted" TextWrapping="Wrap" />
+                </Border>
+            </Grid>
+                </TabItem>
+                <TabItem>
+                    <TabItem.Header><TextBlock Text="{loc:Localized HistoricalReplayEewTab}" FontSize="14" /></TabItem.Header>
+                    <Grid>
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="16,12" Spacing="12">
+                            <ItemsControl ItemsSource="{Binding CurrentInformationHost.Eews}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="models:Eew">
+                                        <Border BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,16" Margin="0,0,0,16">
+                                            <StackPanel Spacing="12">
+                                                <Grid ColumnDefinitions="*,36" ColumnSpacing="8">
+                                                    <StackPanel VerticalAlignment="Center" Spacing="3">
+                                                        <TextBlock Text="{Binding SerialNo, Converter={StaticResource EewTitleConverter}}" IsVisible="{Binding !IsFinal}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                        <TextBlock Text="{Binding SerialNo, Converter={StaticResource EewTitleConverter}, ConverterParameter=final}" IsVisible="{Binding IsFinal}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                        <TextBlock Text="{Binding ReceiveTime, StringFormat={}{0:HH:mm:ss}}" Classes="muted" />
+                                                    </StackPanel>
+                                                    <Button Grid.Column="1" Classes="tool" ToolTip.Tip="{loc:Localized EewShowDetails}">
+                                                        <TextBlock Classes="icon" Text="&#xf05a;" FontSize="15" />
+                                                        <Button.Flyout>
+                                                            <Flyout>
+                                                                <ScrollViewer MaxHeight="440" HorizontalScrollBarVisibility="Disabled">
+                                                                    <panels:EewPanel Width="340" ShowAccuracy="True" />
+                                                                </ScrollViewer>
+                                                            </Flyout>
+                                                        </Button.Flyout>
+                                                    </Button>
+                                                </Grid>
+                                                <Grid ColumnDefinitions="*,60" ColumnSpacing="12">
+                                                    <StackPanel Spacing="6" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Hypocenter.Place}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                                            <TextBlock Text="{Binding Hypocenter.OccurrenceTime, StringFormat={}{0:HH:mm:ss}}" Classes="muted" />
+                                                            <TextBlock Text="{loc:Localized EewOccurrence}" Classes="muted" />
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Spacing="4">
+                                                        <TextBlock Text="{loc:Localized EewMaximumIntensity}" Classes="muted" HorizontalAlignment="Center" />
+                                                        <controls:IntensityIcon Intensity="{Binding MaxIntensity}" Height="52" HorizontalAlignment="Center" />
+                                                        <TextBlock Text="{loc:Localized IntensityAtLeastSuffix}" Classes="muted" IsVisible="{Binding IsIntensityOver}" HorizontalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Grid>
+                                                <Grid ColumnDefinitions="*,*" ColumnSpacing="16" IsVisible="{Binding !Hypocenter.IsTemporary}">
+                                                    <StackPanel Spacing="3">
+                                                        <TextBlock Text="{loc:Localized QzssReportMagnitude}" Classes="muted" />
+                                                        <TextBlock Text="{Binding Hypocenter.Magnitude, StringFormat={}M{0:0.0}}" IsVisible="{Binding Hypocenter.Magnitude, Converter={x:Static ObjectConverters.IsNotNull}}" FontSize="20" FontWeight="SemiBold" />
+                                                        <TextBlock Text="{loc:Localized Unknown}" IsVisible="{Binding Hypocenter.Magnitude, Converter={x:Static ObjectConverters.IsNull}}" FontSize="20" />
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Spacing="3">
+                                                        <TextBlock Text="{loc:Localized QzssReportDepth}" Classes="muted" />
+                                                        <TextBlock Text="{Binding Hypocenter.Depth, StringFormat={}{0} km}" FontSize="20" FontWeight="SemiBold" />
+                                                    </StackPanel>
+                                                </Grid>
+                                                <TextBlock Text="{loc:Localized EewTemporaryHypocenter}" Classes="muted" IsVisible="{Binding Hypocenter.IsTemporary}" TextWrapping="Wrap" />
+                                                <TextBlock Text="{loc:Localized CancelledOrOutOfRange}" IsVisible="{Binding IsCancelled}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding DisplaySource}" Classes="muted" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Border Name="HistoricalTsunamiArchivePanel" Padding="10" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                    BorderThickness="0,1,0,0" IsVisible="{Binding ReplayFileInformationHost.IsHistoricalReplay}">
+                                <StackPanel Spacing="10">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <TextBlock Text="{loc:Localized HistoricalTsunamiArchiveTitle}" FontSize="16" FontWeight="SemiBold"
+                                                   VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Classes="tool" Command="{Binding ReplayFileInformationHost.OpenHistoricalTsunamiSourceCommand}"
+                                                IsEnabled="{Binding ReplayFileInformationHost.HasHistoricalTsunamiArchive}"
+                                                ToolTip.Tip="{loc:Localized HistoricalTsunamiOpenSource}" ToolTip.ShowDelay="0">
+                                            <TextBlock Classes="icon" Text="&#xf08e;" FontSize="14" />
+                                        </Button>
+                                    </Grid>
+                                    <ProgressBar IsIndeterminate="True" Height="3" IsVisible="{Binding ReplayFileInformationHost.IsHistoricalTsunamiLoading}" />
+                                    <Border Padding="8" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="3"
+                                            IsVisible="{Binding ReplayFileInformationHost.HasHistoricalTsunamiMap}">
+                                        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="6">
+                                            <TextBlock Text="{loc:Localized HistoricalTsunamiMapTitle}" FontWeight="SemiBold" />
+                                            <ProgressBar Grid.Row="1" IsIndeterminate="True" Height="3"
+                                                         IsVisible="{Binding ReplayFileInformationHost.IsHistoricalTsunamiMapLoading}" />
+                                            <Grid Grid.Row="2" MinHeight="100">
+                                                <Image Name="HistoricalTsunamiMapImage" Source="{Binding ReplayFileInformationHost.HistoricalTsunamiMap}"
+                                                       Stretch="Uniform" MaxHeight="280"
+                                                       IsVisible="{Binding ReplayFileInformationHost.HistoricalTsunamiMap, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                <TextBlock Text="{loc:Localized HistoricalTsunamiMapUnavailable}" Classes="muted" TextWrapping="Wrap"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                           IsVisible="{Binding ReplayFileInformationHost.IsHistoricalTsunamiMapUnavailable}" />
+                                            </Grid>
+                                        </Grid>
+                                    </Border>
+                                    <StackPanel Spacing="6" IsVisible="{Binding ReplayFileInformationHost.HasHistoricalTsunamiObservations}">
+                                        <TextBlock Text="{loc:Localized HistoricalTsunamiObservationsTitle}" FontSize="14" FontWeight="SemiBold" />
+                                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6" Margin="4,0,4,2">
+                                            <TextBlock Text="{loc:Localized HistoricalTsunamiObservationArea}" Classes="muted" />
+                                            <TextBlock Grid.Column="1" Text="{loc:Localized HistoricalTsunamiObservationForecast}" Classes="muted" />
+                                            <TextBlock Grid.Column="2" Text="{loc:Localized HistoricalTsunamiObservedHeight}" Classes="muted" TextWrapping="Wrap" />
+                                        </Grid>
+                                        <ItemsControl ItemsSource="{Binding ReplayFileInformationHost.HistoricalTsunamiObservations}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="models:HistoricalTsunamiObservation">
+                                                    <Border BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,0,0.5" Padding="4,5">
+                                                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                                                            <TextBlock Text="{Binding Area}" TextWrapping="Wrap" />
+                                                            <TextBlock Grid.Column="1" Text="{Binding Forecast}" TextWrapping="Wrap" />
+                                                            <TextBlock Grid.Column="2" Text="{Binding ObservedHeight}" TextWrapping="Wrap" />
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                    <StackPanel Spacing="6" IsVisible="{Binding ReplayFileInformationHost.HasHistoricalTsunamiObservationImages}">
+                                        <TextBlock Text="{loc:Localized HistoricalTsunamiObservationChartsTitle}" FontSize="14" FontWeight="SemiBold" />
+                                        <ComboBox ItemsSource="{Binding ReplayFileInformationHost.HistoricalTsunamiObservationImages}"
+                                                  SelectedIndex="{Binding ReplayFileInformationHost.SelectedHistoricalTsunamiObservationImageIndex, Mode=TwoWay}"
+                                                  ToolTip.Tip="{loc:Localized HistoricalTsunamiObservationChartsTitle}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate DataType="models:HistoricalTsunamiArchiveImage">
+                                                    <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <ProgressBar IsIndeterminate="True" Height="3" IsVisible="{Binding ReplayFileInformationHost.IsHistoricalTsunamiObservationImageLoading}" />
+                                        <Border Padding="6" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="3">
+                                            <Grid MinHeight="100">
+                                                <Image Name="HistoricalTsunamiObservationImage" Source="{Binding ReplayFileInformationHost.HistoricalTsunamiObservationBitmap}"
+                                                       Stretch="Uniform" MaxHeight="300"
+                                                       IsVisible="{Binding ReplayFileInformationHost.HistoricalTsunamiObservationBitmap, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                <TextBlock Text="{loc:Localized HistoricalTsunamiObservationImageUnavailable}" Classes="muted" TextWrapping="Wrap"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                           IsVisible="{Binding ReplayFileInformationHost.IsHistoricalTsunamiObservationImageUnavailable}" />
+                                            </Grid>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="{loc:Localized HistoricalTsunamiDisclaimer}" Classes="muted" TextWrapping="Wrap" Margin="2,4,2,8" />
+                                </StackPanel>
+                            </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                        <TextBlock Text="{loc:Localized HistoricalReplayNoEewNow}" IsVisible="{Binding !CurrentInformationHost.Eews.Length}"
+                                   Classes="muted" Margin="24" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                </TabItem>
+                <TabItem Name="ReplayTsunamiTab">
+                    <TabItem.Header><TextBlock Text="{loc:Localized HistoricalTsunamiTab}" FontSize="14" /></TabItem.Header>
+                    <Grid RowDefinitions="Auto,*">
+                        <StackPanel Margin="16,12,16,8" Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <TextBlock Text="{loc:Localized HistoricalTsunamiActiveTitle}" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Grid.Column="1" Text="{Binding ReplayFileInformationHost.HistoricalTsunamiStatus}"
+                                           Classes="muted" TextWrapping="Wrap" HorizontalAlignment="Right" />
+                            </Grid>
+                            <TextBlock Text="{Binding ReplayFileInformationHost.CurrentHistoricalTsunamiUpdate.Summary}"
+                                       Classes="muted" TextWrapping="Wrap"
+                                       IsVisible="{Binding ReplayFileInformationHost.HasHistoricalTsunamiCurrentUpdate}" />
+                            <TextBlock Text="{loc:Localized HistoricalTsunamiArchiveForecastNote}" Classes="muted"
+                                       TextWrapping="Wrap" IsVisible="{Binding ReplayFileInformationHost.HasHistoricalTsunamiObservations}" />
+                        </StackPanel>
+                        <Grid Grid.Row="1" ClipToBounds="True">
+                            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl Name="HistoricalTsunamiAreaList" ItemsSource="{Binding ReplayFileInformationHost.HistoricalTsunamiAreas}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="models:HistoricalTsunamiAreaDisplay">
+                                            <Border BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" Padding="10,7">
+                                            <Grid ColumnDefinitions="60,*,Auto" ColumnSpacing="10">
+                                                <Border Width="60" Padding="0,4" HorizontalAlignment="Left" CornerRadius="2"
+                                                            Classes.tsunami-major="{Binding IsMajorWarning}"
+                                                            Classes.tsunami-warning="{Binding IsWarning}"
+                                                            Classes.tsunami-advisory="{Binding IsAdvisory}"
+                                                            Classes.tsunami-forecast="{Binding IsForecast}">
+                                                        <TextBlock Text="{Binding LevelLabel}" FontSize="12" FontWeight="SemiBold"
+                                                                   TextAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                                   Classes.tsunami-major="{Binding IsMajorWarning}"
+                                                                   Classes.tsunami-warning="{Binding IsWarning}"
+                                                                   Classes.tsunami-advisory="{Binding IsAdvisory}"
+                                                                   Classes.tsunami-forecast="{Binding IsForecast}" />
+                                                    </Border>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Area}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding Forecast}" Classes="muted"
+                                                               VerticalAlignment="Center" HorizontalAlignment="Right" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8"
+                                        IsVisible="{Binding !HasHistoricalTsunamiAreas}">
+                                <TextBlock Text="{Binding ReplayFileInformationHost.HistoricalTsunamiNoUpdateText}"
+                                           Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
+                                <TextBlock Text="{loc:Localized HistoricalTsunamiAllAreasCleared}" FontWeight="SemiBold"
+                                           TextWrapping="Wrap" TextAlignment="Center"
+                                           IsVisible="{Binding ReplayFileInformationHost.HasHistoricalTsunamiAllAreasCleared}" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+                <Button Name="ReplayReadingsToggleButton" Grid.Row="1" Classes="tool" Width="32" Height="32" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="4"
+                        Command="{Binding ToggleReplayReadingsCommand}" ToolTip.Tip="{Binding ReplayReadingsToggleTooltip}" ToolTip.ShowDelay="0">
+                    <TextBlock Classes="icon" Text="{Binding ReplayReadingsToggleIcon}" FontSize="13" />
+                </Button>
+            </Grid>
+        </Border>
+
+        <Border Name="ReplayRegionIntensityPanel" Grid.Row="1" Grid.Column="0" Width="168" MaxHeight="330"
+                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,12"
+                Background="{DynamicResource ReplayDockBackgroundColor}"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="3"
+                ClipToBounds="True">
+            <StackPanel>
+                <Border Background="{DynamicResource DockTitleBackgroundColor}" Padding="8,6">
+                    <Grid>
+                        <TextBlock Text="{loc:Localized HistoricalReplayRegionIntensityTitle}" FontSize="13" FontWeight="SemiBold"
+                                   IsVisible="{Binding !ReplayFileInformationHost.IsStationWaveformReplay}" />
+                        <TextBlock Text="{loc:Localized HistoricalReplayReferenceRegionIntensityTitle}" FontSize="13" FontWeight="SemiBold"
+                                   IsVisible="{Binding ReplayFileInformationHost.IsStationWaveformReplay}" />
+                    </Grid>
+                </Border>
+                <ScrollViewer MaxHeight="284" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding ReplayFileInformationHost.RegionIntensityReadings}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="models:RegionIntensityReading">
+                                <Grid ColumnDefinitions="34,*" ColumnSpacing="6" Margin="6,2">
+                                    <controls:IntensityIcon Width="34" Height="24" WideMode="True" Intensity="{Binding Intensity}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Region}" FontSize="13" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Region}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <TextBlock Text="{loc:Localized HistoricalReplayRegionIntensityEmpty}" FontSize="12" Classes="muted"
+                           Margin="8,2,8,8" TextWrapping="Wrap" IsVisible="{Binding !ReplayFileInformationHost.RegionIntensityReadings.Length}" />
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="2" Grid.ColumnSpan="2">
+        <Border Name="ReplayTransport" Height="144" Background="{DynamicResource ReplayDockBackgroundColor}"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="16,8"
+                IsVisible="{Binding !IsReplayTransportCollapsed}">
+            <Grid>
+            <Grid Margin="0,0,40,0">
+            <Grid RowDefinitions="54,32,*" RowSpacing="3">
+                <Grid ColumnDefinitions="36,*,76" ColumnSpacing="12">
+                    <Button Classes="tool" Command="{Binding ReplayFileInformationHost.TogglePlaybackCommand}"
+                            IsEnabled="{Binding ReplayFileInformationHost.CanControlPlayback}"
+                            ToolTip.Tip="{Binding ReplayFileInformationHost.PlaybackButtonTooltip}" ToolTip.ShowDelay="0" VerticalAlignment="Center">
+                        <TextBlock Classes="icon" Text="{Binding ReplayFileInformationHost.PlaybackButtonIcon}" FontSize="14" />
+                    </Button>
+                    <Grid Grid.Column="1" RowDefinitions="30,24">
+                        <Slider Name="ReplayTimeline" Minimum="0" Maximum="1" VerticalAlignment="Center"
+                                Value="{Binding ReplayFileInformationHost.TimelinePosition, Mode=TwoWay}"
+                                SmallChange="{Binding ReplayFileInformationHost.Timeline.SmallChange}"
+                                LargeChange="{Binding ReplayFileInformationHost.Timeline.LargeChange}"
+                                IsEnabled="{Binding ReplayFileInformationHost.CanControlPlayback}"
+                                ToolTip.Tip="{Binding ReplayFileInformationHost.PlaybackRangeText}" />
+                        <panels:ReplayEventMarkers Name="ReplayEventMarkers" Grid.Row="1" Height="24"
+                                                  Timeline="{Binding ReplayFileInformationHost.Timeline}" />
+                    </Grid>
+                    <ComboBox Grid.Column="2" Width="76" VerticalAlignment="Center" ItemsSource="{Binding ReplayFileInformationHost.PlaybackSpeeds}"
+                              SelectedItem="{Binding ReplayFileInformationHost.SelectedPlaybackSpeed}"
+                              IsEnabled="{Binding ReplayFileInformationHost.CanControlPlayback}" ToolTip.Tip="{loc:Localized PlaybackSpeedTooltip}">
+                        <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding StringFormat={}{0:0.0}x}" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                </Grid>
+                <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="12"
+                      IsEnabled="{Binding ReplayFileInformationHost.CanControlPlayback}">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <Button Width="30" Height="30" Padding="0" Command="{Binding ReplayFileInformationHost.StepBackwardCommand}" ToolTip.Tip="{loc:Localized ReplayStepBackward}">
+                            <TextBlock Classes="icon" Text="&#xf0e2;" FontSize="14" />
+                        </Button>
+                        <Button Width="30" Height="30" Padding="0" Command="{Binding ReplayFileInformationHost.StepForwardCommand}" ToolTip.Tip="{loc:Localized ReplayStepForward}">
+                            <TextBlock Classes="icon" Text="&#xf01e;" FontSize="14" />
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
+                        <Button Width="28" Height="30" Padding="0" Command="{Binding ReplayFileInformationHost.PreviousTimelineWindowCommand}"
+                                IsEnabled="{Binding ReplayFileInformationHost.Timeline.CanMoveBack}" ToolTip.Tip="{loc:Localized ReplayPreviousWindow}">
+                            <TextBlock Classes="icon" Text="&#xf104;" FontSize="16" />
+                        </Button>
+                        <ComboBox Name="ReplayTimelineScale" Width="92" Height="30" MinHeight="30" Padding="8,3"
+                                  ItemsSource="{Binding ReplayFileInformationHost.Timeline.Scales}"
+                                  SelectedIndex="{Binding ReplayFileInformationHost.Timeline.SelectedScaleIndex, Mode=TwoWay}"
+                                  ToolTip.Tip="{loc:Localized ReplayTimelineScale}" />
+                        <Button Width="28" Height="30" Padding="0" Command="{Binding ReplayFileInformationHost.NextTimelineWindowCommand}"
+                                IsEnabled="{Binding ReplayFileInformationHost.Timeline.CanMoveForward}" ToolTip.Tip="{loc:Localized ReplayNextWindow}">
+                            <TextBlock Classes="icon" Text="&#xf105;" FontSize="16" />
+                        </Button>
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding ReplayFileInformationHost.Timeline.StartText}" Classes="muted" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="3" Text="{Binding ReplayFileInformationHost.Timeline.EndText}" Classes="muted" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                    <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="2">
+                        <Button Width="30" Height="30" Padding="0" Command="{Binding ReplayFileInformationHost.PreviousReplayEventCommand}" ToolTip.Tip="{loc:Localized ReplayPreviousEvent}">
+                            <TextBlock Classes="icon" Text="&#xf048;" FontSize="13" />
+                        </Button>
+                        <ComboBox Name="ReplayEventSelector" Width="174" Height="30" MinHeight="30" Padding="8,3"
+                                  ItemsSource="{Binding ReplayFileInformationHost.Timeline.Events}" SelectionChanged="ReplayEventSelected"
+                                  PlaceholderText="{loc:Localized ReplayEventJump}" ToolTip.Tip="{loc:Localized ReplayEventJump}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate DataType="models:ReplayTimelineEvent"><TextBlock Text="{Binding DisplayText}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Tooltip}" /></DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Button Width="30" Height="30" Padding="0" Command="{Binding ReplayFileInformationHost.NextReplayEventCommand}" ToolTip.Tip="{loc:Localized ReplayNextEvent}">
+                            <TextBlock Classes="icon" Text="&#xf051;" FontSize="13" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+                <Grid Grid.Row="2" ColumnDefinitions="340,*" ColumnSpacing="24">
+                    <Button Name="DisplayModeButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalAlignment="Center" Height="34" Padding="10,5"
+                            ToolTip.Tip="{loc:Localized MonitorDisplayData}">
+                        <Button.Flyout>
+                            <MenuFlyout>
+                                <MenuItem Header="{loc:Localized MonitorModePga}" ToggleType="Radio" IsChecked="{Binding IsPgaMode, Mode=OneWay}" Command="{Binding SelectPgaMode}" />
+                                <MenuItem Header="{Binding ReplayIntensityModeName}" ToggleType="Radio" IsChecked="{Binding IsRealtimeIntensityMode, Mode=OneWay}" Command="{Binding SelectRealtimeIntensityMode}" />
+                                <MenuItem Header="{loc:Localized MonitorModeMeasuredAndForecast}" ToggleType="Radio" IsChecked="{Binding IsMeasuredAndForecastMode, Mode=OneWay}" Command="{Binding SelectMeasuredAndForecastMode}" />
+                                <MenuItem Header="{loc:Localized MonitorModeForecast}" ToggleType="Radio" IsChecked="{Binding IsForecastMode, Mode=OneWay}" Command="{Binding SelectForecastMode}" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                        <Grid ColumnDefinitions="24,*,16">
+                            <TextBlock Classes="icon" Text="&#xf5fd;" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{Binding DisplayModeName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="2" Classes="icon" Text="&#xf107;" VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
+                    <Grid Name="ReplayLegend" Grid.Column="1" ColumnDefinitions="Auto,*" ColumnSpacing="12" VerticalAlignment="Center" IsVisible="{Binding ShowColorSample}">
+                        <Panel VerticalAlignment="Center">
+                            <TextBlock IsVisible="{Binding IsPgaMode}" Text="PGA (gal)" Classes="muted" />
+                            <TextBlock IsVisible="{Binding IsRealtimeIntensityMode}" Text="{Binding IntensityLegendTitle}" Classes="muted" />
+                            <TextBlock IsVisible="{Binding IsForecastDisplay}" Text="{loc:Localized MonitorForecastLegendTitle}" Classes="muted" />
+                        </Panel>
+                        <Grid Grid.Column="1" RowDefinitions="8,16" IsVisible="{Binding !IsForecastDisplay}" RowSpacing="3">
+                            <Rectangle>
+                                <Rectangle.Fill>
+                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                                        <GradientStop Offset="0" Color="#0000cd" /><GradientStop Offset="0.1" Color="#0048fa" />
+                                        <GradientStop Offset="0.2" Color="#00d08b" /><GradientStop Offset="0.3" Color="#3ffa36" />
+                                        <GradientStop Offset="0.4" Color="#bdff0c" /><GradientStop Offset="0.5" Color="#ffff00" />
+                                        <GradientStop Offset="0.6" Color="#ffdd00" /><GradientStop Offset="0.7" Color="#ff9000" />
+                                        <GradientStop Offset="0.8" Color="#ff4400" /><GradientStop Offset="0.9" Color="#f50000" />
+                                        <GradientStop Offset="1" Color="#aa0000" />
+                                    </LinearGradientBrush>
+                                </Rectangle.Fill>
+                            </Rectangle>
+                            <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*" IsVisible="{Binding IsPgaMode}">
+                                <TextBlock Text="0.01" Classes="muted" /><TextBlock Text="0.1" Classes="muted" HorizontalAlignment="Right" />
+                                <TextBlock Grid.Column="1" Text="1" Classes="muted" HorizontalAlignment="Right" /><TextBlock Grid.Column="2" Text="10" Classes="muted" HorizontalAlignment="Right" />
+                                <TextBlock Grid.Column="3" Text="100" Classes="muted" HorizontalAlignment="Right" /><TextBlock Grid.Column="4" Text="1000" Classes="muted" HorizontalAlignment="Right" />
+                            </Grid>
+                            <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*" IsVisible="{Binding IsRealtimeIntensityMode}">
+                                <TextBlock Text="-3" Classes="muted" /><TextBlock Text="-1" Classes="muted" HorizontalAlignment="Right" />
+                                <TextBlock Grid.Column="1" Text="1" Classes="muted" HorizontalAlignment="Right" /><TextBlock Grid.Column="2" Text="3" Classes="muted" HorizontalAlignment="Right" />
+                                <TextBlock Grid.Column="3" Text="5" Classes="muted" HorizontalAlignment="Right" /><TextBlock Grid.Column="4" Text="7" Classes="muted" HorizontalAlignment="Right" />
+                            </Grid>
+                        </Grid>
+                        <UniformGrid Grid.Column="1" Rows="1" IsVisible="{Binding IsForecastDisplay}">
+                            <UniformGrid.Styles>
+                                <Style Selector="StackPanel"><Setter Property="Spacing" Value="3" /></Style>
+                                <Style Selector="Rectangle"><Setter Property="Height" Value="8" /></Style>
+                                <Style Selector="TextBlock"><Setter Property="FontSize" Value="12" /><Setter Property="HorizontalAlignment" Value="Center" /></Style>
+                            </UniformGrid.Styles>
+                            <StackPanel><Rectangle Fill="{DynamicResource Int0Background}" /><TextBlock Text="0" /></StackPanel>
+                            <StackPanel><Rectangle Fill="{DynamicResource Int1Background}" /><TextBlock Text="1" /></StackPanel>
+                            <StackPanel><Rectangle Fill="{DynamicResource Int2Background}" /><TextBlock Text="2" /></StackPanel>
+                            <StackPanel><Rectangle Fill="{DynamicResource Int3Background}" /><TextBlock Text="3" /></StackPanel>
+                            <StackPanel><Rectangle Fill="{DynamicResource Int4Background}" /><TextBlock Text="4" /></StackPanel>
+                            <StackPanel><Rectangle Fill="{DynamicResource Int5LowerBackground}" /><TextBlock Text="5-" /></StackPanel>
+                            <StackPanel><Rectangle Fill="{DynamicResource Int5UpperBackground}" /><TextBlock Text="5+" /></StackPanel>
+                            <StackPanel><Rectangle Fill="{DynamicResource Int6LowerBackground}" /><TextBlock Text="6-" /></StackPanel>
+                            <StackPanel><Rectangle Fill="{DynamicResource Int6UpperBackground}" /><TextBlock Text="6+" /></StackPanel>
+                            <StackPanel><Rectangle Fill="{DynamicResource Int7Background}" /><TextBlock Text="7" /></StackPanel>
+                        </UniformGrid>
+                    </Grid>
+                </Grid>
+            </Grid>
+            </Grid>
+            </Grid>
+        </Border>
+            <Border Name="ReplayTransportCollapsed" Height="48" VerticalAlignment="Bottom"
+                    Background="{DynamicResource ReplayDockBackgroundColor}"
+                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,1,0,0"
+                    IsVisible="{Binding IsReplayTransportCollapsed}">
+                <Button Name="ReplayTransportCollapsedToggleButton" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch" Background="{DynamicResource ReplayDockBackgroundColor}"
+                        BorderThickness="0" Padding="0"
+                        Command="{Binding ToggleReplayTransportCommand}" ToolTip.Tip="{Binding ReplayTransportToggleTooltip}"
+                        ToolTip.ShowDelay="0">
+                    <Grid ColumnDefinitions="*,32" Margin="8,0">
+                        <TextBlock Name="ReplayTransportCollapsedLabel" Text="{Binding ReplayTransportToggleTooltip}"
+                                   VerticalAlignment="Center" Classes="muted" />
+                        <TextBlock Grid.Column="1" Classes="icon" Text="{Binding ReplayTransportToggleIcon}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" />
+                    </Grid>
+                </Button>
+            </Border>
+            <Button Name="ReplayTransportToggleButton" Classes="tool" Width="32" Height="32"
+                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,8,0"
+                    Command="{Binding ToggleReplayTransportCommand}" ToolTip.Tip="{Binding ReplayTransportToggleTooltip}"
+                    ToolTip.ShowDelay="0" IsVisible="{Binding !IsReplayTransportCollapsed}">
+                <TextBlock Classes="icon" Text="{Binding ReplayTransportToggleIcon}" FontSize="13" />
+            </Button>
+        </Grid>
+    </Grid>
+</UserControl>

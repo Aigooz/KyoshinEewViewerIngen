@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+		     xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             xmlns:wf="clr-namespace:KyoshinEewViewer.Series.Tsunami.Workflow;assembly=KyoshinEewViewer"
+             mc:Ignorable="d" d:DesignWidth="300" d:DesignHeight="350"
+             x:DataType="wf:TsunamiInformationTrigger" x:CompileBindings="True"
+             x:Class="KyoshinEewViewer.Series.Tsunami.Workflow.TsunamiInformationTriggerControl">
+    <StackPanel>
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{loc:Localized TsunamiTriggerLevel}" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{x:Static wf:TsunamiInformationTrigger.LevelNames}" SelectedValue="{Binding Level}" SelectedValueBinding="{ReflectionBinding Key}" DisplayMemberBinding="{ReflectionBinding Value.Value}" />
+        </StackPanel>
+        <CheckBox Content="{loc:Localized TriggerExactLevel}" IsChecked="{Binding IsExact}"
+                  ToolTip.Tip="{loc:Localized TriggerExactLevelTooltip}"/>
+
+        <WrapPanel>
+            <CheckBox IsChecked="{Binding EnableIssued}" Content="{loc:Localized TsunamiTriggerIssued}" Margin="0,2,10,2"
+                      ToolTip.Tip="{loc:Localized TsunamiTriggerIssuedTooltip}" />
+            <CheckBox IsChecked="{Binding EnableUpgraded}" Content="{loc:Localized TsunamiTriggerUpgraded}" Margin="0,2,10,2"
+                      ToolTip.Tip="{loc:Localized TsunamiTriggerUpgradedTooltip}" />
+            <CheckBox IsChecked="{Binding EnableDowngraded}" Content="{loc:Localized TsunamiTriggerDowngraded}" Margin="0,2,10,2"
+                      ToolTip.Tip="{loc:Localized TsunamiTriggerDowngradedTooltip}" />
+            <CheckBox IsChecked="{Binding EnableUpdated}" Content="{loc:Localized TsunamiTriggerUpdated}" Margin="0,2,10,2"
+                      ToolTip.Tip="{loc:Localized TsunamiTriggerUpdatedTooltip}" />
+        </WrapPanel>
+    </StackPanel>
+</UserControl>

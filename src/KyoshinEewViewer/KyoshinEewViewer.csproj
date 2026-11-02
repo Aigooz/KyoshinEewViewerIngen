@@ -1,0 +1,94 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<!-- プラットフォーム依存の通知実装は KyoshinEewViewer.Desktop に切り出したため、本体は単一 TFM でよい -->
+	<Import Project="..\..\common.props" />
+
+	<PropertyGroup>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="KyoshinEewViewer.Tests" />
+		<InternalsVisibleTo Include="KyoshinEewViewer.UiTests" />
+		<InternalsVisibleTo Include="HistoricalReplayCache" />
+	</ItemGroup>
+
+	<!-- プロジェクト参照 -->
+	<ItemGroup>
+        <ProjectReference Include="..\KyoshinEewViewer.Core\KyoshinEewViewer.Core.csproj" />
+        <ProjectReference Include="..\KyoshinEewViewer.DCReportParser\KyoshinEewViewer.DCReportParser.csproj" />
+        <ProjectReference Include="..\KyoshinEewViewer.JmaXmlParser\KyoshinEewViewer.JmaXmlParser.csproj" />
+        <ProjectReference Include="..\KyoshinEewViewer.Map\KyoshinEewViewer.Map.csproj" />
+        <ProjectReference Include="..\KyoshinEewViewer.CustomControl\KyoshinEewViewer.CustomControl.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+        <PackageReference Include="AngleSharp" Version="1.3.0" />
+        <PackageReference Include="MathNet.Numerics" Version="5.0.0" />
+        <PackageReference Include="ManagedBass" Version="4.0.2" />
+        <PackageReference Include="MessagePack" Version="3.1.9" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="$(DotnetVersion)" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="$(DotnetVersion)" />
+        <PackageReference Include="System.IO.Ports" Version="$(DotnetVersion)" />
+        <PackageReference Include="Sentry.Extensions.Logging" Version="6.11.0" />
+
+        <PackageReference Include="Xaml.Behaviors.Avalonia" Version="12.0.7" />
+        <PackageReference Include="LiveMarkdown.Avalonia" Version="2.4.1" />
+        <PackageReference Include="Avalonia.AvaloniaEdit" Version="12.0.0" />
+        <PackageReference Include="System.ServiceModel.Syndication" Version="$(DotnetVersion)" />
+        <PackageReference Include="System.Text.Encoding.CodePages" Version="$(DotnetVersion)" />
+        
+        <PackageReference Include="Scriban" Version="7.4.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<AvaloniaResource Include="Assets\**" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="KeyType" />
+        <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="KeyFormat" />
+        <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="ValueType" />
+        <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="ValueFormat" />
+        <AdditionalFiles Include="..\..\jma-code-dictionary\csv\AdditionalCommentEarthquake.csv" Link="csv\AdditionalCommentEarthquake.csv" KeyType="int" KeyFormat="{0}" ValueType="string" ValueFormat="&quot;{1}&quot;" />
+        <AdditionalFiles Include="..\..\jma-code-dictionary\csv\AreaEpicenter.csv" Link="csv\AreaEpicenter.csv" KeyType="int" KeyFormat="{0}" ValueType="string" ValueFormat="&quot;{1}&quot;" />
+        <AdditionalFiles Include="..\..\jma-code-dictionary\csv\AreaInformationPrefectureEarthquake.csv" Link="csv\AreaInformationPrefectureEarthquake.csv" KeyType="int" KeyFormat="{0}" ValueType="string" ValueFormat="&quot;{1}&quot;" />
+        <AdditionalFiles Include="..\..\jma-code-dictionary\csv\AreaInformationCity.csv" Link="csv\AreaInformationCity.csv" KeyType="int" KeyFormat="{0}" ValueType="string" ValueFormat="&quot;{15}&quot;" />
+        <AdditionalFiles Include="..\..\jma-code-dictionary\csv\AreaForecastLocalE_AreaInformationCity_PointSeismicIntensity.csv" Link="csv\AreaForecastLocalE_AreaInformationCity_PointSeismicIntensity.csv" KeyType="int" KeyFormat="{6}" ValueType="(int PrefectureCode, int MunicipalityCode, string MunicipalityName, string StationName, int SubdivisionCode, string SubdivisionName)" ValueFormat="({3} / 100000, {3}, &quot;{4}&quot;, &quot;{7}&quot;, {0}, &quot;{1}&quot;)" />
+        <!--<AdditionalFiles Include="..\..\jma-code-dictionary\csv\AreaEpicenterAbbreviation.csv" Link="csv\AreaEpicenterAbbreviation.csv" KeyType="int" KeyFormat="{0}" ValueType="string" ValueFormat="&quot;{1}&quot;" />
+        <AdditionalFiles Include="..\..\jma-code-dictionary\csv\AreaEpicenterDetail.csv" Link="csv\AreaEpicenterDetail.csv" KeyType="int" KeyFormat="{0}" ValueType="string" ValueFormat="&quot;{1}&quot;" />-->
+        <AdditionalFiles Include="..\..\jma-code-dictionary\csv\AreaFloodForecast.csv" Link="csv\AreaFloodForecast.csv" KeyType="long" KeyFormat="{0}" ValueType="string" ValueFormat="&quot;{1}&quot;" />
+        <!--<AdditionalFiles Include="..\..\jma-code-dictionary\csv\AreaForecastEEW.csv" Link="csv\AreaForecastEEW.csv" KeyType="int" KeyFormat="{0}" ValueType="string" ValueFormat="&quot;{1}&quot;" />-->
+        <AdditionalFiles Include="..\..\jma-code-dictionary\csv\AreaForecastLocalEEW.csv" Link="csv\AreaForecastLocalEEW.csv" KeyType="int" KeyFormat="{0}" ValueType="(string Name, string NameKana)" ValueFormat="(&quot;{1}&quot;, &quot;{2}&quot;)" />
+        <AdditionalFiles Include="..\..\jma-code-dictionary\csv\AreaMarineJ.csv" Link="csv\AreaMarineJ.csv" KeyType="int" KeyFormat="{0}" ValueType="string" ValueFormat="&quot;{1}&quot;" />
+        <!--<AdditionalFiles Include="..\..\jma-code-dictionary\csv\AreaRiver.csv" Link="csv\AreaRiver.csv" KeyType="long" KeyFormat="{0}" ValueType="string" ValueFormat="&quot;{1}&quot;" />
+        <AdditionalFiles Include="..\..\jma-code-dictionary\csv\CoastTsunami.csv" Link="csv\CoastTsunami.csv" KeyType="int" KeyFormat="{0}" ValueType="string" ValueFormat="&quot;{1}&quot;" />-->
+        <AdditionalFiles Include="..\..\jma-code-dictionary\csv\AreaTsunami.csv" Link="csv\AreaTsunami.csv" KeyType="int" KeyFormat="{0}" ValueType="string" ValueFormat="&quot;{1}&quot;" />
+        <AdditionalFiles Include="..\..\jma-code-dictionary\csv\PointVolcano.csv" Link="csv\PointVolcano.csv" KeyType="int" KeyFormat="{0}" ValueType="string" ValueFormat="&quot;{1}&quot;" />
+        <AdditionalFiles Include="..\..\jma-code-dictionary\csv\VolcanicWarning.csv" Link="csv\VolcanicWarning.csv" KeyType="int" KeyFormat="{0}" ValueType="string" ValueFormat="&quot;{1}&quot;" />
+        <!--<AdditionalFiles Include="..\..\jma-code-dictionary\csv\WaterLevelStation.csv" Link="csv\WaterLevelStation.csv" KeyType="long" KeyFormat="{0}" ValueType="(string Name, string Series)" ValueFormat="(&quot;{1}&quot;, &quot;{2}&quot;)" />-->
+        <AdditionalFiles Include="..\..\jma-code-dictionary\csv\MarineWarning.csv" Link="csv\MarineWarning.csv" KeyType="int" KeyFormat="{0}" ValueType="string" ValueFormat="&quot;{1}&quot;" />
+        <AdditionalFiles Include="..\..\jma-code-dictionary\csv\AreaForecastLocalM.csv" Link="csv\AreaForecastLocalM.csv" KeyType="int" KeyFormat="{0}" ValueType="string" ValueFormat="&quot;{1}&quot;" />
+        <!-- 火山の位置。気象庁が公開している火山名コードつきの一覧 https://www.jma.go.jp/bosai/volcano/const/volcano_list.json から生成 (出典: 気象庁ホームページ / 公共データ利用規約 第1.0版) -->
+        <AdditionalFiles Include="csv\PointVolcanoLocation.csv" Link="csv\PointVolcanoLocation.csv" KeyType="int" KeyFormat="{0}" ValueType="(float Latitude, float Longitude)" ValueFormat="({1}f, {2}f)" />
+        <!-- 北西太平洋津波の予報地点。気象庁 NWPTAC の予報地点一覧 https://www.data.jma.go.jp/eqev/data/nwptac/forecastpoint.html から生成 (出典: 気象庁ホームページ / 公共データ利用規約 第1.0版) -->
+        <AdditionalFiles Include="csv\DCRNorthwestPacificTsunamiLocation.csv" Link="csv\DCRNorthwestPacificTsunamiLocation.csv" KeyType="int" KeyFormat="{0}" ValueType="(float Latitude, float Longitude)" ValueFormat="({1}f, {2}f)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Update="Properties\Resources.Designer.cs">
+			<DesignTime>True</DesignTime>
+			<AutoGen>True</AutoGen>
+			<DependentUpon>Resources.resx</DependentUpon>
+		</Compile>
+		<Compile Update="Services\Workflows\BuiltinActions\PlaySoundActionControl.axaml.cs">
+		  <DependentUpon>PlaySoundActionControl.axaml</DependentUpon>
+		</Compile>
+		<Compile Update="Views\SettingPages\WorkflowPage.axaml.cs">
+		  <DependentUpon>WorkflowPage.axaml</DependentUpon>
+		</Compile>
+		<EmbeddedResource Update="Properties\Resources.resx">
+			<Generator>PublicResXFileCodeGenerator</Generator>
+			<LastGenOutput>Resources.Designer.cs</LastGenOutput>
+		</EmbeddedResource>
+	</ItemGroup>
+</Project>

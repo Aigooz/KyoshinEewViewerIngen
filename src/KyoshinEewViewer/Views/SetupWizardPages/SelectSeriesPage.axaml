@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 xmlns:controls="clr-namespace:KyoshinEewViewer.CustomControl;assembly=KyoshinEewViewer.CustomControl"
+			 xmlns:vm="using:KyoshinEewViewer.ViewModels"
+				 xmlns:loc="using:KyoshinEewViewer.Localization"
+             x:DataType="vm:SetupWizardWindowViewModel"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             x:Class="KyoshinEewViewer.Views.SetupWizardPages.SelectSeriesPage">
+	<StackPanel Margin="10">
+		<StackPanel.Styles>
+			<Style Selector="TextBlock">
+				<Setter Property="TextWrapping" Value="Wrap" />
+			</Style>
+		</StackPanel.Styles>
+		<TextBlock Text="{loc:Localized SetupSelectSeriesTitle}" FontSize="32" HorizontalAlignment="Center" />
+		<TextBlock Text="{loc:Localized SetupSelectSeriesDescription}" Margin="0,10,0,0" HorizontalAlignment="Center" />
+		<StackPanel Margin="15">
+			<CheckBox IsChecked="{Binding IsKyoshinMonitorEnabled}" Content="{loc:Localized SetupSeriesKyoshin}" FontSize="20" />
+			<Panel>
+				<StackPanel Margin="25,0,5,5">
+					<TextBlock Text="{loc:Localized SetupSeriesKyoshinDescription}" />
+					<CheckBox IsChecked="{Binding Config.Eew.EnableSignalNowProfessional}" Content="{loc:Localized SetupSeriesSignalNow}" FontSize="18" />
+					<TextBlock Text="{loc:Localized SetupSeriesSignalNowWarning}"
+							   Background="{DynamicResource WarningBackgroundColor}"
+							   Foreground="{DynamicResource WarningForegroundColor}" FontWeight="Bold"
+							   FontSize="12" Padding="5" />
+				</StackPanel>
+			</Panel>
+			<CheckBox IsChecked="{Binding IsEarthquakeEnabled}" Content="{loc:Localized SetupSeriesEarthquake}" FontSize="20" Margin="0,10,0,0" />
+			<StackPanel Margin="25,0,5,5">
+				<TextBlock Text="{loc:Localized SetupSeriesEarthquakeDescription}" />
+			</StackPanel>
+			<CheckBox IsChecked="{Binding IsTsunamiEnabled}" Content="{loc:Localized SetupSeriesTsunami}" FontSize="20" Margin="0,10,0,0" />
+			<StackPanel Margin="25,0,5,5">
+				<TextBlock Text="{loc:Localized SetupSeriesTsunamiDescription}" />
+			</StackPanel>
+            <CheckBox IsChecked="{Binding IsQzssEnabled}" Content="{loc:Localized SetupSeriesQzss}" FontSize="20" Margin="0,10,0,0" />
+            <StackPanel Margin="25,0,5,5">
+                <TextBlock Text="{loc:Localized SetupSeriesQzssDescription}" />
+            </StackPanel>
+		</StackPanel>
+	</StackPanel>
+</UserControl>

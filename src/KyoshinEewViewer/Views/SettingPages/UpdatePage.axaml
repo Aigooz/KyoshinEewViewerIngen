@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:control="clr-namespace:KyoshinEewViewer.Controls"
+             xmlns:coreModel="clr-namespace:KyoshinEewViewer.Core.Models;assembly=KyoshinEewViewer.Core"
+			 xmlns:loc="using:KyoshinEewViewer.Localization"
+			 xmlns:vm="using:KyoshinEewViewer.ViewModels"
+			 x:DataType="vm:SettingWindowViewModel" x:CompileBindings="True"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="400"
+             x:Class="KyoshinEewViewer.Views.SettingPages.UpdatePage">
+	<Grid Margin="5">
+		<Grid.RowDefinitions>
+			<RowDefinition Height="auto" />
+			<RowDefinition Height="*" />
+		</Grid.RowDefinitions>
+		<StackPanel Margin="0,5" Spacing="10">
+			<ToggleSwitch IsChecked="{Binding Config.Update.NotifyOnUpdateAvailable}"
+						  OnContent="{loc:Localized UpdateReminderEnabled}"
+						  OffContent="{loc:Localized UpdateReminderDisabled}" />
+			<TextBlock Text="{loc:Localized UpdateAvailable}" FontWeight="Bold" FontSize="24" IsVisible="{Binding HasAvailableUpdate}" />
+			<TextBlock Text="{loc:Localized NoUpdateAvailable}" FontSize="18" IsVisible="{Binding !HasAvailableUpdate}" />
+			<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" IsVisible="{Binding HasAvailableUpdate}">
+				<Button Content="{loc:Localized UpdateApply}" IsEnabled="{Binding UpdaterEnable}"
+						Command="{Binding StartUpdater}"
+                        FontSize="16" Margin="5,0" Classes="accent"
+						ToolTip.Tip="{loc:Localized UpdateApplyTooltip}"
+						ToolTip.ShowDelay="0" />
+				<Button Content="{loc:Localized UpdateOpenDownloadPage}" Command="{Binding OpenUrl}"
+                        CommandParameter="https://svs.ingen084.net/kyoshineewviewer/" FontSize="16" />
+			</StackPanel>
+			<StackPanel IsVisible="{Binding IsUpdating}" Orientation="Vertical" Margin="0,5,0,0">
+				<TextBlock Text="{loc:Localized UpdateStatus}" FontSize="19" Margin="5" />
+				<ProgressBar Margin="5" Value="{Binding UpdateProgress}" Maximum="{Binding UpdateProgressMax}"
+                             IsIndeterminate="{Binding IsUpdateIndeterminate}" />
+				<TextBlock Text="{Binding UpdateState}" HorizontalAlignment="Right" Margin="5" />
+			</StackPanel>
+			<TextBlock Text="{loc:Localized UpdateHistory}" FontSize="19" Margin="5" />
+		</StackPanel>
+		<ScrollViewer Grid.Row="1" FontSize="15" HorizontalScrollBarVisibility="Disabled">
+			<StackPanel>
+				<ItemsControl ItemsSource="{Binding VersionInfos}">
+					<ItemsControl.ItemTemplate>
+						<DataTemplate x:DataType="coreModel:VersionInfo">
+							<StackPanel Margin="0,5,5,0">
+								<StackPanel Orientation="Horizontal">
+									<TextBlock FontWeight="Bold"
+                                                Text="{Binding Time, StringFormat={}{0:yyyy/MM/dd HH:mm}}"
+                                                FontSize="17" Padding="5,3,0,3" />
+									<TextBlock Text="{Binding Version, Mode=OneWay, StringFormat={} v{0}}"
+                                                FontSize="17" Padding="0,3" />
+								</StackPanel>
+								<control:MarkdownViewer Markdown="{Binding Message, Mode=OneWay}" />
+							</StackPanel>
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
+			</StackPanel>
+		</ScrollViewer>
+	</Grid>
+</UserControl>

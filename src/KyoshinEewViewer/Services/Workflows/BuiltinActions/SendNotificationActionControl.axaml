@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             xmlns:actions="clr-namespace:KyoshinEewViewer.Services.Workflows.BuiltinActions;assembly=KyoshinEewViewer"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:DataType="actions:SendNotificationAction" x:CompileBindings="True"
+             x:Class="KyoshinEewViewer.Services.Workflows.BuiltinActions.SendNotificationActionControl">
+    <StackPanel>
+        <TextBlock Text="{loc:Localized WorkflowNotificationTitle}" />
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBox Grid.Column="0" 
+                     Text="{Binding Title}" 
+                     IsReadOnly="True"
+                     IsEnabled="False"
+                     Background="{DynamicResource LayerFillColorDefaultBrush}"
+                     FontFamily="Cascadia Code,Consolas,Menlo,Monospace"
+                     FontSize="12" />
+            <Button Grid.Column="1" 
+                    Content="{loc:Localized WorkflowEdit}" 
+                    Click="EditTitleButton_Click"
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Top" />
+        </Grid>
+        
+        <TextBlock Text="{loc:Localized WorkflowNotificationBody}" Margin="0,8,0,0" />
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBox Grid.Column="0" 
+                     Text="{Binding TemplateText}" 
+                     IsReadOnly="True"
+                     IsEnabled="False"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     MaxLines="3"
+                     Background="{DynamicResource LayerFillColorDefaultBrush}"
+                     FontFamily="Cascadia Code,Consolas,Menlo,Monospace"
+                     FontSize="12" />
+            <Button Grid.Column="1"
+                    Content="{loc:Localized WorkflowEdit}"
+                    Click="EditTemplateButton_Click"
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Top" />
+        </Grid>
+
+        <TextBlock Text="{loc:Localized WorkflowUrgency}" Margin="0,8,0,0" />
+        <ComboBox SelectedValue="{Binding Urgency}" SelectedValueBinding="{Binding Tag, DataType=ComboBoxItem}"
+                  HorizontalAlignment="Left" MinWidth="220"
+                  ToolTip.Tip="{loc:Localized WorkflowUrgencyTooltip}">
+            <ComboBoxItem Tag="low" Content="{loc:Localized WorkflowUrgencyLow}" />
+            <ComboBoxItem Tag="normal" Content="{loc:Localized WorkflowUrgencyNormal}" />
+            <ComboBoxItem Tag="critical" Content="{loc:Localized WorkflowUrgencyCritical}" />
+        </ComboBox>
+    </StackPanel>
+</UserControl>

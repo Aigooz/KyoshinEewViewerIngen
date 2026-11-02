@@ -1,0 +1,150 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 xmlns:vm="using:KyoshinEewViewer.Series.KyoshinMonitor.SettingPages"
+			 xmlns:ui="using:FluentAvalonia.UI.Controls"
+				 xmlns:loc="using:KyoshinEewViewer.Localization"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="1500"
+			 x:DataType="vm:KyoshinMonitorReplaySettingPage"
+             x:Class="KyoshinEewViewer.Series.KyoshinMonitor.SettingPages.KyoshinMonitorReplayPage">
+    <UserControl.Styles>
+        <Style Selector="Label">
+            <Setter Property="Foreground" Value="{DynamicResource MainForegroundColor}" />
+        </Style>
+        <Style Selector="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="ui|FASettingsExpander">
+            <Setter Property="Margin" Value="10,3,10,0" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer>
+        <StackPanel>
+            <Border
+                Background="{DynamicResource ExpanderHeaderBackground}"
+                MinHeight="72"
+                Padding="{DynamicResource SettingsExpanderItemPadding}"
+                BorderThickness="1" BorderBrush="#19000000"
+                CornerRadius="4" Margin="10,3,10,0">
+                <Grid ColumnDefinitions="45,*,auto" VerticalAlignment="Center">
+                    <ui:FAFontIcon Glyph="&#xf201;" FontFamily="{StaticResource IconFont}" FontSize="20" HorizontalAlignment="Left" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5">
+                        <TextBlock Text="{loc:Localized CurrentDisplayInfo}" />
+                        <TextBlock Text="{Binding Series.CurrentInformationHost.ReplayDescription}" Foreground="{DynamicResource SubForegroundColor}" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="accent" Content="{loc:Localized ReturnToRealtime}" HorizontalAlignment="Center"
+                            IsVisible="{Binding Series.NowReplaying}" Command="{Binding Series.ReturnToRealtimeCommand}" />
+                </Grid>
+            </Border>
+            <ui:FASettingsExpander Header="{loc:Localized ReplayKeepReceiving}"
+                                 Description="{loc:Localized ReplayKeepReceivingDescription}">
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" IsChecked="{Binding Config.KyoshinMonitor.KeepReceiveDuringReplay}" />
+                </ui:FASettingsExpander.Footer>
+                <ui:FASettingsExpanderItem Content="{loc:Localized ReplayReturnOnShake}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" IsChecked="{Binding Config.KyoshinMonitor.ReturnToRealtimeAtShakeDetected}"  />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="{loc:Localized ReplayReturnOnEew}"
+                                 Description="{loc:Localized ReplayReturnOnEewDescription}">
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" IsChecked="{Binding Config.KyoshinMonitor.ReturnToRealtimeAtEewReceived}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <TextBlock Text="{loc:Localized ReplayStart}" FontWeight="Bold" Margin="10,20,10,5" />
+            <Expander IsExpanded="True" Margin="10,3,10,0">
+                <Expander.Header>
+                    <Grid ColumnDefinitions="40,*" RowDefinitions="*,auto" Margin="0,15">
+                        <ui:FAFontIcon Glyph="&#xf1da;" FontFamily="{StaticResource IconFont}" FontSize="20" HorizontalAlignment="Left" Grid.RowSpan="2" />
+                        <TextBlock Grid.Column="1" Grid.Row="0" Text="{loc:Localized Timeshift}" FontSize="14" />
+                        <TextBlock Grid.Column="1" Grid.Row="1" Text="{loc:Localized TimeshiftDescription}" FontSize="12" Foreground="{DynamicResource SubForegroundColor}" />
+                    </Grid>
+                </Expander.Header>
+                <StackPanel HorizontalAlignment="Stretch">
+                    <Panel Margin="0,5,0,-5">
+                        <TextBlock Text="{loc:Localized Now}" FontSize="14" HorizontalAlignment="Left" />
+                        <TextBlock Text="{loc:Localized ThreeHoursAgo}" FontSize="14" HorizontalAlignment="Right" />
+                        <TextBlock Text="{Binding TimeshiftSecondsString}" HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding TimeshiftedDateTime, StringFormat={}yyyy/MM/dd HH:mm:ss}" HorizontalAlignment="Center" Margin="0,-28,0,0" Foreground="{DynamicResource SubForegroundColor}" FontSize="14" />
+                    </Panel>
+                    <Slider Margin="0,5" Value="{Binding TimeshiftSeconds}"
+                            Minimum="0" Maximum="10800" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,-15,0,0">
+                        <StackPanel.Styles>
+                            <Style Selector="Button">
+                                <Setter Property="Width" Value="60" />
+                                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                                <Setter Property="Command" Value="{Binding OffsetTimeshiftSeconds}" />
+                            </Style>
+                        </StackPanel.Styles>
+                        <Button Content="+10m" CommandParameter="-600" />
+                        <Button Content="+1m" CommandParameter="-60" />
+                        <Button Content="+30s" CommandParameter="-30" />
+                        <Button Content="+10s" CommandParameter="-10" />
+                        <Button Content="-10s" CommandParameter="10" />
+                        <Button Content="-30s" CommandParameter="30" />
+                        <Button Content="-1m" CommandParameter="60" />
+                        <Button Content="-10m" CommandParameter="600" />
+                    </StackPanel>
+                    <Button Content="{loc:Localized StartTimeshift}" Command="{Binding Series.StartTimeshift}"
+                            HorizontalAlignment="Center" Margin="0,5" />
+                    <TextBlock Text="{loc:Localized TimeshiftEewWarning}" FontSize="12" />
+                </StackPanel>
+            </Expander>
+            
+            <Expander IsExpanded="True" Margin="10,3,10,0" IsVisible="{Binding IsDebug}">
+                <Expander.Header>
+                    <Grid ColumnDefinitions="40,*" RowDefinitions="*,auto" Margin="0,15">
+                        <ui:FAFontIcon Glyph="&#xf15b;" FontFamily="{StaticResource IconFont}" FontSize="20" HorizontalAlignment="Left" Grid.RowSpan="2" />
+                        <TextBlock Grid.Column="1" Grid.Row="0" Text="{loc:Localized ReplayFilePlay}" FontSize="14" />
+                        <TextBlock Grid.Column="1" Grid.Row="1" Text="{loc:Localized ReplayFilePlayDescription}" FontSize="12" Foreground="{DynamicResource SubForegroundColor}" />
+                    </Grid>
+                </Expander.Header>
+                <StackPanel HorizontalAlignment="Stretch" Spacing="5">
+                    <Button Content="{loc:Localized LoadFile}" HorizontalAlignment="Center" Command="{Binding OpenReplayFile}" />
+                    <TextBlock Text="{loc:Localized LoadedFileInfo}" FontWeight="Bold" Margin="10,20,10,5" />
+                    <Grid ColumnDefinitions="auto,*" RowDefinitions="auto,auto,auto,auto,auto">
+                        <TextBlock Text="{loc:Localized Version}" />
+                        <TextBlock Text="{Binding Series.ReplayFileInformationHost.LoadedHeader.Version}" Grid.Column="1" />
+                        <TextBlock Text="{loc:Localized CreatedByApp}" Grid.Row="1" />
+                        <TextBlock Text="{Binding Series.ReplayFileInformationHost.LoadedHeader.SoftwareName}" Grid.Row="1" Grid.Column="1" />
+                        <TextBlock Text="{loc:Localized StartTime}" Grid.Row="2" />
+                        <TextBlock Text="{Binding Series.ReplayFileInformationHost.LoadedHeader.StartTime, StringFormat=yyyy/MM/dd HH:mm:ss.fff}" Grid.Row="2" Grid.Column="1" />
+                        <TextBlock Text="{loc:Localized EndTime}" Grid.Row="3" />
+                        <TextBlock Text="{Binding Series.ReplayFileInformationHost.LoadedHeader.EndTime, StringFormat=yyyy/MM/dd HH:mm:ss.fff}" Grid.Row="3" Grid.Column="1" />
+                        <TextBlock Text="{loc:Localized CompressionMode}" Grid.Row="4" />
+                        <TextBlock Text="{Binding Series.ReplayFileInformationHost.LoadedHeader.CompressionMode}" Grid.Row="4" Grid.Column="1" />
+                    </Grid>
+                    
+                    <TextBlock Text="{loc:Localized PlaybackSettings}" FontWeight="Bold" Margin="10,20,10,5" />
+                    <TextBlock Text="{Binding Series.ReplayFileInformationHost.SpeedMultiplier,Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=PlaybackSpeedFormat}" />
+                    <TextBlock Text="{loc:Localized PlaybackSpeedWarning}" FontSize="12" Foreground="{DynamicResource SubForegroundColor}" />
+                    <Slider Value="{Binding Series.ReplayFileInformationHost.SpeedMultiplier}" Minimum="0.1" Maximum="30" TickFrequency="0.1" IsSnapToTickEnabled="True" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="5">
+                        <Button Content="{loc:Localized StartPlayback}" HorizontalAlignment="Center" IsEnabled="{Binding Series.ReplayFileInformationHost.LoadedData, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                Command="{Binding Series.StartReplayFileCommand}" />
+                        <Button Content="{loc:Localized ResetPlaybackSpeed}" Command="{Binding Series.ReplayFileInformationHost.ResetSpeedMultiplierCommand}" />
+                    </StackPanel>
+                    
+                    <TextBlock Text="{loc:Localized CurrentPlaybackFileInfo}" FontWeight="Bold" Margin="10,20,10,5" />
+                    <Grid ColumnDefinitions="auto,*" RowDefinitions="auto,auto,auto,auto,auto">
+                        <TextBlock Text="{loc:Localized Version}" />
+                        <TextBlock Text="{Binding Series.ReplayFileInformationHost.CurrentHeader.Version}" Grid.Column="1" />
+                        <TextBlock Text="{loc:Localized CreatedByApp}" Grid.Row="1" />
+                        <TextBlock Text="{Binding Series.ReplayFileInformationHost.CurrentHeader.SoftwareName}" Grid.Row="1" Grid.Column="1" />
+                        <TextBlock Text="{loc:Localized StartTime}" Grid.Row="2" />
+                        <TextBlock Text="{Binding Series.ReplayFileInformationHost.CurrentHeader.StartTime, StringFormat=yyyy/MM/dd HH:mm:ss.fff}" Grid.Row="2" Grid.Column="1" />
+                        <TextBlock Text="{loc:Localized EndTime}" Grid.Row="3" />
+                        <TextBlock Text="{Binding Series.ReplayFileInformationHost.CurrentHeader.EndTime, StringFormat=yyyy/MM/dd HH:mm:ss.fff}" Grid.Row="3" Grid.Column="1" />
+                        <TextBlock Text="{loc:Localized CompressionMode}" Grid.Row="4" />
+                        <TextBlock Text="{Binding Series.ReplayFileInformationHost.CurrentHeader.CompressionMode}" Grid.Row="4" Grid.Column="1" />
+                    </Grid>
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

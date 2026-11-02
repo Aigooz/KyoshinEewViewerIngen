@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+		     xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:wf="clr-namespace:KyoshinEewViewer.Series.KyoshinMonitor.Workflow;assembly=KyoshinEewViewer"
+		     xmlns:loc="using:KyoshinEewViewer.Localization"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:DataType="wf:ShakeDetectTrigger" x:CompileBindings="True"
+             x:Class="KyoshinEewViewer.Series.KyoshinMonitor.Workflow.ShakeDetectTriggerControl">
+    <StackPanel>
+        <StackPanel Orientation="Horizontal">
+			<TextBlock Text="{loc:Localized ShakeTriggerLevelLabel}" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{x:Static wf:ShakeDetectTrigger.LevelNames}" SelectedValue="{Binding Level}" SelectedValueBinding="{ReflectionBinding Key}" DisplayMemberBinding="{ReflectionBinding Value.Value}" />
+        </StackPanel>
+		<CheckBox Content="{loc:Localized ShakeTriggerExact}" IsChecked="{Binding IsExact}"
+		          ToolTip.Tip="{loc:Localized ShakeTriggerExactTooltip}"/>
+        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+			<TextBlock Text="{loc:Localized ShakeTriggerPeakRegionExpansion}" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{x:Static wf:ShakeDetectTrigger.PeakRegionExpansionModeNames}" SelectedValue="{Binding PeakRegionExpansionMode}" SelectedValueBinding="{ReflectionBinding Key}" DisplayMemberBinding="{ReflectionBinding Value.Value}"
+				          ToolTip.Tip="{loc:Localized ShakeTriggerPeakRegionTooltip}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

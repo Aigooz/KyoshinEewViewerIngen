@@ -1,0 +1,153 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:control="clr-namespace:KyoshinEewViewer.Controls;assembly=KyoshinEewViewer"
+			 xmlns:vm="using:KyoshinEewViewer.Services.TelegramPublishers.Dmdata"
+			 xmlns:converters="using:KyoshinEewViewer.Services.TelegramPublishers.Dmdata.Converters"
+			 xmlns:ui="using:FluentAvalonia.UI.Controls"
+			 xmlns:loc="using:KyoshinEewViewer.Localization"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="1800"
+			 x:DataType="vm:DmdataSettingPage"
+             x:Class="KyoshinEewViewer.Services.TelegramPublishers.Dmdata.DmdataPage">
+    <UserControl.Resources>
+        <converters:RedundancyStatusToStringConverter x:Key="RedundancyStatusToStringConverter" />
+        <converters:EndpointsToStringConverter x:Key="EndpointsToStringConverter" />
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Label">
+            <Setter Property="Foreground" Value="{DynamicResource MainForegroundColor}" />
+        </Style>
+        <Style Selector="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="ui|FASettingsExpander">
+            <Setter Property="Margin" Value="10,3,10,0" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer>
+        <StackPanel>
+			<Expander Header="{loc:Localized DmdataAboutTitle}" IsExpanded="True" Margin="5">
+				<control:MarkdownViewer HorizontalAlignment="Stretch" Markdown="{loc:Localized DmdataAboutMarkdown}" />
+            </Expander>
+            
+			<TextBlock Text="{loc:Localized DmdataStatusHeading}" FontWeight="Bold" Margin="10,20,10,5" />
+            <Border
+                Background="{DynamicResource ExpanderHeaderBackground}"
+                MinHeight="72"
+                Padding="{DynamicResource SettingsExpanderItemPadding}"
+                BorderThickness="1" BorderBrush="#19000000"
+                CornerRadius="4" Margin="10,3,10,0">
+                <Grid ColumnDefinitions="45,*,auto" VerticalAlignment="Center">
+                    <ui:FAFontIcon Glyph="&#xf0c1;" FontFamily="{StaticResource IconFont}" FontSize="20" HorizontalAlignment="Left" />
+                    <TextBlock Grid.Column="1" Text="{Binding DmdataStatusString}" />
+                    <Panel Grid.Column="2">
+						<Button Classes="accent" Content="{loc:Localized DmdataAccountLink}" Command="{Binding AuthorizeDmdata}" HorizontalAlignment="Center">
+                            <Button.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding Path="Config.Dmdata.OAuthClientSecret" Converter="{x:Static ObjectConverters.IsNull}" />
+                                    <Binding Path="Config.Dmdata.RefreshToken" Converter="{x:Static ObjectConverters.IsNull}" />
+                                    <Binding Path="AuthorizeCancellationTokenSource" Converter="{x:Static ObjectConverters.IsNull}" />
+                                </MultiBinding>
+                            </Button.IsVisible>
+                        </Button>
+						<Button Content="{loc:Localized DmdataCancelLink}" Command="{Binding CancelAuthorizeDmdata}"
+                                IsVisible="{Binding AuthorizeCancellationTokenSource, Converter={x:Static ObjectConverters.IsNotNull}}" />
+						<Button Content="{loc:Localized DmdataUnlink}" Command="{Binding UnauthorizeDmdata}" HorizontalAlignment="Center"
+                                IsVisible="{Binding Config.Dmdata.RefreshToken, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <Button.Styles>
+                                <Style>
+                                    <Style.Resources>
+                                        <SolidColorBrush x:Key="ThemeBorderMidBrush">Red</SolidColorBrush>
+                                        <SolidColorBrush x:Key="ThemeControlHighBrush">DarkRed</SolidColorBrush>
+                                        <SolidColorBrush x:Key="ButtonBackground">DarkRed</SolidColorBrush>
+                                        <SolidColorBrush x:Key="ButtonBackgroundPointerOver">Red</SolidColorBrush>
+                                        <SolidColorBrush x:Key="ButtonBackgroundPressed">OrangeRed</SolidColorBrush>
+                                        <SolidColorBrush x:Key="ButtonForeground">White</SolidColorBrush>
+                                        <SolidColorBrush x:Key="ButtonForegroundPointerOver">White</SolidColorBrush>
+                                        <SolidColorBrush x:Key="ButtonForegroundPressed">White</SolidColorBrush>
+                                    </Style.Resources>
+                                </Style>
+                            </Button.Styles>
+                        </Button>
+                    </Panel>
+                </Grid>
+            </Border>
+
+			<TextBlock Text="{loc:Localized DmdataSettingsHeading}" FontWeight="Bold" Margin="10,20,10,5" />
+			<ui:FASettingsExpander Header="{loc:Localized DmdataWebSocket}" Description="{loc:Localized DmdataWebSocketDescription}">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+						<ToggleSwitch IsChecked="{Binding Config.Dmdata.UseWebSocket}" OnContent="{loc:Localized DmdataToggleOn}" OffContent="{loc:Localized DmdataToggleOff}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+			<ui:FASettingsExpander Header="{loc:Localized DmdataPullInterval}" Description="{loc:Localized DmdataPullIntervalDescription}">
+                <ui:FASettingsExpander.Footer>
+                    <DockPanel MinWidth="200">
+                        <TextBlock Text="{Binding Config.Dmdata.PullMultiply, StringFormat={}{0:0.0}x}"
+                                    TextAlignment="Right" Width="40" DockPanel.Dock="Right" />
+                        <Slider Maximum="2" Minimum="1" TickFrequency="0.1" IsSnapToTickEnabled="True"
+                                Value="{Binding Config.Dmdata.PullMultiply}" VerticalAlignment="Center" />
+                    </DockPanel>
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+			<ui:FASettingsExpander Header="{loc:Localized DmdataTraining}" Description="{loc:Localized DmdataTrainingDescription}">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xe4f3;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+						<ToggleSwitch IsChecked="{Binding Config.Dmdata.ReceiveTraining}" OnContent="{loc:Localized DmdataToggleOn}" OffContent="{loc:Localized DmdataToggleOff}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+			<ui:FASettingsExpander Header="{loc:Localized DmdataRedundancy}" Description="{loc:Localized DmdataRedundancyDescription}">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+						<ToggleSwitch IsChecked="{Binding Config.Dmdata.UseRedundancy}" OnContent="{loc:Localized DmdataRedundancyOn}" OffContent="{loc:Localized DmdataRedundancyOff}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            
+			<TextBlock Text="{loc:Localized DmdataStatisticsHeading}" FontWeight="Bold" Margin="10,20,10,5" IsVisible="{Binding Config.Dmdata.RefreshToken, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <Expander Margin="10,3,10,0" IsExpanded="True" MinHeight="72" IsVisible="{Binding Config.Dmdata.RefreshToken, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Expander.Header>
+                    <Grid ColumnDefinitions="45,*" VerticalAlignment="Center">
+                        <ui:FAFontIcon Glyph="&#xe012;" FontFamily="{StaticResource IconFont}" FontSize="20" HorizontalAlignment="Left" />
+                        <TextBlock Grid.Column="1">
+							<Run Text="{loc:Localized DmdataConnectionStatus}" Foreground="{DynamicResource SubForegroundColor}"/>
+                            <Run Text="{Binding DmdataRedundantTelegramPublisher.RedundancyStatus, Converter={StaticResource RedundancyStatusToStringConverter}, Mode=OneWay}"/>
+                        </TextBlock>
+                    </Grid>
+                </Expander.Header>
+                <StackPanel Margin="10">
+                    <Grid ColumnDefinitions="auto,10,*" RowDefinitions="auto,auto,auto,auto" RowSpacing="8">
+						<TextBlock Grid.Row="1" Grid.Column="0" Text="{loc:Localized DmdataActiveConnections}" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding DmdataRedundantTelegramPublisher.ActiveConnectionCount}" />
+                        
+						<TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Localized DmdataEndpoint}" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding DmdataRedundantTelegramPublisher.ConnectedEndpoints, Converter={StaticResource EndpointsToStringConverter}}" />
+                        
+						<TextBlock Grid.Row="3" Grid.Column="0" Text="{loc:Localized DmdataReceivedMessages}" />
+                        <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding DmdataRedundantTelegramPublisher.TotalMessagesReceived}" />
+                    </Grid>
+                    
+                    <!-- 即時再接続ボタン -->
+			<Button Classes="accent" Content="{loc:Localized DmdataReconnectNow}" 
+                            Command="{Binding ReconnectImmediately}" 
+                            HorizontalAlignment="Center"
+                            Margin="0,10,0,0">
+                        <Button.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="Config.Dmdata.UseWebSocket" />
+                                <Binding Path="!IsWebSocketConnected" />
+                            </MultiBinding>
+                        </Button.IsVisible>
+                    </Button>
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

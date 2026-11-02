@@ -1,0 +1,826 @@
+using Avalonia.Controls;
+using Avalonia.Platform.Storage;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Messaging;
+using FluentAvalonia.UI.Controls;
+using KyoshinEewViewer.Core;
+using KyoshinEewViewer.Core.Models;
+using KyoshinEewViewer.Core.Models.EarthquakeReplay;
+using KyoshinEewViewer.Core.ShakeDetection;
+using KyoshinEewViewer.Events;
+using KyoshinEewViewer.Localization;
+using KyoshinEewViewer.Map.Data;
+using KyoshinEewViewer.Map.Layers;
+using KyoshinEewViewer.Series.KyoshinMonitor.Services;
+using SkiaSharp;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+
+namespace KyoshinEewViewer.Series.ShakeDetectionVerifier;
+
+public partial class ShakeDetectionVerifierSeries : SeriesBase
+{
+	public static SeriesMeta MetaData { get; } = new(
+		typeof(ShakeDetectionVerifierSeries),
+		"shake-detection-verifier",
+		LocalizedExtension.Get("ShakeVerifierTitle"),
+		new FAFontIconSource { Glyph = "\xe13a", FontFamily = new(Utils.IconFontName) },
+		false,
+		LocalizedExtension.Get("ShakeVerifierDescription")
+	);
+
+	private ShakeDetectionVerifierView? _control;
+	public override Control DisplayControl => _control ?? throw new InvalidOperationException("初期化前にコントロールが呼ばれています");
+
+	public override ISettingPage[] SettingPages => [];
+
+	private KyoshinEewViewerConfiguration Config { get; }
+	private ObservationPointsUpdateService ObservationPointsUpdateService { get; }
+	private ILogger Logger { get; }
+	private MapData? MapData { get; set; }
+
+	#region リプレイデータ
+	[ObservableProperty]
+	public partial ReplayFileHeader? LoadedHeader { get; set; }
+
+	[ObservableProperty]
+	public partial ReplayData[]? LoadedData { get; set; }
+
+	[ObservableProperty]
+	public partial bool IsDataLoaded { get; set; }
+
+	[ObservableProperty]
+	public partial string StatusMessage { get; set; } = LocalizedExtension.Get("ShakeVerifierInitialStatus");
+	#endregion
+
+	#region 時刻制御
+	private int _currentFrameIndex;
+	public int CurrentFrameIndex
+	{
+		get => _currentFrameIndex;
+		set
+		{
+			if (_currentFrameIndex == value)
+				return;
+			SetProperty(ref _currentFrameIndex, value);
+			UpdateCurrentTime();
+		}
+	}
+
+	[ObservableProperty]
+	public partial int MaxFrameIndex { get; set; }
+
+	[ObservableProperty]
+	public partial DateTime CurrentTime { get; set; }
+
+	[ObservableProperty]
+	public partial string CurrentTimeText { get; set; } = "--:--:--";
+	#endregion
+
+	#region パラメータ（左側）
+	[ObservableProperty]
+	public partial ShakeDetectionParameters LeftParameters { get; set; } = ShakeDetectionParameters.Default;
+	#endregion
+
+	#region パラメータ（右側）
+	[ObservableProperty]
+	public partial ShakeDetectionParameters RightParameters { get; set; } = ShakeDetectionParameters.Default;
+	#endregion
+
+	#region オーバーレイ表示制御
+	/// <summary>
+	/// 左側のパラメータパネルを表示するか
+	/// </summary>
+	[ObservableProperty]
+	public partial bool ShowLeftParameterPanel { get; set; }
+
+	/// <summary>
+	/// 右側のパラメータパネルを表示するか
+	/// </summary>
+	[ObservableProperty]
+	public partial bool ShowRightParameterPanel { get; set; }
+
+	/// <summary>
+	/// 左側のイベントパネルを表示するか
+	/// </summary>
+	[ObservableProperty]
+	public partial bool ShowLeftEventPanel { get; set; } = true;
+
+	/// <summary>
+	/// 右側のイベントパネルを表示するか
+	/// </summary>
+	[ObservableProperty]
+	public partial bool ShowRightEventPanel { get; set; } = true;
+	#endregion
+
+	#region 検出結果
+	public ShakeDetectionVerifierLayer LeftLayer { get; }
+	public ShakeDetectionVerifierLayer RightLayer { get; }
+
+	private ShakeDetectionEngine? LeftEngine { get; set; }
+	private ShakeDetectionEngine? RightEngine { get; set; }
+
+	[ObservableProperty]
+	public partial int LeftEventCount { get; set; }
+
+	[ObservableProperty]
+	public partial int RightEventCount { get; set; }
+
+	public KyoshinEvent[] LeftEvents => LeftEngine?.KyoshinEvents.ToArray() ?? [];
+	public KyoshinEvent[] RightEvents => RightEngine?.KyoshinEvents.ToArray() ?? [];
+	#endregion
+
+	#region マップレイヤー
+	[ObservableProperty]
+	public partial MapLayer[]? LeftMapLayers { get; private set; }
+
+	[ObservableProperty]
+	public partial MapLayer[]? RightMapLayers { get; private set; }
+	#endregion
+
+	#region マップ同期
+	[ObservableProperty]
+	public partial double MapZoom { get; set; } = 6;
+
+	[ObservableProperty]
+	public partial KyoshinMonitorLib.Location MapCenterLocation { get; set; } = new(36.474f, 135.264f);
+	#endregion
+
+	private List<(DateTime Time, byte[] ImageData)> ImageFrames { get; } = [];
+	private bool _isRecalculating;
+	private string _statusResourceKey = "ShakeVerifierInitialStatus";
+	private object?[] _statusArguments = [];
+	private bool _statusUsesDifference;
+	private bool _statusUsesRecalculationFrameInfo;
+
+	#region 処理中状態
+	/// <summary>
+	/// 処理中かどうか（UIを無効化するために使用）
+	/// </summary>
+	[ObservableProperty]
+	public partial bool IsProcessing { get; set; }
+
+	/// <summary>
+	/// 進捗値（0-100）
+	/// </summary>
+	[ObservableProperty]
+	public partial double ProgressValue { get; set; }
+
+	/// <summary>
+	/// 進捗が不確定かどうか
+	/// </summary>
+	[ObservableProperty]
+	public partial bool IsProgressIndeterminate { get; set; }
+
+	private CancellationTokenSource? _cancellationTokenSource;
+
+	/// <summary>
+	/// 現在の処理をキャンセルする
+	/// </summary>
+	public void CancelOperation()
+	{
+		_cancellationTokenSource?.Cancel();
+	}
+	#endregion
+
+	public ShakeDetectionVerifierSeries(
+		ILogger<ShakeDetectionVerifierSeries> logger,
+		KyoshinEewViewerConfiguration config,
+		ObservationPointsUpdateService observationPointsUpdateService
+	) : base(MetaData)
+	{
+		Config = config;
+		ObservationPointsUpdateService = observationPointsUpdateService;
+		Logger = logger;
+		LocalizationCulture.LanguageChanged += OnLanguageChanged;
+
+		LeftLayer = new ShakeDetectionVerifierLayer(config);
+		RightLayer = new ShakeDetectionVerifierLayer(config);
+	}
+
+	private void SetStatus(string resourceKey, params object?[] arguments)
+	{
+		_statusResourceKey = resourceKey;
+		_statusArguments = arguments;
+		_statusUsesDifference = false;
+		_statusUsesRecalculationFrameInfo = false;
+		RefreshStatusMessage();
+	}
+
+	private void SetDifferenceStatus()
+	{
+		_statusUsesDifference = true;
+		_statusUsesRecalculationFrameInfo = false;
+		RefreshStatusMessage();
+	}
+
+	private void SetRecalculationCompletedStatus(int startFrameIndex, int totalFrames)
+	{
+		_statusResourceKey = "ShakeVerifierRecalculateCompletedFormat";
+		_statusArguments = [(startFrameIndex, totalFrames)];
+		_statusUsesDifference = false;
+		_statusUsesRecalculationFrameInfo = true;
+		RefreshStatusMessage();
+	}
+
+	private void OnLanguageChanged(object? sender, EventArgs e)
+	{
+		RefreshStatusMessage();
+	}
+
+	private void RefreshStatusMessage()
+	{
+		if (_statusUsesDifference)
+			StatusMessage = GetDifferenceMessage();
+		else if (_statusUsesRecalculationFrameInfo)
+		{
+			var (startFrameIndex, totalFrames) = ((int, int))_statusArguments[0]!;
+			var frameInfo = startFrameIndex > 0
+				? string.Format(LocalizedExtension.Get("ShakeVerifierFrameRangeFormat"), startFrameIndex, totalFrames)
+				: string.Format(LocalizedExtension.Get("ShakeVerifierAllFramesFormat"), totalFrames);
+			StatusMessage = string.Format(LocalizedExtension.Get(_statusResourceKey), frameInfo);
+		}
+		else
+			StatusMessage = _statusArguments.Length == 0
+				? LocalizedExtension.Get(_statusResourceKey)
+				: string.Format(LocalizedExtension.Get(_statusResourceKey), _statusArguments);
+	}
+
+	public override void Initialize()
+	{
+		StrongReferenceMessenger.Default.Register<MapLoaded>(this, (_, x) =>
+		{
+			MapData = x.Data;
+			// マップレイヤーの初期化（LandLayer + 検証レイヤー）
+			LeftMapLayers = [new LandLayer { Map = MapData }, LeftLayer];
+			RightMapLayers = [new LandLayer { Map = MapData }, RightLayer];
+		});
+	}
+
+	public override void RecreateDisplayControl()
+		=> _control = new ShakeDetectionVerifierView { DataContext = this };
+
+	public async Task LoadFileAsync()
+	{
+		if (KyoshinEewViewerApp.TopLevelControl is not Window tlc)
+			return;
+
+		var files = await tlc.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+		{
+			Title = LocalizedExtension.Get("ShakeVerifierLoadFileTitle"),
+			AllowMultiple = true,
+			FileTypeFilter = [new FilePickerFileType(LocalizedExtension.Get("ShakeVerifierReplayFileType")) { Patterns = ["*.eqrp"] }]
+		});
+
+		if (files.Count == 0)
+			return;
+
+		if (files.Count == 1)
+			await LoadReplayFileAsync(files[0].Path.LocalPath);
+		else
+			await LoadReplayFilesAsync(files.Select(f => f.Path.LocalPath).ToArray());
+	}
+
+	public async Task LoadDirectoryAsync()
+	{
+		if (KyoshinEewViewerApp.TopLevelControl is not Window tlc)
+			return;
+
+		var folders = await tlc.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+		{
+			Title = LocalizedExtension.Get("ShakeVerifierLoadDirectoryTitle"),
+			AllowMultiple = false
+		});
+
+		if (folders.Count == 0)
+			return;
+
+		var directory = folders[0].Path.LocalPath;
+		var replayFiles = Directory.GetFiles(directory, "*.eqrp");
+
+		if (replayFiles.Length == 0)
+		{
+			SetStatus("ShakeVerifierNoReplayFiles");
+			return;
+		}
+
+		// すべてのファイルを読み込んで時系列順に並べる
+		await LoadReplayFilesAsync(replayFiles);
+	}
+
+	private async Task LoadReplayFilesAsync(string[] paths)
+	{
+		try
+		{
+			SetStatus("ShakeVerifierLoadingFilesFormat", 0, paths.Length);
+
+			ImageFrames.Clear();
+			LoadedHeader = null;
+			LoadedData = null;
+
+			var allImageFrames = new List<(DateTime Time, byte[] ImageData)>();
+
+			for (var fileIndex = 0; fileIndex < paths.Length; fileIndex++)
+			{
+				var path = paths[fileIndex];
+				SetStatus("ShakeVerifierLoadingFilesFormat", fileIndex + 1, paths.Length);
+
+				try
+				{
+					using var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+					var reader = new KyoshinReplayFileReader(stream);
+					var header = await reader.ReadHeader();
+					var data = await reader.ReadData(header.CompressionMode);
+
+					// 最初のファイルのヘッダーを保持
+					LoadedHeader ??= header;
+
+					// 画像フレームを抽出
+					foreach (var frameData in data)
+					{
+						if (frameData is KyoshinMonitorImageReplayData imgData &&
+							imgData.Images.TryGetValue(KyoshinMonitorImageReplayData.ImageType.Shindo, out var imageBytes))
+						{
+							allImageFrames.Add((frameData.Time, imageBytes));
+						}
+					}
+				}
+				catch (Exception ex)
+				{
+					Logger.LogWarning(ex, "リプレイファイルの読み込みに失敗しました: {Path}", path);
+				}
+			}
+
+			if (allImageFrames.Count == 0)
+			{
+				SetStatus("ShakeVerifierNoImageData");
+				IsDataLoaded = false;
+				return;
+			}
+
+			// 時系列順にソート
+			allImageFrames.Sort((a, b) => a.Time.CompareTo(b.Time));
+
+			// ソート結果をImageFramesに追加
+			ImageFrames.AddRange(allImageFrames);
+
+			MaxFrameIndex = ImageFrames.Count - 1;
+			CurrentFrameIndex = 0;
+			IsDataLoaded = true;
+
+			// エンジンを初期化
+			await InitializeEnginesAsync();
+
+			SetStatus("ShakeVerifierLoadCompletedFormat", paths.Length, ImageFrames.Count);
+		}
+		catch (Exception ex)
+		{
+			Logger.LogError(ex, "リプレイファイルの読み込みに失敗しました");
+			SetStatus("ShakeVerifierLoadErrorFormat", ex.Message);
+			IsDataLoaded = false;
+		}
+	}
+
+	private async Task LoadReplayFileAsync(string path)
+	{
+		try
+		{
+			SetStatus("ShakeVerifierLoadingSingleFile");
+
+			using var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+			var reader = new KyoshinReplayFileReader(stream);
+			LoadedHeader = await reader.ReadHeader();
+			LoadedData = await reader.ReadData(LoadedHeader.CompressionMode);
+
+			// 画像フレームを抽出
+			ImageFrames.Clear();
+			foreach (var data in LoadedData)
+			{
+				if (data is KyoshinMonitorImageReplayData imgData &&
+					imgData.Images.TryGetValue(KyoshinMonitorImageReplayData.ImageType.Shindo, out var imageBytes))
+				{
+					ImageFrames.Add((data.Time, imageBytes));
+				}
+			}
+
+			if (ImageFrames.Count == 0)
+			{
+				SetStatus("ShakeVerifierNoImageData");
+				IsDataLoaded = false;
+				return;
+			}
+
+			MaxFrameIndex = ImageFrames.Count - 1;
+			CurrentFrameIndex = 0;
+			IsDataLoaded = true;
+
+			// エンジンを初期化
+			await InitializeEnginesAsync();
+
+			SetStatus("ShakeVerifierLoadCompletedFramesFormat", ImageFrames.Count);
+		}
+		catch (Exception ex)
+		{
+			Logger.LogWarning(ex, "リプレイファイルの読み込みに失敗しました");
+			SetStatus("ShakeVerifierLoadErrorFormat", ex.Message);
+			IsDataLoaded = false;
+		}
+	}
+
+	private async Task InitializeEnginesAsync()
+	{
+		var observationPoints = await ObservationPointsUpdateService.GetObservationPointsAsync();
+
+		// 左右のエンジンを初期化
+		LeftEngine = new ShakeDetectionEngine(null, LeftParameters);
+		RightEngine = new ShakeDetectionEngine(null, RightParameters);
+
+		// 観測点を作成してエンジンに設定
+		var leftPoints = CreateObservationPoints(observationPoints);
+		var rightPoints = CreateObservationPoints(observationPoints);
+
+		LeftEngine.Initialize(leftPoints);
+		RightEngine.Initialize(rightPoints);
+	}
+
+	private static RealtimeObservationPoint[] CreateObservationPoints(Core.Models.KyoshinMonitorObservationPoint.ObservationPointV2[] sourcePoints)
+	{
+		return sourcePoints
+			.Where(p => p is { Point: not null, IsSuspended: false })
+			.Select(p => new RealtimeObservationPoint(p))
+			.ToArray();
+	}
+
+	private void UpdateCurrentTime()
+	{
+		if (!IsDataLoaded || ImageFrames.Count == 0)
+			return;
+
+		if (CurrentFrameIndex >= 0 && CurrentFrameIndex < ImageFrames.Count)
+		{
+			CurrentTime = ImageFrames[CurrentFrameIndex].Time;
+			CurrentTimeText = CurrentTime.ToString("HH:mm:ss");
+			ProcessCurrentFrame();
+		}
+	}
+
+	private void ProcessCurrentFrame()
+	{
+		if (_isRecalculating || !IsDataLoaded || LeftEngine == null || RightEngine == null)
+			return;
+
+		if (CurrentFrameIndex < 0 || CurrentFrameIndex >= ImageFrames.Count)
+			return;
+
+		var (time, imageData) = ImageFrames[CurrentFrameIndex];
+
+		using var bitmap = SKBitmap.Decode(imageData);
+		if (bitmap == null)
+			return;
+
+		// 左右のエンジンで並列処理
+		Parallel.Invoke(
+			() => ProcessImageWithEngine(bitmap, time, LeftEngine, LeftLayer),
+			() => ProcessImageWithEngine(bitmap, time, RightEngine, RightLayer)
+		);
+
+		LeftEventCount = LeftEngine.KyoshinEvents.Count;
+		RightEventCount = RightEngine.KyoshinEvents.Count;
+		OnPropertyChanged(nameof(LeftEvents));
+		OnPropertyChanged(nameof(RightEvents));
+	}
+
+	private static void ProcessImageWithEngine(SKBitmap bitmap, DateTime time, ShakeDetectionEngine engine, ShakeDetectionVerifierLayer layer)
+	{
+		// エンジンで画像を処理（イベント検出含む）
+		engine.ProcessImage(bitmap, time);
+
+		// レイヤーを更新
+		layer.CurrentTime = time;
+		layer.ObservationPoints = engine.Points;
+		layer.KyoshinEvents = engine.KyoshinEvents.ToArray();
+	}
+
+	public void PreviousFrame()
+	{
+		if (CurrentFrameIndex > 0)
+			CurrentFrameIndex--;
+	}
+
+	public void NextFrame()
+	{
+		if (CurrentFrameIndex < MaxFrameIndex)
+			CurrentFrameIndex++;
+	}
+
+	/// <summary>
+	/// IsConfirmed=true のイベントが発生するまで進む
+	/// </summary>
+	public async Task SeekToNextEventAsync()
+	{
+		if (!IsDataLoaded || LeftEngine == null || RightEngine == null || IsProcessing)
+			return;
+
+		IsProcessing = true;
+		IsProgressIndeterminate = true;
+		_cancellationTokenSource = new CancellationTokenSource();
+		var token = _cancellationTokenSource.Token;
+
+		var confirmedEventIds = GetConfirmedEventIds();
+		SetStatus("ShakeVerifierSearchingConfirmed");
+
+		try
+		{
+			int? confirmedPointCount = null;
+			await Task.Run(() =>
+			{
+				while (CurrentFrameIndex < MaxFrameIndex)
+				{
+					if (token.IsCancellationRequested)
+						break;
+					CurrentFrameIndex++;
+
+					// IsConfirmed が false から true に変化したイベントがあるか確認
+					var newlyConfirmedEvent = FindNewlyConfirmedEvent(confirmedEventIds);
+					if (newlyConfirmedEvent != null)
+					{
+						confirmedPointCount = newlyConfirmedEvent.PointCount;
+						break;
+					}
+
+					confirmedEventIds = GetConfirmedEventIds();
+				}
+			}, token);
+
+			if (token.IsCancellationRequested)
+			{
+				SetStatus("ShakeVerifierSearchCancelled");
+			}
+			else if (CurrentFrameIndex >= MaxFrameIndex && confirmedPointCount == null)
+			{
+				SetStatus("ShakeVerifierLastFrameReached");
+			}
+			else
+			{
+				SetStatus("ShakeVerifierEventConfirmedFormat", confirmedPointCount);
+			}
+		}
+		finally
+		{
+			IsProcessing = false;
+			IsProgressIndeterminate = false;
+			_cancellationTokenSource?.Dispose();
+			_cancellationTokenSource = null;
+		}
+	}
+
+	/// <summary>
+	/// 現在の IsConfirmed が true のイベントの ID を取得
+	/// </summary>
+	private HashSet<Guid> GetConfirmedEventIds()
+	{
+		var ids = new HashSet<Guid>();
+		if (LeftEngine != null)
+		{
+			foreach (var evt in LeftEngine.KyoshinEvents.Where(e => e.IsConfirmed))
+				ids.Add(evt.Id);
+		}
+		if (RightEngine != null)
+		{
+			foreach (var evt in RightEngine.KyoshinEvents.Where(e => e.IsConfirmed))
+				ids.Add(evt.Id);
+		}
+		return ids;
+	}
+
+	/// <summary>
+	/// 新たに IsConfirmed が true になったイベントを検索
+	/// </summary>
+	private KyoshinEvent? FindNewlyConfirmedEvent(HashSet<Guid> previousConfirmedIds)
+	{
+		if (LeftEngine != null)
+		{
+			var newlyConfirmed = LeftEngine.KyoshinEvents.FirstOrDefault(e => e.IsConfirmed && !previousConfirmedIds.Contains(e.Id));
+			if (newlyConfirmed != null)
+				return newlyConfirmed;
+		}
+		if (RightEngine != null)
+		{
+			var newlyConfirmed = RightEngine.KyoshinEvents.FirstOrDefault(e => e.IsConfirmed && !previousConfirmedIds.Contains(e.Id));
+			if (newlyConfirmed != null)
+				return newlyConfirmed;
+		}
+		return null;
+	}
+
+	/// <summary>
+	/// 左右のイベントに差異が発生するまで進む（イベント数および各イベントの観測点数を比較）
+	/// </summary>
+	public async Task SeekToDifferenceAsync()
+	{
+		if (!IsDataLoaded || LeftEngine == null || RightEngine == null || IsProcessing)
+			return;
+
+		IsProcessing = true;
+		IsProgressIndeterminate = true;
+		_cancellationTokenSource = new CancellationTokenSource();
+		var token = _cancellationTokenSource.Token;
+
+		SetStatus("ShakeVerifierSearchingDifferences");
+
+		try
+		{
+			await Task.Run(() =>
+			{
+				while (CurrentFrameIndex < MaxFrameIndex)
+				{
+					if (token.IsCancellationRequested)
+						break;
+					CurrentFrameIndex++;
+					if (HasEventDifference())
+						break;
+				}
+			}, token);
+
+			if (token.IsCancellationRequested)
+			{
+				SetStatus("ShakeVerifierSearchCancelled");
+			}
+			else if (CurrentFrameIndex >= MaxFrameIndex)
+			{
+				if (HasEventDifference())
+					SetDifferenceStatus();
+				else
+					SetStatus("ShakeVerifierNoDifferenceLastFrame");
+			}
+			else
+			{
+				SetDifferenceStatus();
+			}
+		}
+		finally
+		{
+			IsProcessing = false;
+			IsProgressIndeterminate = false;
+			_cancellationTokenSource?.Dispose();
+			_cancellationTokenSource = null;
+		}
+	}
+
+	/// <summary>
+	/// 左右のイベントに差異があるかどうかを判定
+	/// </summary>
+	private bool HasEventDifference()
+	{
+		if (LeftEngine == null || RightEngine == null)
+			return false;
+
+		// イベント数が異なる場合
+		if (LeftEngine.KyoshinEvents.Count != RightEngine.KyoshinEvents.Count)
+			return true;
+
+		// 各イベントの観測点数を比較
+		var leftPointCounts = LeftEngine.KyoshinEvents.Select(e => e.PointCount).OrderBy(c => c).ToArray();
+		var rightPointCounts = RightEngine.KyoshinEvents.Select(e => e.PointCount).OrderBy(c => c).ToArray();
+
+		return !leftPointCounts.SequenceEqual(rightPointCounts);
+	}
+
+	/// <summary>
+	/// 差異の詳細メッセージを取得
+	/// </summary>
+	private string GetDifferenceMessage()
+	{
+		if (LeftEngine == null || RightEngine == null)
+			return LocalizedExtension.Get("ShakeVerifierEngineNotInitialized");
+
+		var leftCount = LeftEngine.KyoshinEvents.Count;
+		var rightCount = RightEngine.KyoshinEvents.Count;
+
+		if (leftCount != rightCount)
+			return string.Format(LocalizedExtension.Get("ShakeVerifierDifferenceEventsFormat"), leftCount, rightCount);
+
+		var leftPoints = LeftEngine.KyoshinEvents.Sum(e => e.PointCount);
+		var rightPoints = RightEngine.KyoshinEvents.Sum(e => e.PointCount);
+		return string.Format(LocalizedExtension.Get("ShakeVerifierDifferencePointsFormat"), leftPoints, rightPoints);
+	}
+
+	/// <summary>
+	/// 再計算時に遡るフレーム数の閾値
+	/// </summary>
+	private const int RecalculateFrameThreshold = 300;
+
+	public Task RecalculateLeftAsync() => RecalculateAsync();
+
+	public Task RecalculateRightAsync() => RecalculateAsync();
+
+	/// <summary>
+	/// 左右両方のパラメータで再計算を行う
+	/// 現在位置が300フレーム以上進んでいる場合は300フレーム前から再計算を開始する
+	/// </summary>
+	private async Task RecalculateAsync()
+	{
+		if (!IsDataLoaded || IsProcessing)
+			return;
+
+		IsProcessing = true;
+		_isRecalculating = true;
+		ProgressValue = 0;
+		IsProgressIndeterminate = false;
+		_cancellationTokenSource = new CancellationTokenSource();
+		var token = _cancellationTokenSource.Token;
+
+		SetStatus("ShakeVerifierRecalculating");
+
+		try
+		{
+			var observationPoints = await ObservationPointsUpdateService.GetObservationPointsAsync();
+			var targetFrameIndex = CurrentFrameIndex;
+
+			// 300フレーム以上進んでいる場合は300フレーム前から再計算
+			var startFrameIndex = targetFrameIndex >= RecalculateFrameThreshold
+				? targetFrameIndex - RecalculateFrameThreshold
+				: 0;
+			var totalFrames = targetFrameIndex - startFrameIndex + 1;
+
+			// 左右両方のエンジンを初期化
+			var leftEngine = new ShakeDetectionEngine(null, LeftParameters);
+			var rightEngine = new ShakeDetectionEngine(null, RightParameters);
+
+			var leftPoints = CreateObservationPoints(observationPoints);
+			var rightPoints = CreateObservationPoints(observationPoints);
+
+			leftEngine.Initialize(leftPoints);
+			rightEngine.Initialize(rightPoints);
+
+			LeftEngine = leftEngine;
+			RightEngine = rightEngine;
+
+			await Task.Run(() =>
+			{
+				// 開始位置から現在のフレームまで再処理
+				for (var i = startFrameIndex; i <= targetFrameIndex && i < ImageFrames.Count; i++)
+				{
+					if (token.IsCancellationRequested)
+						break;
+
+					var (time, imageData) = ImageFrames[i];
+					using var bitmap = SKBitmap.Decode(imageData);
+					if (bitmap != null)
+					{
+						// 左右を並列処理
+						Parallel.Invoke(
+							() => leftEngine.ProcessImage(bitmap, time),
+							() => rightEngine.ProcessImage(bitmap, time)
+						);
+					}
+
+					ProgressValue = (double)(i - startFrameIndex + 1) / totalFrames * 100;
+				}
+			}, token);
+
+			if (token.IsCancellationRequested)
+			{
+				SetStatus("ShakeVerifierRecalculateCancelled");
+			}
+			else
+			{
+				LeftLayer.ObservationPoints = LeftEngine.Points;
+				LeftLayer.KyoshinEvents = LeftEngine.KyoshinEvents.ToArray();
+				LeftEventCount = LeftEngine.KyoshinEvents.Count;
+				OnPropertyChanged(nameof(LeftEvents));
+
+				RightLayer.ObservationPoints = RightEngine.Points;
+				RightLayer.KyoshinEvents = RightEngine.KyoshinEvents.ToArray();
+				RightEventCount = RightEngine.KyoshinEvents.Count;
+				OnPropertyChanged(nameof(RightEvents));
+
+				SetRecalculationCompletedStatus(startFrameIndex, totalFrames);
+			}
+		}
+		catch (Exception ex)
+		{
+			Logger.LogWarning(ex, "再計算に失敗しました");
+			SetStatus("ShakeVerifierRecalculateErrorFormat", ex.Message);
+		}
+		finally
+		{
+			IsProcessing = false;
+			_isRecalculating = false;
+			ProgressValue = 0;
+			_cancellationTokenSource?.Dispose();
+			_cancellationTokenSource = null;
+		}
+	}
+
+	public override void Dispose()
+	{
+		LocalizationCulture.LanguageChanged -= OnLanguageChanged;
+		base.Dispose();
+	}
+}

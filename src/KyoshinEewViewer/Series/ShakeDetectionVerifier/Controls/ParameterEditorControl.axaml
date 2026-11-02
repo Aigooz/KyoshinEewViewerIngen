@@ -1,0 +1,137 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:local="using:KyoshinEewViewer.Series.ShakeDetectionVerifier.Controls"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="500"
+             x:Class="KyoshinEewViewer.Series.ShakeDetectionVerifier.Controls.ParameterEditorControl"
+             x:DataType="local:ParameterEditorControl"
+             x:Name="Root">
+
+	<ScrollViewer>
+		<StackPanel Spacing="8" Margin="8">
+			<!-- 検出パラメータ -->
+			<TextBlock Text="{loc:Localized ShakeVerifierDetectionParameters}" FontWeight="Bold"/>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeVerifierMaxSearchDistance}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.MaxSearchDistance}" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeVerifierPeakWeightDistance}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.PeakWeightDistance}" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeVerifierIsolatedThreshold}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.IsolatedThreshold}" Minimum="0" SmallChange="0.1" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeVerifierIsolatedDetectionDiff}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.IsolatedDetectionDiff}" SmallChange="0.1" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeVerifierScoreThresholdRatio}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.ScoreThresholdRatio}" Minimum="0" Maximum="1" SmallChange="0.05" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeVerifierScoreIntensityOffset}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.ScoreIntensityOffset}" SmallChange="0.05" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeVerifierMinDetectionDiff}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.MinDetectionDiff}" SmallChange="0.05" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeVerifierNoChangePenaltyFactor}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.NoChangePenaltyFactor}" Minimum="0" Maximum="2" SmallChange="0.05" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeVerifierMaxNearPoints}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.MaxNearPoints}" Minimum="1" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<!-- イベント統合距離パラメータ -->
+		<TextBlock Text="{loc:Localized ShakeVerifierMergeDistance}" FontWeight="Bold" Margin="0,16,0,0"/>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeLevelStronger}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.StrongerMergeDistance}" Minimum="1" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeLevelStrong}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.StrongMergeDistance}" Minimum="1" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeLevelMedium}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.MediumMergeDistance}" Minimum="1" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeLevelWeak}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.WeakMergeDistance}" Minimum="1" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeLevelWeaker}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.WeakerMergeDistance}" Minimum="1" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<!-- 有効時間パラメータ -->
+		<TextBlock Text="{loc:Localized ShakeVerifierDuration}" FontWeight="Bold" Margin="0,16,0,0"/>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeLevelStronger}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.StrongerSeconds}" Minimum="1" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeLevelStrong}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.StrongSeconds}" Minimum="1" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeLevelMedium}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.MediumSeconds}" Minimum="1" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeLevelWeak}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.WeakSeconds}" Minimum="1" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeLevelWeaker}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.WeakerSeconds}" Minimum="1" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<!-- イベント確定閾値パラメータ -->
+		<TextBlock Text="{loc:Localized ShakeVerifierConfirmThreshold}" FontWeight="Bold" Margin="0,16,0,0"/>
+		<TextBlock Text="{loc:Localized ShakeVerifierConfirmThresholdDescription}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeLevelWeaker}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.WeakerConfirmPointCount}" Minimum="0" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<Grid ColumnDefinitions="*,100">
+				<TextBlock Grid.Column="0" Text="{loc:Localized ShakeLevelWeak}" VerticalAlignment="Center"/>
+				<ui:FANumberBox Grid.Column="1" Value="{Binding #Root.WeakConfirmPointCount}" Minimum="0" SpinButtonPlacementMode="Compact"/>
+			</Grid>
+
+			<!-- デフォルトに戻すボタン -->
+			<Button Content="{loc:Localized ShakeVerifierResetDefaults}" Command="{Binding #Root.ResetToDefault}" HorizontalAlignment="Stretch" Margin="0,16,0,0"/>
+		</StackPanel>
+	</ScrollViewer>
+</UserControl>

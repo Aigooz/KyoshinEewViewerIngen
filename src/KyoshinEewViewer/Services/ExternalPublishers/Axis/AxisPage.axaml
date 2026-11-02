@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 xmlns:app="clr-namespace:KyoshinEewViewer;assembly=KyoshinEewViewer"
+			 xmlns:core="clr-namespace:KyoshinEewViewer.Core;assembly=KyoshinEewViewer.Core"
+			 xmlns:controls="clr-namespace:KyoshinEewViewer.CustomControl;assembly=KyoshinEewViewer.CustomControl"
+             xmlns:control="clr-namespace:KyoshinEewViewer.Controls;assembly=KyoshinEewViewer"
+			 xmlns:vm="using:KyoshinEewViewer.Services.ExternalPublishers.Axis"
+			 xmlns:ui="using:FluentAvalonia.UI.Controls"
+				 xmlns:loc="using:KyoshinEewViewer.Localization"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="1800"
+             x:DataType="vm:AxisSettingPage"
+             x:Class="KyoshinEewViewer.Services.ExternalPublishers.Axis.AxisPage">
+    <UserControl.Styles>
+        <Style Selector="Label">
+            <Setter Property="Foreground" Value="{DynamicResource MainForegroundColor}" />
+        </Style>
+        <Style Selector="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="ui|FASettingsExpander">
+            <Setter Property="Margin" Value="10,3,10,0" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer>
+        <StackPanel>
+            <Expander Header="{loc:Localized AxisAbout}" IsExpanded="True" Margin="5">
+                <control:MarkdownViewer HorizontalAlignment="Stretch" Markdown="{loc:Localized AxisAboutMarkdown}" />
+            </Expander>
+            
+            <TextBlock Text="{loc:Localized Status}" FontWeight="Bold" Margin="10,20,10,5" />
+            <Border
+                Background="{DynamicResource ExpanderHeaderBackground}"
+                MinHeight="72"
+                Padding="{DynamicResource SettingsExpanderItemPadding}"
+                BorderThickness="1" BorderBrush="#19000000"
+                CornerRadius="4" Margin="10,3,10,0">
+                <Grid ColumnDefinitions="45,*,auto" VerticalAlignment="Center">
+                    <ui:FAFontIcon Glyph="&#xf0c1;" FontFamily="{StaticResource IconFont}" FontSize="20" HorizontalAlignment="Left" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{Binding Client.CurrentStatus}" />
+                        <TextBlock Text="{loc:Localized AxisUnavailableDescription}" FontSize="12" Foreground="{DynamicResource SubForegroundColor}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            
+            <ui:FASettingsExpander Header="{loc:Localized ConnectionInfo}" IsExpanded="True">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <StackPanel>
+                    <TextBlock Text="{loc:Localized AccessToken}" Margin="0,0,10,5" />
+                    <TextBox Text="{Binding Config.Axis.Jwt}" IsEnabled="{Binding !Config.Axis.Enable}" Margin="10,0" TextWrapping="Wrap" />
+                </StackPanel>
+                <ui:FASettingsExpanderItem IsVisible="{Binding Client.CurrentPayload, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <StackPanel>
+                        <TextBlock Text="{loc:Localized TokenInfo}" Margin="0,0,10,5" />
+                        <Grid ColumnDefinitions="auto,10,*" RowDefinitions="auto,auto,auto" Margin="10,0">
+                            <TextBlock Grid.Row="0" Text="{loc:Localized UserName}" />
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Client.CurrentPayload.User.Id}" />
+                            
+                            <TextBlock Grid.Row="1" Text="{loc:Localized Channel}" VerticalAlignment="Top" />
+                            <ItemsControl Grid.Row="1" Grid.Column="2" ItemsSource="{Binding Client.CurrentPayload.Channels}" />
+                            
+                            <TextBlock Grid.Row="2" Text="{loc:Localized Expiration}" />
+                            <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Client.CurrentPayload.ExpDateTime, StringFormat={}yyyy-MM-dd HH:mm:ss}" />
+                        </Grid>
+                    </StackPanel>
+                </ui:FASettingsExpanderItem>
+                <ui:FASettingsExpanderItem>
+                    <TextBlock Text="{Binding Client.PayloadErrorMessage}" IsVisible="{Binding Client.PayloadErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Foreground="{DynamicResource WarningForegroundColor}" Background="{DynamicResource WarningBackgroundColor}" />
+                    <ui:FASettingsExpanderItem.Footer>
+                        <CheckBox IsChecked="{Binding Config.Axis.Enable}" Content="{loc:Localized StartReceiving}" Padding="15,7" IsEnabled="{Binding Client.PayloadErrorMessage, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+            </ui:FASettingsExpander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

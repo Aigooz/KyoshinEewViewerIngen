@@ -1,0 +1,175 @@
+using Avalonia.Controls;
+using CommunityToolkit.Mvvm.ComponentModel;
+using KyoshinEewViewer.Core;
+using KyoshinEewViewer.Localization;
+using KyoshinEewViewer.Services.Workflows;
+using KyoshinMonitorLib;
+using System;
+using System.Collections.Generic;
+using System.Text.Json.Serialization;
+
+namespace KyoshinEewViewer.Series.Earthquake.Workflow;
+
+public partial class EarthquakeInformationTrigger : WorkflowTrigger
+{
+	public override Type EventType => typeof(EarthquakeInformationEvent);
+
+	public static Dictionary<JmaIntensity, LocalizedValue> ShindoNames { get; } = new()
+	{
+		{ JmaIntensity.Unknown, LocalizedExtension.GetValue("EewIntensityUnknown") },
+		{ JmaIntensity.Int0, LocalizedExtension.GetValue("IntensityThemeLevel0") },
+		{ JmaIntensity.Int1, LocalizedExtension.GetValue("IntensityThemeLevel1") },
+		{ JmaIntensity.Int2, LocalizedExtension.GetValue("IntensityThemeLevel2") },
+		{ JmaIntensity.Int3, LocalizedExtension.GetValue("IntensityThemeLevel3") },
+		{ JmaIntensity.Int4, LocalizedExtension.GetValue("IntensityThemeLevel4") },
+		{ JmaIntensity.Int5Lower, LocalizedExtension.GetValue("IntensityThemeLevel5Lower") },
+		{ JmaIntensity.Int5Upper, LocalizedExtension.GetValue("IntensityThemeLevel5Upper") },
+		{ JmaIntensity.Int6Lower, LocalizedExtension.GetValue("IntensityThemeLevel6Lower") },
+		{ JmaIntensity.Int6Upper, LocalizedExtension.GetValue("IntensityThemeLevel6Upper") },
+		{ JmaIntensity.Int7, LocalizedExtension.GetValue("IntensityThemeLevel7") },
+	};
+
+	[JsonIgnore]
+	public override Control DisplayControl => new EarthquakeInformationTriggerControl { DataContext = this };
+
+	[ObservableProperty]
+	public partial JmaIntensity Intensity { get; set; } = JmaIntensity.Unknown;
+
+	[ObservableProperty]
+	public partial bool IncludeGreaterIntensity { get; set; } = true;
+
+	[ObservableProperty]
+	public partial bool IsIntensityChangeOnly { get; set; }
+
+	[ObservableProperty]
+	public partial bool IsIntensityIncreaseOnly { get; set; } = true;
+
+	[ObservableProperty]
+	public partial bool EnableSokuhou { get; set; } = true;
+
+	[ObservableProperty]
+	public partial bool EnableEpicenter { get; set; } = true;
+
+	[ObservableProperty]
+	public partial bool EnableDetail { get; set; } = true;
+
+	[ObservableProperty]
+	public partial bool EnableUpdateEpicenter { get; set; } = true;
+
+	[ObservableProperty]
+	public partial bool EnableTsunami { get; set; } = true;
+
+	[ObservableProperty]
+	public partial bool EnableLpgm { get; set; } = true;
+
+	public override bool CheckTrigger(WorkflowEvent content)
+	{
+		if (content is not EarthquakeInformationEvent e)
+			return false;
+
+		if (IncludeGreaterIntensity)
+		{
+			if (e.MaxIntensity < Intensity)
+				return false;
+		}
+		else
+		{
+			if (e.MaxIntensity != Intensity)
+				return false;
+		}
+
+		if (IsIntensityChangeOnly)
+		{
+			if (e.PreviousMaxIntensity != null && (
+				e.MaxIntensity == e.PreviousMaxIntensity ||
+				(IsIntensityIncreaseOnly && e.MaxIntensity <= e.PreviousMaxIntensity)
+			))
+				return false;
+			return true;
+		}
+
+		return e.LatestInformationName switch
+		{
+			"震度速報" => EnableSokuhou,
+			"震源に関する情報" => EnableEpicenter,
+			"震源・震度に関する情報" => EnableDetail,
+			"顕著な地震の震源要素更新のお知らせ" => EnableUpdateEpicenter,
+			"津波警報・注意報・予報a" => EnableTsunami,
+			"長周期地震動に関する観測情報" => EnableLpgm,
+			_ => false
+		};
+	}
+
+	public override WorkflowEvent CreateTestEvent()
+	{
+		var random = new Random();
+
+		// 設定に合わせた最大震度を決定
+		JmaIntensity maxIntensity;
+		if (IncludeGreaterIntensity)
+		{
+			// 「以上を含む」がオンの場合、設定された震度以上の値をランダムに選択
+			var minValue = (int)Intensity;
+			var maxValue = (int)JmaIntensity.Int7;
+			maxIntensity = minValue <= maxValue
+				? (JmaIntensity)random.Next(minValue, maxValue + 1)
+				: Intensity;
+		}
+		else
+		{
+			// 「以上を含む」がオフの場合、設定された震度を使用
+			maxIntensity = Intensity;
+		}
+
+		// 前回の最大震度を決定（震度変更時トリガーを考慮）
+		JmaIntensity? previousMaxIntensity = null;
+		if (IsIntensityChangeOnly && IsIntensityIncreaseOnly && maxIntensity > JmaIntensity.Int0)
+		{
+			// 震度上昇時のみの場合、前回は今回より低い震度
+			previousMaxIntensity = (JmaIntensity)random.Next(0, (int)maxIntensity);
+		}
+		else if (IsIntensityChangeOnly)
+		{
+			// 震度変更時の場合、今回と異なる震度
+			var prev = (JmaIntensity)random.Next(0, (int)JmaIntensity.Int7 + 1);
+			previousMaxIntensity = prev != maxIntensity ? prev : null;
+		}
+
+		// 有効な情報種別からランダムに選択
+		var enabledInfoNames = new List<string>();
+		if (EnableSokuhou) enabledInfoNames.Add("震度速報");
+		if (EnableEpicenter) enabledInfoNames.Add("震源に関する情報");
+		if (EnableDetail) enabledInfoNames.Add("震源・震度に関する情報");
+		if (EnableUpdateEpicenter) enabledInfoNames.Add("顕著な地震の震源要素更新のお知らせ");
+		if (EnableTsunami) enabledInfoNames.Add("津波警報・注意報・予報");
+		if (EnableLpgm) enabledInfoNames.Add("長周期地震動に関する観測情報");
+
+		var latestInfoName = enabledInfoNames.Count > 0
+			? enabledInfoNames[random.Next(enabledInfoNames.Count)]
+			: "テスト情報";
+
+		return new EarthquakeInformationEvent(null)
+		{
+			IsTest = true,
+			UpdatedAt = DateTime.Now,
+			LatestInformationName = latestInfoName,
+			EarthquakeId = DateTime.Now.ToString("yyyyMMddHHmmss"),
+			IsTrainingOrTest = true,
+			DetectedAt = DateTime.Now,
+			MaxIntensity = maxIntensity,
+			PreviousMaxIntensity = previousMaxIntensity,
+			MaxLpgmIntensity = (LpgmIntensity)random.Next(1, 5),
+			Hypocenter = new(
+				DateTime.Now,
+				"テスト地点",
+				new(0, 0),
+				random.Next(1, 8),
+				null,
+				random.Next(1, 100),
+				random.Next(0, 1) == 1,
+				random.Next(0, 1) == 1,
+				random.Next(0, 1) == 1
+			),
+		};
+	}
+}

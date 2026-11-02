@@ -1,0 +1,122 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 xmlns:vm="using:KyoshinEewViewer.ViewModels"
+			 xmlns:ui="using:FluentAvalonia.UI.Controls"
+			 xmlns:loc="using:KyoshinEewViewer.Localization"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="800"
+			 x:DataType="vm:SettingWindowViewModel" x:CompileBindings="True"
+             x:Class="KyoshinEewViewer.Views.SettingPages.NotifyPage">
+    <UserControl.Styles>
+        <Style Selector="Label">
+            <Setter Property="Foreground" Value="{DynamicResource MainForegroundColor}" />
+        </Style>
+        <Style Selector="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="ui|FASettingsExpander">
+            <Setter Property="Margin" Value="10,3,10,0" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer>
+        <StackPanel>
+            <StackPanel IsVisible="{Binding IsDesktop}">
+                <TextBlock Text="{loc:Localized NotifyTrayIcon}" FontWeight="Bold" Margin="10,20,10,5" />
+                <ui:FASettingsExpander Header="{loc:Localized NotifyTrayIconEnable}" Description="{loc:Localized NotifyTrayIconEnableDescription}">
+                    <ui:FASettingsExpander.IconSource>
+                        <ui:FAFontIconSource Glyph="&#xf86d;" FontFamily="{StaticResource IconFont}" />
+                    </ui:FASettingsExpander.IconSource>
+                    <ui:FASettingsExpander.Footer>
+                        <ToggleSwitch IsChecked="{Binding Config.Notification.TrayIconEnable}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                    </ui:FASettingsExpander.Footer>
+                </ui:FASettingsExpander>
+
+                <ui:FASettingsExpander Header="{loc:Localized NotifyWindowBehavior}" IsExpanded="True">
+                    <ui:FASettingsExpander.IconSource>
+                        <ui:FAFontIconSource Glyph="&#xf2d2;" FontFamily="{StaticResource IconFont}" />
+                    </ui:FASettingsExpander.IconSource>
+
+                    <ui:FASettingsExpanderItem Content="{loc:Localized NotifyMinimizeToTray}" IsVisible="{Binding IsWindows}" IsEnabled="{Binding !Config.MultiWindow.Enable}">
+                        <ui:FASettingsExpanderItem.Footer>
+                            <ToggleSwitch IsChecked="{Binding Config.Notification.HideWhenMinimizeWindow}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" IsEnabled="{Binding !Config.MultiWindow.Enable}" />
+                        </ui:FASettingsExpanderItem.Footer>
+                    </ui:FASettingsExpanderItem>
+
+                    <ui:FASettingsExpanderItem Content="{loc:Localized NotifyCloseToTray}" IsEnabled="{Binding !Config.MultiWindow.Enable}">
+                        <ui:FASettingsExpanderItem.Footer>
+                            <ToggleSwitch IsChecked="{Binding Config.Notification.HideWhenClosingWindow}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" IsEnabled="{Binding !Config.MultiWindow.Enable}" />
+                        </ui:FASettingsExpanderItem.Footer>
+                    </ui:FASettingsExpanderItem>
+
+                    <ui:FAInfoBar IsOpen="{Binding Config.MultiWindow.Enable}"
+                                IsClosable="False"
+                                Severity="Informational"
+                                Title="{loc:Localized MultiWindowEnabledTitle}"
+                                Message="{loc:Localized MultiWindowTrayUnavailableMessage}"
+                                Margin="0,5,0,0" />
+
+                    <ui:FASettingsExpanderItem Content="{loc:Localized NotifyStartMinimized}">
+                        <ui:FASettingsExpanderItem.Footer>
+                            <ToggleSwitch IsChecked="{Binding Config.Notification.MinimizeWindowOnStartup}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                        </ui:FASettingsExpanderItem.Footer>
+                    </ui:FASettingsExpanderItem>
+
+                    <ui:FASettingsExpanderItem Content="{loc:Localized NotifyOnTrayHide}">
+                        <ui:FASettingsExpanderItem.Footer>
+                            <ToggleSwitch IsChecked="{Binding Config.Notification.HideToTrayNotify}" OnContent="{loc:Localized NotifyEnabled}" OffContent="{loc:Localized NotifyDisabled}" />
+                        </ui:FASettingsExpanderItem.Footer>
+                    </ui:FASettingsExpanderItem>
+                </ui:FASettingsExpander>
+            </StackPanel>
+
+            <TextBlock Text="{loc:Localized SettingsNotifications}" FontWeight="Bold" Margin="10,20,10,5" />
+            <ui:FASettingsExpander Header="{loc:Localized NotifyEnable}" Description="{loc:Localized NotifyEnableDescription}" IsExpanded="True">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf075;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Notification.Enable}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                </ui:FASettingsExpander.Footer>
+
+                <ui:FASettingsExpanderItem Content="{loc:Localized NotifyEarthquakeSourceChanged}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Config.Notification.SwitchEqSource}" OnContent="{loc:Localized NotifyEnabled}" OffContent="{loc:Localized NotifyDisabled}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+
+                <ui:FASettingsExpanderItem Content="{loc:Localized NotifyEarthquakeReceived}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Config.Notification.GotEq}" OnContent="{loc:Localized NotifyEnabled}" OffContent="{loc:Localized NotifyDisabled}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+
+                <ui:FASettingsExpanderItem Content="{loc:Localized NotifyEewUpdated}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Config.Notification.EewReceived}" OnContent="{loc:Localized NotifyEnabled}" OffContent="{loc:Localized NotifyDisabled}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+
+                <ui:FASettingsExpanderItem Content="{loc:Localized NotifyTsunamiUpdated}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Config.Notification.Tsunami}" OnContent="{loc:Localized NotifyEnabled}" OffContent="{loc:Localized NotifyDisabled}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+            </ui:FASettingsExpander>
+
+            <StackPanel IsVisible="{Binding IsLinux}">
+                <TextBlock Text="{loc:Localized NotifyDesktopIntegrationLinux}" FontWeight="Bold" Margin="10,20,10,5" />
+                <ui:FASettingsExpander Header="{loc:Localized NotifyRegisterDesktopEntry}"
+                                       Description="{loc:Localized NotifyRegisterDesktopEntryDescription}">
+                    <ui:FASettingsExpander.IconSource>
+                        <ui:FAFontIconSource Glyph="&#xf108;" FontFamily="{StaticResource IconFont}" />
+                    </ui:FASettingsExpander.IconSource>
+                    <ui:FASettingsExpander.Footer>
+                        <ToggleSwitch IsChecked="{Binding Config.Notification.RegisterDesktopEntry}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                    </ui:FASettingsExpander.Footer>
+                </ui:FASettingsExpander>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

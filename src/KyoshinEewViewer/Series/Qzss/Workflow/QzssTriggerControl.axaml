@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+		     xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             xmlns:wf="clr-namespace:KyoshinEewViewer.Series.Qzss.Workflow;assembly=KyoshinEewViewer"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:DataType="wf:QzssTrigger" x:CompileBindings="True"
+             x:Class="KyoshinEewViewer.QzssTriggerControl">
+    <StackPanel>
+        <TextBlock Text="{loc:Localized QzssTriggerConditions}" FontWeight="Bold" />
+        <TextBlock Text="{loc:Localized QzssTriggerConditionDescription}" FontSize="12" Foreground="{DynamicResource SubForegroundColor}" />
+        <WrapPanel Margin="5,0">
+            <CheckBox Content="{loc:Localized QzssTriggerNewReceived}" IsChecked="{Binding NewSentenceReceived}" ToolTip.Tip="{loc:Localized QzssTriggerNewReceivedTooltip}" />
+            <CheckBox Content="{loc:Localized QzssTriggerNewGroup}" IsChecked="{Binding ReportGroupCreated}" />
+            <CheckBox Content="{loc:Localized QzssTriggerGroupUpdated}" IsChecked="{Binding ReportGroupUpdated}" />
+            <CheckBox Content="{loc:Localized QzssTriggerNankaiCompleted}" IsChecked="{Binding NankaiTroughReportCompleted}" ToolTip.Tip="{loc:Localized QzssTriggerNankaiTooltip}" />
+        </WrapPanel>
+        <TextBlock Text="{loc:Localized QzssTriggerTypes}" FontWeight="Bold" />
+        <TextBlock Text="{loc:Localized QzssTriggerTypeDescription}" FontSize="12" Foreground="{DynamicResource SubForegroundColor}" />
+        <WrapPanel Margin="5,0">
+            <CheckBox Content="{loc:Localized QzssTriggerEew}" IsChecked="{Binding Eew}" />
+            <CheckBox Content="{loc:Localized QzssTriggerHypocenter}" IsChecked="{Binding Hypocenter}" />
+            <CheckBox Content="{loc:Localized QzssTriggerIntensity}" IsChecked="{Binding SeismicIntensity}" />
+            <CheckBox Content="{loc:Localized QzssTriggerNankai}" IsChecked="{Binding NankaiTrough}" />
+            <CheckBox Content="{loc:Localized QzssTriggerTsunami}" IsChecked="{Binding Tsunami}" />
+            <CheckBox Content="{loc:Localized QzssTriggerNorthwestPacificTsunami}" IsChecked="{Binding NorthwestPacificTsunami}" />
+            <CheckBox Content="{loc:Localized QzssTriggerVolcano}" IsChecked="{Binding Volcano}" />
+            <CheckBox Content="{loc:Localized QzssTriggerAshFall}" IsChecked="{Binding AshFall}" />
+            <CheckBox Content="{loc:Localized QzssTriggerWeather}" IsChecked="{Binding Weather}" />
+            <CheckBox Content="{loc:Localized QzssTriggerFlood}" IsChecked="{Binding Flood}" />
+            <CheckBox Content="{loc:Localized QzssTriggerTyphoon}" IsChecked="{Binding Typhoon}" />
+            <CheckBox Content="{loc:Localized QzssTriggerMarine}" IsChecked="{Binding Marine}" />
+            <CheckBox Content="{loc:Localized QzssTriggerUnknown}" IsChecked="{Binding Unknown}" />
+            <CheckBox Content="{loc:Localized QzssTriggerDcx}" IsChecked="{Binding DCX}" />
+        </WrapPanel>
+    </StackPanel>
+</UserControl>

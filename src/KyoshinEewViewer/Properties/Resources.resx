@@ -1,0 +1,2345 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="SettingsIntensityTheme" xml:space="preserve">
+    <value>震度アイコンテーマ</value>
+  </data>
+  <data name="SettingsWindowTheme" xml:space="preserve">
+    <value>ウィンドウテーマ</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>表示言語</value>
+  </data>
+  <data name="LanguageChangeDescription" xml:space="preserve">
+    <value>言語はすぐに切り替わります。</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve"><value>設定 - KyoshinEewViewer for ingen</value></data>
+  <data name="SettingsUpdate" xml:space="preserve"><value>アプリの更新</value></data>
+  <data name="SettingsGeneral" xml:space="preserve"><value>外観･基本設定</value></data>
+  <data name="SettingsFeatures" xml:space="preserve"><value>機能設定</value></data>
+  <data name="SettingsNotifications" xml:space="preserve"><value>通知</value></data>
+  <data name="SettingsMultiWindow" xml:space="preserve"><value>マルチウィンドウ</value></data>
+  <data name="SettingsSound" xml:space="preserve"><value>音声</value></data>
+  <data name="SettingsWorkflows" xml:space="preserve"><value>ワークフロー</value></data>
+  <data name="SettingsStreamingServices" xml:space="preserve"><value>配信サービス</value></data>
+  <data name="SettingsMap" xml:space="preserve"><value>地図</value></data>
+  <data name="SettingsAbout" xml:space="preserve"><value>このアプリについて</value></data>
+  <data name="SettingsLicenses" xml:space="preserve"><value>ライセンス</value></data>
+  <data name="Series_kyoshin-monitor" xml:space="preserve"><value>強震モニタ</value></data>
+  <data name="Series_earthquake" xml:space="preserve"><value>地震情報</value></data>
+  <data name="Series_tsunami" xml:space="preserve"><value>津波情報</value></data>
+  <data name="Series_radar" xml:space="preserve"><value>雨雲(β)</value></data>
+  <data name="Series_qzss" xml:space="preserve"><value>災危通報</value></data>
+  <data name="Series_typhoon" xml:space="preserve"><value>台風情報α</value></data>
+  <data name="Series_lightning" xml:space="preserve"><value>[TEST]落雷情報</value></data>
+  <data name="Series_observation-point-editor" xml:space="preserve"><value>観測点編集</value></data>
+  <data name="Series_shake-detection-verifier" xml:space="preserve"><value>揺れ検知</value></data>
+  <data name="LanguageJapanese" xml:space="preserve">
+    <value>日本語</value>
+  </data>
+  <data name="LanguageChineseSimplified" xml:space="preserve">
+    <value>简体中文</value>
+  </data>
+  <data name="Appearance" xml:space="preserve">
+    <value>外観</value>
+  </data>
+  <data name="WindowThemeDescription" xml:space="preserve">
+    <value>全体的な配色</value>
+  </data>
+  <data name="IntensityIconTheme" xml:space="preserve">
+    <value>震度アイコンテーマ</value>
+  </data>
+  <data name="IntensityIconThemeDescription" xml:space="preserve">
+    <value>震度アイコンのみの配色</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>編集</value>
+  </data>
+  <data name="ColorSample" xml:space="preserve">
+    <value>配色サンプル</value>
+  </data>
+  <data name="WindowSettings" xml:space="preserve">
+    <value>ウィンドウ設定</value>
+  </data>
+  <data name="MinimizeBehaviorNote" xml:space="preserve">
+    <value>最小化時の非表示設定は通知設定にあります。</value>
+  </data>
+  <data name="WindowScale" xml:space="preserve">
+    <value>ウィンドウの拡大率</value>
+  </data>
+  <data name="WindowScaleDescription" xml:space="preserve">
+    <value>メインウィンドウの拡大･縮小を行います。</value>
+  </data>
+  <data name="TimeSettings" xml:space="preserve">
+    <value>時刻設定</value>
+  </data>
+  <data name="TimeSynchronization" xml:space="preserve">
+    <value>インターネットを使用しての時刻同期を行う</value>
+  </data>
+  <data name="TimeSynchronizationDescription" xml:space="preserve">
+    <value>使用しない場合の動作の保証はできません。</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>する</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>しない</value>
+  </data>
+  <data name="ServerAddress" xml:space="preserve">
+    <value>接続先</value>
+  </data>
+  <data name="NtpServerAddress" xml:space="preserve">
+    <value>NTPサーバーのアドレス</value>
+  </data>
+  <data name="HttpFallback" xml:space="preserve">
+    <value>NTPが使用できない場合、HTTPで試行する</value>
+  </data>
+  <data name="HttpFallbackDescription" xml:space="preserve">
+    <value>HTTPの場合の接続先は現状選ぶことができません。</value>
+  </data>
+  <data name="OtherSettings" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="HighProcessPriority" xml:space="preserve">
+    <value>プロセスの優先度を『高』にして起動する</value>
+  </data>
+  <data name="HighProcessPriorityDescription" xml:space="preserve">
+    <value>他のアプリに処理を優先され情報が表示されないことを防ぎます</value>
+  </data>
+  <data name="FocusExistingInstance" xml:space="preserve">
+    <value>重複起動時に既存のウィンドウを最前面に表示する</value>
+  </data>
+  <data name="FocusExistingInstanceDescription" xml:space="preserve">
+    <value>警告画面の代わりに、既に起動しているウィンドウを最前面に表示します</value>
+  </data>
+  <data name="EnableLogging" xml:space="preserve">
+    <value>ログを出力する</value>
+  </data>
+  <data name="EnableLoggingDescription" xml:space="preserve">
+    <value>不具合報告や動作確認に役立ちます(再起動後反映)</value>
+  </data>
+  <data name="OutputToWorkingDirectory" xml:space="preserve">
+    <value>実行ディレクトリに出力する</value>
+  </data>
+  <data name="OutputToWorkingDirectoryDescription" xml:space="preserve">
+    <value>無効の場合はアプリケーションデータディレクトリに出力します。</value>
+  </data>
+  <data name="OutputDirectory" xml:space="preserve">
+    <value>出力先ディレクトリ</value>
+  </data>
+  <data name="OutputDirectoryDescription" xml:space="preserve">
+    <value>ファイル名は自動で決定されます。</value>
+  </data>
+  <data name="OpenLogDirectory" xml:space="preserve">
+    <value>ログディレクトリを開く</value>
+  </data>
+  <data name="CheckUpdates" xml:space="preserve">
+    <value>定期的に更新情報をチェックする</value>
+  </data>
+  <data name="PreReleaseBuild" xml:space="preserve">
+    <value>正式公開前のビルドを利用する</value>
+  </data>
+  <data name="PreReleaseBuildDescription" xml:space="preserve">
+    <value>開発中の新機能がご利用いただけますが、不安定の可能性があります。</value>
+  </data>
+  <data name="StableBuild" xml:space="preserve">
+    <value>安定版を利用する</value>
+  </data>
+  <data name="StableBuildDescription" xml:space="preserve">
+    <value>機能追加が遅い代わりに安定して利用できるバージョンです。整備までお待ちください。</value>
+  </data>
+  <data name="AutoUpdateNotImplemented" xml:space="preserve">
+    <value>自動更新を利用する(未実装)</value>
+  </data>
+  <data name="DeveloperFeatures" xml:space="preserve">
+    <value>開発者向け機能:</value>
+  </data>
+  <data name="ForceUpdateForTesting" xml:space="preserve">
+    <value>強制更新（動作確認用）</value>
+  </data>
+  <data name="SendDiagnosticReports" xml:space="preserve">
+    <value>動作レポートを開発者に送信する</value>
+  </data>
+  <data name="SendDiagnosticReportsDescription" xml:space="preserve">
+    <value>処理時間の統計･エラー内容が送信されます。&#xA;送られた情報から開発者が個人を特定することはありません。&#xA;アプリケーションの安定化にご協力をお願いいたします。</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>アプリケーションの更新があります</value>
+  </data>
+  <data name="UpdateReminderEnabled" xml:space="preserve"><value>更新が見つかったときにメイン画面で通知する</value></data>
+  <data name="UpdateReminderDisabled" xml:space="preserve"><value>更新が見つかっても通知しない</value></data>
+  <data name="NoUpdateAvailable" xml:space="preserve"><value>利用可能な更新はありません</value></data>
+  <data name="UpdateDetailsInSettings" xml:space="preserve">
+    <value>設定画面から詳細の確認ができます</value>
+  </data>
+  <data name="OpenSettings" xml:space="preserve">
+    <value>設定画面を開く</value>
+  </data>
+  <data name="ReturnMapCoordinates" xml:space="preserve">
+    <value>地図の座標を戻す</value>
+  </data>
+  <data name="OpenSettingsTooltip" xml:space="preserve">
+    <value>設定画面を開く</value>
+  </data>
+  <data name="OpenInSeparateWindow" xml:space="preserve">
+    <value>別ウィンドウで開く</value>
+  </data>
+  <data name="MainWindowTitle" xml:space="preserve">
+    <value>KyoshinEewViewer for ingen</value>
+  </data>
+  <data name="SetupWizardTitle" xml:space="preserve">
+    <value>セットアップウィザード - KyoshinEewViewer for ingen</value>
+  </data>
+  <data name="SetupWizardBefore" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="SetupWizardEpiloguePageContent" xml:space="preserve">
+    <value>これで一通りの初期設定は完了です。
+
+右下の『起動』ボタンからアプリの起動が可能です。  
+設定ウィンドウは右上の歯車アイコンのボタンを押すことで開くことができます。  
+このウィザードで設定した内容はごく一部で、かなり設定できる項目が多いので、自分好みにカスタマイズしてみてください。
+
+KyoshinEewViewer for ingen はまだまだ開発中です。  
+不具合や違和感がある場所がありましたら気軽に作者までお問い合わせください。  
+問い合わせ先は設定ウィンドウの一番下のタブに記載があります。
+
+---
+
+## ご利用にあたってのTips
+### 音声を鳴らしたい
+
+設定ウィンドウの『音声』タブより可能です。  
+`{int}: 最大震度` のような表記がある項目に対しては最大震度などに応じて再生するファイル名を変更することができます。  
+`C:\Sound\{int}.wav` のように指定すると震度5弱のときには `C:\Sound\5+.wav` が再生されます。
+
+### 録画などで利用したい
+
+配信や録画で使用する場合、上のタブ部分が邪魔になるかもしれません。  
+そういった場合はコマンドラインで引数を指定して起動することで特定のタブのみを表示させる特殊なモードとして起動することができます。(以下はWindowsの例です)
+
+- `KyoshinEewViewer.exe -s 種別` で起動することができます。種別は
+    - `kyoshin-monitor` 強震モニタ
+    - `earthquake` 地震情報
+    - `radar` 雨雲レーダー
+    - `qzss` 災危通報
+  のように指定できます。
+
+このモードで起動した場合、左下のボタンが表示されませんが存在自体はしていますのでクリックすることでマップ位置を元に戻したり、設定画面を開くことができます。</value>
+    <comment>markdown</comment>
+  </data>
+  <data name="SetupWizardEpiloguePageTitle" xml:space="preserve">
+    <value>さいごに</value>
+  </data>
+  <data name="SetupWizardNext" xml:space="preserve">
+    <value>進む</value>
+  </data>
+  <data name="SetupWizardRun" xml:space="preserve">
+    <value>起動</value>
+  </data>
+  <data name="SetupWizardSelectThemePagePreviewMapJapan" xml:space="preserve">
+    <value>地図(日本国内)</value>
+  </data>
+  <data name="SetupWizardSelectThemePagePreviewMapOther" xml:space="preserve">
+    <value>地図(海外)</value>
+  </data>
+  <data name="SetupWizardSelectThemePagePreviewNormalDockContent" xml:space="preserve">
+    <value>通常ウィジェット中身</value>
+  </data>
+  <data name="SetupWizardSelectThemePagePreviewNormalDockTitle" xml:space="preserve">
+    <value>通常ウィジェット</value>
+  </data>
+  <data name="SetupWizardSelectThemePagePreviewTitle" xml:space="preserve">
+    <value>サンプル</value>
+  </data>
+  <data name="SetupWizardSelectThemePagePreviewWarningDockContent" xml:space="preserve">
+    <value>緊急ウィジェット中身</value>
+  </data>
+  <data name="SetupWizardSelectThemePagePreviewWarningDockTitle" xml:space="preserve">
+    <value>緊急ウィジェット</value>
+  </data>
+  <data name="SetupWizardSelectThemePageTitle" xml:space="preserve">
+    <value>テーマ設定</value>
+  </data>
+  <data name="SetupWizardSkipAndRun" xml:space="preserve">
+    <value>スキップして起動</value>
+  </data>
+  <data name="SetupWizardWelcomePageFunctionDetail" xml:space="preserve">
+    <value>このアプリケーションは
+
+- 強震モニタによるリアルタイム震度
+- 強震モニタ･SignalNowProfessional･DM-D.S.S経由での緊急地震速報
+- 気象庁HP･DM-D.S.S経由による地震情報
+
+などの受信･表示などを行うことができます。
+
+アプリケーションの利用を始める前に、利用したい機能･外観に合わせてアプリケーションをカスタマイズしてみましょう。
+
+これらの設定はこのウィザードが終了しても設定ウィンドウから再度変更することが可能です。  
+お急ぎの方は『スキップして起動』ボタンをご利用ください。</value>
+    <comment>markdown</comment>
+  </data>
+  <data name="SetupWizardWelcomePageTitle" xml:space="preserve">
+    <value>KyoshinEewViewer for ingen へようこそ</value>
+  </data>
+  <data name="SetupWizardWelcomePageTitleAlt" xml:space="preserve">
+    <value>KyoshinEewViewer for ingen へよこそう</value>
+  </data>
+  <data name="StetupWizardDmdataPromotionContent" xml:space="preserve">
+    <value>## [Project DM-D.S.S](https://dmdata.jp/)とは
+
+WebSocketなどを利用してリアルタイムに地震情報などの配信を行うサービスです。(有料)  
+KyoshinEewViewer for ingen ではデフォルトの状態で[防災情報XML(PULL型)](http://xml.kishou.go.jp/xmlpull.html)を使用して地震情報の受信を行いますが、この方法では発表から受信までに**1～3分程度**ラグが発生します。  
+そこを DM-D.S.S を使用することで**数秒程度**に抑えることができ、テレビや企業が提供しているアプリと同等もしくはそれ以上の速度で情報の受信が可能になります。
+
+## 価格
+
+|区分|価格(月最大)|価格(日割り)|
+|---|---|---|
+|緊急地震（予報）|1650円/月|75円/日|
+|緊急地震（警報）|440円/月|20円/日|
+|地震・津波関連|550円/月|25円/日|
+
+(2022年7月時点/このソフトで使用可能なもののみ)
+
+ご利用の際はアカウント登録･契約の上アプリ起動後、設定ウィンドウの『DM-D.S.S』タブよりアカウント連携をお願いします。</value>
+    <comment>markdown</comment>
+  </data>
+  <data name="StetupWizardDmdataPromotionTitle" xml:space="preserve">
+    <value>Project DM-D.S.S のご紹介</value>
+  </data>
+  <data name="StetupWizardWindowTitle" xml:space="preserve">
+    <value>セットアップウィザード</value>
+  </data>
+  <data name="FeatureSettingsDescription" xml:space="preserve"><value>利用する機能を選択できます。有効でない機能の通知などは行われません。再起動後に反映されます。</value></data>
+  <data name="MapDisableManualControl" xml:space="preserve"><value>手動での移動操作を禁止する</value></data>
+  <data name="MapDisableManualControlDescription" xml:space="preserve"><value>有効にするとメイン画面のホームボタンが消えます。</value></data>
+  <data name="MapShowGrid" xml:space="preserve"><value>グリッドを表示させる</value></data>
+  <data name="MapShowMiniMap" xml:space="preserve"><value>ミニマップを表示する</value></data>
+  <data name="MapShowMiniMapDescription" xml:space="preserve"><value>デフォルト表示範囲を表示中のとき、左上に沖縄･奄美地方のミニマップを表示します。パフォーマンスに影響を与えます。</value></data>
+  <data name="MapEnableInertia" xml:space="preserve"><value>慣性を有効にする</value></data>
+  <data name="MapEnableInertiaDescription" xml:space="preserve"><value>地図の操作後･マウスホイールでのズーム操作時に慣性で滑らかにスクロールします。</value></data>
+  <data name="MapDisplayRegion" xml:space="preserve"><value>表示範囲</value></data>
+  <data name="MapKeepRegionVisible" xml:space="preserve"><value>ウィンドウリサイズ時に表示範囲がすべて見えるようにズーム倍率を調整する</value></data>
+  <data name="MapCurrentRegion" xml:space="preserve"><value>現在の表示範囲</value></data>
+  <data name="MapSaveCurrentPosition" xml:space="preserve"><value>現在の位置を記録する</value></data>
+  <data name="MapResetRegion" xml:space="preserve"><value>初期範囲に戻す</value></data>
+  <data name="MapAutoZoomSection" xml:space="preserve"><value>自動拡大</value></data>
+  <data name="MapAutoZoom" xml:space="preserve"><value>自動で地図を拡大する</value></data>
+  <data name="MapLimitMaximumZoom" xml:space="preserve"><value>最大ズームを制限する</value></data>
+  <data name="MapLimitMaximumZoomDescription" xml:space="preserve"><value>小さい地震の際に狭い範囲が拡大されて場所がわかりづらくなることに対処できます。</value></data>
+  <data name="MapAutoZoomAnimation" xml:space="preserve"><value>自動で拡大させる際にアニメーションを行う</value></data>
+  <data name="MultiWindowEnable" xml:space="preserve"><value>マルチウィンドウ機能を有効にする</value></data>
+  <data name="MultiWindowFocusOnTabChange" xml:space="preserve"><value>タブ切り替え時にサブウィンドウをフォーカスする</value></data>
+  <data name="MultiWindowFocusOnTabChangeDescription" xml:space="preserve"><value>ワークフローや設定によるタブ切り替え要求時、ウィンドウ分離済みの場合はそのウィンドウをフォーカスします</value></data>
+  <data name="MultiWindowResetPositions" xml:space="preserve"><value>すべてのウィンドウを初期位置に戻す</value></data>
+  <data name="MultiWindowResetPositionsDescription" xml:space="preserve"><value>分離したウィンドウの位置･サイズ設定をリセットします</value></data>
+  <data name="Reset" xml:space="preserve"><value>リセット</value></data>
+  <data name="MultiWindowAboutTitle" xml:space="preserve"><value>マルチウィンドウ機能について</value></data>
+  <data name="MultiWindowAboutMessage" xml:space="preserve"><value>各タブのアイコンの右クリックメニューから別ウィンドウに分離して表示できるようにします。
+メモリやCPU･GPUの使用量が増えます。性能に余裕がある環境でのみご利用ください。</value></data>
+  <data name="MultiWindowTrayNoticeTitle" xml:space="preserve"><value>ウィンドウ格納設定について</value></data>
+  <data name="MultiWindowTrayNoticeMessage" xml:space="preserve"><value>マルチウィンドウ機能が有効な場合、「最小化時にタスクトレイに収納する」および「ウィンドウを閉じようとした際にタスクトレイに収納する」機能は利用できません。</value></data>
+  <data name="NotifyTrayIcon" xml:space="preserve"><value>トレイアイコン</value></data>
+  <data name="NotifyTrayIconEnable" xml:space="preserve"><value>タスクトレイのアイコンを利用する</value></data>
+  <data name="NotifyTrayIconEnableDescription" xml:space="preserve"><value>(再起動後反映)通知領域にアイコンを常駐させ、右クリックメニューやウィンドウ格納を利用できます。</value></data>
+  <data name="NotifyWindowBehavior" xml:space="preserve"><value>ウィンドウ格納設定</value></data>
+  <data name="NotifyMinimizeToTray" xml:space="preserve"><value>最小化時にタスクトレイに収納する</value></data>
+  <data name="NotifyCloseToTray" xml:space="preserve"><value>ウィンドウを閉じようとした際にタスクトレイに収納する</value></data>
+  <data name="MultiWindowEnabledTitle" xml:space="preserve"><value>マルチウィンドウ機能が有効です</value></data>
+  <data name="MultiWindowTrayUnavailableMessage" xml:space="preserve"><value>マルチウィンドウ機能が有効な場合、ウィンドウをタスクトレイに収納する機能は利用できません。</value></data>
+  <data name="NotifyStartMinimized" xml:space="preserve"><value>起動時に最小化状態で起動する</value></data>
+  <data name="NotifyOnTrayHide" xml:space="preserve"><value>タスクトレイ格納時に通知する</value></data>
+  <data name="NotifyEnabled" xml:space="preserve"><value>通知する</value></data>
+  <data name="NotifyDisabled" xml:space="preserve"><value>通知しない</value></data>
+  <data name="NotifyEnable" xml:space="preserve"><value>通知機能を利用する</value></data>
+  <data name="NotifyEnableDescription" xml:space="preserve"><value>試験的な実装のため、バージョンアップで利用できなくなる可能性があります。</value></data>
+  <data name="NotifyEarthquakeSourceChanged" xml:space="preserve"><value>地震情報ソース変更時</value></data>
+  <data name="NotifyEarthquakeReceived" xml:space="preserve"><value>地震情報受信時</value></data>
+  <data name="NotifyEewUpdated" xml:space="preserve"><value>緊急地震速報更新時</value></data>
+  <data name="NotifyTsunamiUpdated" xml:space="preserve"><value>津波情報更新時</value></data>
+  <data name="NotifyDesktopIntegrationLinux" xml:space="preserve"><value>デスクトップ連携 (Linux)</value></data>
+  <data name="NotifyRegisterDesktopEntry" xml:space="preserve"><value>デスクトップエントリを自動登録する</value></data>
+  <data name="NotifyRegisterDesktopEntryDescription" xml:space="preserve"><value>(再起動後反映)KDE などで通知のアプリ名・アイコン・個別通知設定を有効にするため、~/.local/share にエントリとアイコンを生成します。</value></data>
+  <data name="UpdateApply" xml:space="preserve"><value>更新を適用する</value></data>
+  <data name="UpdateApplyTooltip" xml:space="preserve"><value>更新ファイルをダウンロードして自動で適用します。</value></data>
+  <data name="UpdateOpenDownloadPage" xml:space="preserve"><value>ダウンロードページを開く</value></data>
+  <data name="UpdateStatus" xml:space="preserve"><value>更新状況</value></data>
+  <data name="UpdateHistory" xml:space="preserve"><value>更新履歴</value></data>
+  <data name="SoundGlobalVolume" xml:space="preserve"><value>全体音量</value></data>
+  <data name="SoundMute" xml:space="preserve"><value>ミュート</value></data>
+  <data name="SoundShowMainWindowMuteButton" xml:space="preserve"><value>メインウィンドウに音量ボタンを表示する</value></data>
+  <data name="SoundVolumeLabel" xml:space="preserve"><value>音量:</value></data>
+  <data name="SoundAllowOverlap" xml:space="preserve"><value>重複</value></data>
+  <data name="SoundUnavailable" xml:space="preserve"><value>音声再生機能が利用できません</value></data>
+  <data name="SoundUnavailableDescription" xml:space="preserve"><value>再生デバイスが存在しない可能性があります。再起動が必要です。</value></data>
+  <data name="VoicevoxAbout" xml:space="preserve"><value>VOICEVOX とは</value></data>
+  <data name="VoicevoxEnable" xml:space="preserve"><value>この機能を利用する</value></data>
+  <data name="VoicevoxBaseUrl" xml:space="preserve"><value>ベースURL</value></data>
+  <data name="VoicevoxBaseUrlDescription" xml:space="preserve"><value>意味がわからない方は変更しないでください！
+ここの値を変更することで、別の PC に置いた VOICEVOX を使用して音声を合成したり、VOICEVOX 互換のAPIを持つ VOICEVOX Nemo などの音声が利用できます。
+別の PC で合成された音声でも音声自体はこのアプリから出力されます。</value></data>
+  <data name="VoicevoxSpeakerSelection" xml:space="preserve"><value>話者選択</value></data>
+  <data name="VoicevoxPlayTest" xml:space="preserve"><value>テスト音声を再生</value></data>
+  <data name="VoicevoxRefreshSpeakers" xml:space="preserve"><value>話者一覧を更新</value></data>
+  <data name="VoicevoxSpeed" xml:space="preserve"><value>話速</value></data>
+  <data name="VoicevoxPitch" xml:space="preserve"><value>音高</value></data>
+  <data name="VoicevoxIntonation" xml:space="preserve"><value>抑揚</value></data>
+  <data name="VoicevoxVolume" xml:space="preserve"><value>音量</value></data>
+  <data name="VoicevoxPauseLength" xml:space="preserve"><value>間の長さ</value></data>
+  <data name="VoicevoxCacheManagement" xml:space="preserve"><value>キャッシュ管理</value></data>
+  <data name="VoicevoxDisableCache" xml:space="preserve"><value>音声をキャッシュしない</value></data>
+  <data name="VoicevoxDisableCacheDescription" xml:space="preserve"><value>音声をキャッシュしない場合でも音声合成のために一時ファイルの利用は行われます。</value></data>
+  <data name="VoicevoxCacheOff" xml:space="preserve"><value>キャッシュしない</value></data>
+  <data name="VoicevoxCacheOn" xml:space="preserve"><value>キャッシュする</value></data>
+  <data name="VoicevoxAutoCleanup" xml:space="preserve"><value>古いキャッシュの自動削除</value></data>
+  <data name="VoicevoxAutoCleanupDescription" xml:space="preserve"><value>自動削除しない場合、キャッシュの削除はOSの自動削除期間に依存します。</value></data>
+  <data name="VoicevoxCacheRetention" xml:space="preserve"><value>キャッシュ保持期間（日数）</value></data>
+  <data name="VoicevoxCacheRetentionDescription" xml:space="preserve"><value>キャッシュが利用された場合、キャッシュの保持期間は延長されます。</value></data>
+  <data name="VoicevoxClearCache" xml:space="preserve"><value>キャッシュクリア</value></data>
+  <data name="VoicevoxClearAllCache" xml:space="preserve"><value>すべての音声キャッシュを削除</value></data>
+  <data name="WorkflowGuide" xml:space="preserve"><value>ワークフロー機能の解説</value></data>
+  <data name="WorkflowSave" xml:space="preserve"><value>ワークフローを保存する</value></data>
+  <data name="WorkflowLoad" xml:space="preserve"><value>保存した状態を復元する(ファイルの状態を読み戻す)</value></data>
+  <data name="WorkflowCreate" xml:space="preserve"><value>新しいワークフローを作成</value></data>
+  <data name="Delete" xml:space="preserve"><value>削除する</value></data>
+  <data name="WorkflowEmpty" xml:space="preserve"><value>ワークフローがまだありません。</value></data>
+  <data name="WorkflowExperimental" xml:space="preserve"><value>ワークフロー機能は高度かつ、試験中の機能です。
+左上の解説をよくお読みになった上でご利用ください。</value></data>
+  <data name="WorkflowTrigger" xml:space="preserve"><value>トリガー</value></data>
+  <data name="WorkflowSelectTrigger" xml:space="preserve"><value>トリガーを選択</value></data>
+  <data name="WorkflowTestRun" xml:space="preserve"><value>テスト実行</value></data>
+  <data name="WorkflowTestRunning" xml:space="preserve"><value>テスト実行中です。</value></data>
+  <data name="WorkflowAction" xml:space="preserve"><value>アクション</value></data>
+  <data name="ThemeEditorTitle" xml:space="preserve"><value>ウィンドウテーマ編集</value></data>
+  <data name="IntensityThemeEditorTitle" xml:space="preserve"><value>震度アイコンテーマ編集</value></data>
+  <data name="ThemeEditing" xml:space="preserve"><value>編集中のテーマ</value></data>
+  <data name="ThemeRestoreTooltip" xml:space="preserve"><value>復元する (ファイルの状態を読み戻す)</value></data>
+  <data name="ThemeSaveTooltip" xml:space="preserve"><value>テーマを保存する</value></data>
+  <data name="ThemeName" xml:space="preserve"><value>テーマ名</value></data>
+  <data name="ThemeWholeWindow" xml:space="preserve"><value>ウィンドウ全体</value></data>
+  <data name="ThemeTitleSidebarColor" xml:space="preserve"><value>タイトル･サイドバーの色</value></data>
+  <data name="ThemeTitleSidebarColorDescription" xml:space="preserve"><value>タイトルバー部分は Windows でのみ反映されます。</value></data>
+  <data name="ThemeDarkBase" xml:space="preserve"><value>ダークテーマをベースとする</value></data>
+  <data name="ThemeDarkBaseDescription" xml:space="preserve"><value>ボタンなどの汎用コントロールがダークテーマ基準になります。</value></data>
+  <data name="ThemeMainBackground" xml:space="preserve"><value>メイン背景色</value></data>
+  <data name="ThemeMainForeground" xml:space="preserve"><value>メイン文字色</value></data>
+  <data name="ThemeSubForeground" xml:space="preserve"><value>サブ文字色</value></data>
+  <data name="ThemeEmphasisForeground" xml:space="preserve"><value>強調文字色</value></data>
+  <data name="ThemeEmphasisForegroundDescription" xml:space="preserve"><value>現在は強震モニタのリプレイ時刻の表示にのみ使用しています。</value></data>
+  <data name="ThemeWarningForeground" xml:space="preserve"><value>エラー･警告文字色</value></data>
+  <data name="ThemeWarningSubForeground" xml:space="preserve"><value>エラー･警告サブ文字色</value></data>
+  <data name="ThemeWarningBackground" xml:space="preserve"><value>エラー･警告背景色</value></data>
+  <data name="ThemeWidgets" xml:space="preserve"><value>内部ウィンドウ (ウィジェット)</value></data>
+  <data name="ThemeNormalWidget" xml:space="preserve"><value>通常ウィジェット</value></data>
+  <data name="ThemeNormalWidgetContent" xml:space="preserve"><value>通常ウィジェットの内容</value></data>
+  <data name="ThemeEmergencyWidget" xml:space="preserve"><value>緊急ウィジェット</value></data>
+  <data name="ThemeEmergencyWidgetContent" xml:space="preserve"><value>緊急ウィジェットの内容</value></data>
+  <data name="ThemeBackground" xml:space="preserve"><value>背景色</value></data>
+  <data name="ThemeHeaderBackground" xml:space="preserve"><value>見出し部分の背景色</value></data>
+  <data name="ThemeWarningWidgetBackground" xml:space="preserve"><value>エラー･警告の背景色</value></data>
+  <data name="ThemeWarningWidgetHeaderBackground" xml:space="preserve"><value>エラー･警告の見出し部分の背景色</value></data>
+  <data name="ThemeMapJapan" xml:space="preserve"><value>地図 (日本国内)</value></data>
+  <data name="ThemeMapOverseas" xml:space="preserve"><value>地図 (海外)</value></data>
+  <data name="ThemeOverseasLand" xml:space="preserve"><value>海外地形の色</value></data>
+  <data name="ThemeNoBorderSetting" xml:space="preserve"><value>境界線は設定できません。</value></data>
+  <data name="ThemeLand" xml:space="preserve"><value>地形の色</value></data>
+  <data name="ThemeCoastline" xml:space="preserve"><value>海岸線の色</value></data>
+  <data name="ThemeCoastlineThickness" xml:space="preserve"><value>海岸線の太さ</value></data>
+  <data name="ThemeBoundaryColor" xml:space="preserve"><value>境界線の色</value></data>
+  <data name="ThemeBoundaryThickness" xml:space="preserve"><value>境界線の太さ</value></data>
+  <data name="ThemeStrokeThicknessDescription" xml:space="preserve"><value>0 にすると描画処理を軽量化できます。</value></data>
+  <data name="ThemePrefectureBoundaryColor" xml:space="preserve"><value>都道府県境界線の色</value></data>
+  <data name="ThemePrefectureBoundaryThickness" xml:space="preserve"><value>都道府県境界線の太さ</value></data>
+  <data name="ThemeAreaBoundaryColor" xml:space="preserve"><value>地域境界線の色</value></data>
+  <data name="ThemeAreaBoundaryThickness" xml:space="preserve"><value>地域境界線の太さ</value></data>
+  <data name="ThemeEarthquakeInfo" xml:space="preserve"><value>地震情報</value></data>
+  <data name="ThemeHypocenterBorder" xml:space="preserve"><value>震央アイコンの縁</value></data>
+  <data name="ThemeHypocenterCenter" xml:space="preserve"><value>震央アイコンの中央</value></data>
+  <data name="ThemeEew" xml:space="preserve"><value>緊急地震速報</value></data>
+  <data name="ThemeHypocenterForecastBorder" xml:space="preserve"><value>震央アイコンの縁 (予報)</value></data>
+  <data name="ThemeHypocenterForecastCenter" xml:space="preserve"><value>震央アイコンの中央 (予報)</value></data>
+  <data name="ThemeHypocenterWarningBorder" xml:space="preserve"><value>震央アイコンの縁 (警報)</value></data>
+  <data name="ThemeHypocenterWarningCenter" xml:space="preserve"><value>震央アイコンの中央 (警報)</value></data>
+  <data name="ThemeHypocenterBlink" xml:space="preserve"><value>震央アイコンの点滅アニメーション</value></data>
+  <data name="ThemeWaveForecastP" xml:space="preserve"><value>P 波色 (予報)</value></data>
+  <data name="ThemeWaveForecastS" xml:space="preserve"><value>S 波色 (予報)</value></data>
+  <data name="ThemeWaveForecastGradient" xml:space="preserve"><value>予報の S 波色をグラデーションにする</value></data>
+  <data name="ThemeWaveWarningP" xml:space="preserve"><value>P 波色 (警報)</value></data>
+  <data name="ThemeWaveWarningS" xml:space="preserve"><value>S 波色 (警報)</value></data>
+  <data name="ThemeWaveWarningGradient" xml:space="preserve"><value>警報の S 波色をグラデーションにする</value></data>
+  <data name="ThemeTsunamiInfo" xml:space="preserve"><value>津波情報</value></data>
+  <data name="ThemeTsunamiForecastBackground" xml:space="preserve"><value>津波予報の背景色</value></data>
+  <data name="ThemeTsunamiForecastForeground" xml:space="preserve"><value>津波予報の文字色</value></data>
+  <data name="ThemeTsunamiAdvisoryBackground" xml:space="preserve"><value>津波注意報の背景色</value></data>
+  <data name="ThemeTsunamiAdvisoryForeground" xml:space="preserve"><value>津波注意報の文字色</value></data>
+  <data name="ThemeTsunamiWarningBackground" xml:space="preserve"><value>津波警報の背景色</value></data>
+  <data name="ThemeTsunamiWarningForeground" xml:space="preserve"><value>津波警報の文字色</value></data>
+  <data name="ThemeTsunamiMajorWarningBackground" xml:space="preserve"><value>大津波警報の背景色</value></data>
+  <data name="ThemeTsunamiMajorWarningForeground" xml:space="preserve"><value>大津波警報の文字色</value></data>
+  <data name="ThemeVolcanoInfo" xml:space="preserve"><value>噴火情報</value></data>
+  <data name="ThemeWeatherWarning" xml:space="preserve"><value>気象警報</value></data>
+  <data name="ThemeMarineWarning" xml:space="preserve"><value>海上警報</value></data>
+  <data name="ThemeQzssOnlyDescription" xml:space="preserve"><value>現在は災危通報のみで使用しています。</value></data>
+  <data name="ThemeAshfallLight" xml:space="preserve"><value>少量の降灰</value></data>
+  <data name="ThemeAshfallModerate" xml:space="preserve"><value>やや多量の降灰</value></data>
+  <data name="ThemeAshfallHeavy" xml:space="preserve"><value>大量の降灰</value></data>
+  <data name="ThemeSmallVolcanicBomb" xml:space="preserve"><value>小さな噴石の落下</value></data>
+  <data name="ThemeColorBackground" xml:space="preserve"><value>{0}の背景色</value></data>
+  <data name="ThemeColorForeground" xml:space="preserve"><value>{0}の文字色</value></data>
+  <data name="ThemeAlertLevel5" xml:space="preserve"><value>警戒レベル 5 (特別警報)</value></data>
+  <data name="ThemeAlertLevel4" xml:space="preserve"><value>警戒レベル 4 (危険警報･土砂災害警戒情報)</value></data>
+  <data name="ThemeAlertLevel3" xml:space="preserve"><value>警戒レベル 3 (警報)</value></data>
+  <data name="ThemeAlertLevel2" xml:space="preserve"><value>警戒レベル 2 (注意報)</value></data>
+  <data name="ThemeMarineTyphoon" xml:space="preserve"><value>海上台風警報</value></data>
+  <data name="ThemeMarineStorm" xml:space="preserve"><value>海上暴風警報</value></data>
+  <data name="ThemeMarineGale" xml:space="preserve"><value>海上強風警報</value></data>
+  <data name="ThemeMarineWind" xml:space="preserve"><value>海上風警報</value></data>
+  <data name="IntensityUnknown" xml:space="preserve"><value>不明</value></data>
+  <data name="IntensityLevel" xml:space="preserve"><value>震度 {0}</value></data>
+  <data name="LongPeriodIntensity" xml:space="preserve"><value>階級 {0}</value></data>
+  <data name="IntensityAnomaly" xml:space="preserve"><value>異常</value></data>
+  <data name="ColorLabelForeground" xml:space="preserve"><value>文字:</value></data>
+  <data name="ColorLabelBackground" xml:space="preserve"><value>背景:</value></data>
+  <data name="ColorLabelBorder" xml:space="preserve"><value>縁:</value></data>
+  <data name="ThemeRestoreTitle" xml:space="preserve"><value>復元する</value></data>
+  <data name="ThemeRestoreFromFile" xml:space="preserve"><value>ファイルからテーマを読み込み直しますか？</value></data>
+  <data name="ThemeDiscardChanges" xml:space="preserve"><value>編集中のテーマの変更を破棄しますか？</value></data>
+  <data name="ThemeSaveBuiltinTitle" xml:space="preserve"><value>組み込みテーマの保存</value></data>
+  <data name="ThemeSaveBuiltinMessage" xml:space="preserve"><value>組み込みテーマは変更できないため、外部テーマとして保存します。
+{0}.json として保存します。ファイル名に使用できない文字が含まれていないか確認してください。</value></data>
+  <data name="ThemeSaveExternalTitle" xml:space="preserve"><value>外部テーマの保存</value></data>
+  <data name="ThemeOverwriteExternalMessage" xml:space="preserve"><value>{0} にテーマを上書き保存しますか？</value></data>
+  <data name="ThemeSaveFailed" xml:space="preserve"><value>保存に失敗しました</value></data>
+  <data name="ThemeSaveFailedMessage" xml:space="preserve"><value>テーマの保存に失敗しました: {0}</value></data>
+  <data name="ThemeDiscardOnCloseTitle" xml:space="preserve"><value>テーマの変更を破棄</value></data>
+  <data name="ThemeDiscardOnCloseMessage" xml:space="preserve"><value>ウィンドウを閉じて編集中のテーマの変更を破棄しますか？</value></data>
+  <data name="DialogYes" xml:space="preserve"><value>はい</value></data>
+  <data name="DialogNo" xml:space="preserve"><value>いいえ</value></data>
+  <data name="FeedbackTitle" xml:space="preserve"><value>フィードバック</value></data>
+  <data name="FeedbackUnavailableTitle" xml:space="preserve"><value>フィードバックを送信できません</value></data>
+  <data name="FeedbackUnavailableMessage" xml:space="preserve"><value>クラッシュレポートの送信を無効にしてアプリを起動したため、フィードバックを送信できません。設定を有効にしてから再起動してください。</value></data>
+  <data name="FeedbackAboutTitle" xml:space="preserve"><value>フィードバックについて</value></data>
+  <data name="FeedbackAboutMessage" xml:space="preserve"><value>ご意見･ご要望･不具合の報告を開発者に送信できます。個人を特定できる情報は送信しないでください。</value></data>
+  <data name="FeedbackCategory" xml:space="preserve"><value>種別</value></data>
+  <data name="FeedbackSubject" xml:space="preserve"><value>タイトル</value></data>
+  <data name="FeedbackSubjectPlaceholder" xml:space="preserve"><value>例: 〇〇画面で△△が表示されない</value></data>
+  <data name="FeedbackBody" xml:space="preserve"><value>本文</value></data>
+  <data name="FeedbackBodyPlaceholder" xml:space="preserve"><value>内容を具体的にお書きください。
+不具合の場合は発生手順や日時も記載いただけると助かります。</value></data>
+  <data name="FeedbackEmail" xml:space="preserve"><value>連絡先メールアドレス (任意)</value></data>
+  <data name="FeedbackEmailDescription" xml:space="preserve"><value>返信が必要な場合のみ入力してください。</value></data>
+  <data name="FeedbackAttachLogs" xml:space="preserve"><value>直近のログ (最大 1000 件) をテキストファイルとして添付する</value></data>
+  <data name="FeedbackAttachments" xml:space="preserve"><value>ファイル添付</value></data>
+  <data name="FeedbackAddFile" xml:space="preserve"><value>ファイルを追加</value></data>
+  <data name="FeedbackAttachmentsDescription" xml:space="preserve"><value>合計 20 MB まで。画像･ログ･設定ファイルなどを追加できます。</value></data>
+  <data name="FeedbackRemoveAttachment" xml:space="preserve"><value>添付を削除</value></data>
+  <data name="Send" xml:space="preserve"><value>送信</value></data>
+  <data name="AxisAbout" xml:space="preserve"><value>AXIS とは</value></data>
+  <data name="Status" xml:space="preserve"><value>状態</value></data>
+  <data name="AxisUnavailableDescription" xml:space="preserve"><value>AXIS の利用機能が有効でない場合は接続されません。</value></data>
+  <data name="ConnectionInfo" xml:space="preserve"><value>接続情報</value></data>
+  <data name="AccessToken" xml:space="preserve"><value>アクセストークン</value></data>
+  <data name="TokenInfo" xml:space="preserve"><value>トークン情報</value></data>
+  <data name="UserName" xml:space="preserve"><value>ユーザー名:</value></data>
+  <data name="Channel" xml:space="preserve"><value>チャンネル:</value></data>
+  <data name="Expiration" xml:space="preserve"><value>有効期限:</value></data>
+  <data name="StartReceiving" xml:space="preserve"><value>受信開始</value></data>
+  <data name="DuplicateWarningTitle" xml:space="preserve"><value>注意 - KyoshinEewViewer for ingen</value></data>
+  <data name="DuplicateWarningMessage" xml:space="preserve"><value>KyoshinEewViewer for ingen はすでに起動しています。
+サーバーへの負荷を避けるため、複数起動はなるべくお控えください。</value></data>
+  <data name="DuplicateContinue" xml:space="preserve"><value>無視して起動する</value></data>
+  <data name="Exit" xml:space="preserve"><value>終了する</value></data>
+  <data name="UpdaterChecking" xml:space="preserve"><value>アップデートを確認しています…</value></data>
+  <data name="Close" xml:space="preserve"><value>閉じる</value></data>
+  <data name="KyoshinSourceServer" xml:space="preserve"><value>取得元サーバー</value></data>
+  <data name="KyoshinSourceServerDescription" xml:space="preserve"><value>通常は「強震モニタ」をおすすめします。
+「受信しない」を選ぶと、強震モニタからの受信を完全に停止します。</value></data>
+  <data name="ShakeDetection" xml:space="preserve"><value>揺れの検出</value></data>
+  <data name="ShakeDetectionDescription" xml:space="preserve"><value>強震モニタ上で揺れを検出し、自動ズームを行います。</value></data>
+  <data name="ShakeAutoSwitch" xml:space="preserve"><value>揺れ検知時に自動でタブを切り替える</value></data>
+  <data name="ShakeZoomLevel" xml:space="preserve"><value>自動ズーム･タブ切り替えの基準震度</value></data>
+  <data name="ShakeDisplayMode" xml:space="preserve"><value>揺れ検知範囲の表示モード</value></data>
+  <data name="ShakeDisplayModeDescription" xml:space="preserve"><value>試験中の機能です。ウィンドウテーマによっては見えにくい配色になる場合があります。</value></data>
+  <data name="ShakeAnimation" xml:space="preserve"><value>揺れ検知範囲のアニメーション</value></data>
+  <data name="ShakeAnimationDescription" xml:space="preserve"><value>描画負荷は「明滅」＞「点滅」＞「なし」の順に高くなります。</value></data>
+  <data name="FetchTiming" xml:space="preserve"><value>取得タイミング</value></data>
+  <data name="FetchTimingAdjustment" xml:space="preserve"><value>データ取得タイミングの調整</value></data>
+  <data name="FetchTimingDescription" xml:space="preserve"><value>実際の時刻より遅らせて強震モニタからデータを取得します。</value></data>
+  <data name="AutoAdjustOffset" xml:space="preserve"><value>オフセットを自動調整する</value></data>
+  <data name="FetchInterval" xml:space="preserve"><value>受信間隔の設定</value></data>
+  <data name="FetchIntervalDescription" xml:space="preserve"><value>強震モニタの受信間隔を指定します。
+通信量の節約に効果があります。</value></data>
+  <data name="FetchEverySecondDuringEew" xml:space="preserve"><value>緊急地震速報の受信中は 1 秒間隔で受信する</value></data>
+  <data name="FetchEverySecondDuringShake" xml:space="preserve"><value>揺れ検知中は 1 秒間隔で受信する</value></data>
+  <data name="Display" xml:space="preserve"><value>表示</value></data>
+  <data name="ShowColorSample" xml:space="preserve"><value>色のサンプルを表示する</value></data>
+  <data name="RtIntensityDescription" xml:space="preserve"><value>「Rt震度」は「リアルタイム震度」の略称です。</value></data>
+  <data name="EarthquakeAutoSwitch" xml:space="preserve"><value>地震情報の更新時に自動でタブを切り替える</value></data>
+  <data name="ShowIntensityLegend" xml:space="preserve"><value>震度の凡例を表示する</value></data>
+  <data name="IntensityLegendDescription" xml:space="preserve"><value>地図に描画される観測震度の凡例を表示します。</value></data>
+  <data name="Intensity速報" xml:space="preserve"><value>震度速報</value></data>
+  <data name="FillArea" xml:space="preserve"><value>地域を塗りつぶす</value></data>
+  <data name="FillIntensity速報Description" xml:space="preserve"><value>震度速報の発表地域を塗りつぶします。</value></data>
+  <data name="EpicenterIntensityInfo" xml:space="preserve"><value>震源･震度情報</value></data>
+  <data name="FillEpicenterIntensityDescription" xml:space="preserve"><value>震源･震度情報の発表地域を塗りつぶします。
+大きな地震では処理が重くなるため、性能の低い PC ではおすすめしません。</value></data>
+  <data name="TsunamiAutoSwitch" xml:space="preserve"><value>津波情報の更新時に自動でタブを切り替える</value></data>
+  <data name="TsunamiAutoSwitchDescription" xml:space="preserve"><value>解除時や有効期限切れの際には切り替わりません。</value></data>
+  <data name="AutoUpdate" xml:space="preserve"><value>自動更新する</value></data>
+  <data name="AutoUpdateEveryMinute" xml:space="preserve"><value>毎分、自動で更新します。</value></data>
+  <data name="InformationSource" xml:space="preserve"><value>情報ソース</value></data>
+  <data name="JapanMeteorologicalAgency" xml:space="preserve"><value>気象庁ホームページ</value></data>
+  <data name="ObservationDataAutoUpdate" xml:space="preserve"><value>観測点情報を自動更新する</value></data>
+  <data name="DownloadObservationDataDescription" xml:space="preserve"><value>起動時に最新の観測点情報を自動でダウンロードします。</value></data>
+  <data name="CurrentDataInfo" xml:space="preserve"><value>現在のデータ情報</value></data>
+  <data name="DataVersion" xml:space="preserve"><value>データバージョン</value></data>
+  <data name="ObservationDataVersionDescription" xml:space="preserve"><value>現在使用中の観測点データのバージョンです。</value></data>
+  <data name="CreatedAt" xml:space="preserve"><value>作成日時</value></data>
+  <data name="DataSource" xml:space="preserve"><value>データソース</value></data>
+  <data name="ObservationPointCount" xml:space="preserve"><value>観測点数</value></data>
+  <data name="ManualUpdate" xml:space="preserve"><value>手動更新</value></data>
+  <data name="ManualUpdateDescription" xml:space="preserve"><value>観測点情報を手動で更新します。</value></data>
+  <data name="RestartRequiredForUpdate" xml:space="preserve"><value>更新を適用するにはアプリを再起動してください。</value></data>
+  <data name="Update" xml:space="preserve"><value>更新</value></data>
+  <data name="ReturnToRealtime" xml:space="preserve"><value>リアルタイムに戻る</value></data>
+  <data name="Series_historical-replay" xml:space="preserve"><value>地震リプレイ</value></data>
+  <data name="CloseHistoricalReplay" xml:space="preserve"><value>地震リプレイを閉じる</value></data>
+  <data name="PlayHistoricalReplay" xml:space="preserve"><value>この地震を再生</value></data>
+  <data name="HistoricalReplayLoading" xml:space="preserve"><value>地震の経過データを読み込んでいます…</value></data>
+  <data name="HistoricalReplayNoFrames" xml:space="preserve"><value>この地震の再生可能な画像データが見つかりませんでした。</value></data>
+  <data name="HistoricalReplayFailed" xml:space="preserve"><value>地震の再生に失敗しました: {0}</value></data>
+  <data name="HistoricalReplayDescription" xml:space="preserve"><value>震度画像の地震経過再生 ({0} フレーム)</value></data>
+  <data name="HistoricalReplayFrameCount" xml:space="preserve"><value>{0} フレーム</value></data>
+  <data name="HistoricalPropagationReplayLabel" xml:space="preserve"><value>波の伝播の概念図（観測画像ではありません）</value></data>
+  <data name="HistoricalObservedReplayLabel" xml:space="preserve"><value>過去の震度観測画像を再生中</value></data>
+  <data name="HistoricalArchiveReplayLabel" xml:space="preserve"><value>緊急地震速報の発表経過</value></data>
+  <data name="HistoricalArchiveWithFrames" xml:space="preserve"><value>出典: {2} {0}報 / NIED 観測画像 {1}フレーム · 波面は計算による推定</value></data>
+  <data name="HistoricalArchiveWithoutFrames" xml:space="preserve"><value>出典: {2} {0}報 · 観測点の時系列画像なし · 波面は計算による推定</value></data>
+  <data name="HistoricalEewArchiveSource" xml:space="preserve"><value>気象庁公開アーカイブ</value></data>
+  <data name="HistoricalEewMonitorSource" xml:space="preserve"><value>NIED 強震モニタ</value></data>
+  <data name="HistoricalArchiveUnavailable" xml:space="preserve"><value>対応する公開EEW・観測画像が見つかりません。伝播の概念図のみ表示しています。</value></data>
+  <data name="HistoricalArchiveFetchFailed" xml:space="preserve"><value>気象庁の過去のEEWを取得できませんでした。通信状態を確認して再試行してください。</value></data>
+  <data name="HistoricalReplayHypocenterSummary" xml:space="preserve"><value>{0} · {1} · 深さ {2} · 最大震度 {3}</value></data>
+  <data name="PlaybackSpeedTooltip" xml:space="preserve"><value>再生速度</value></data>
+  <data name="PausePlayback" xml:space="preserve"><value>一時停止</value></data>
+  <data name="ResumePlayback" xml:space="preserve"><value>再生 / 最初から再生</value></data>
+  <data name="ReplayKeepReceiving" xml:space="preserve"><value>リプレイ中もリアルタイム震度の受信を続ける</value></data>
+  <data name="ReplayKeepReceivingDescription" xml:space="preserve"><value>リプレイ終了後の揺れ検知に影響しないよう、バックグラウンドでリアルタイム震度を受信します。</value></data>
+  <data name="ReplayReturnOnShake" xml:space="preserve"><value>揺れを検知したらリアルタイムに戻る</value></data>
+  <data name="ReplayReturnOnEew" xml:space="preserve"><value>新しい緊急地震速報を受信したらリアルタイムに戻る</value></data>
+  <data name="ReplayReturnOnEewDescription" xml:space="preserve"><value>上の設定でリアルタイム震度を受信しない場合、強震モニタからの緊急地震速報も停止します。</value></data>
+  <data name="ReplayStart" xml:space="preserve"><value>リプレイ開始</value></data>
+  <data name="Timeshift" xml:space="preserve"><value>タイムシフト</value></data>
+  <data name="TimeshiftDescription" xml:space="preserve"><value>過去 3 時間までの強震モニタデータにさかのぼれます。</value></data>
+  <data name="Now" xml:space="preserve"><value>現在</value></data>
+  <data name="ThreeHoursAgo" xml:space="preserve"><value>3 時間前</value></data>
+  <data name="StartTimeshift" xml:space="preserve"><value>タイムシフトを開始</value></data>
+  <data name="TimeshiftEewWarning" xml:space="preserve"><value>※タイムシフト中は、強震モニタ以外の緊急地震速報ソースを利用できません。</value></data>
+  <data name="ReplayFilePlay" xml:space="preserve"><value>リプレイファイルを再生</value></data>
+  <data name="ReplayFilePlayDescription" xml:space="preserve"><value>過去の強震モニタと緊急地震速報のデータを保存したファイルを再生します。</value></data>
+  <data name="LoadFile" xml:space="preserve"><value>ファイルを読み込む</value></data>
+  <data name="LoadedFileInfo" xml:space="preserve"><value>読み込んだファイルの情報</value></data>
+  <data name="Version" xml:space="preserve"><value>バージョン:</value></data>
+  <data name="CreatedByApp" xml:space="preserve"><value>作成アプリ:</value></data>
+  <data name="StartTime" xml:space="preserve"><value>開始:</value></data>
+  <data name="EndTime" xml:space="preserve"><value>終了:</value></data>
+  <data name="CompressionMode" xml:space="preserve"><value>圧縮モード:</value></data>
+  <data name="PlaybackSettings" xml:space="preserve"><value>再生設定</value></data>
+  <data name="PlaybackSpeedFormat" xml:space="preserve"><value>再生速度: {0:0.0} 倍</value></data>
+  <data name="PlaybackSpeedWarning" xml:space="preserve"><value>※再生中に速度を変更すると、表示が一時的に乱れる場合があります。</value></data>
+  <data name="StartPlayback" xml:space="preserve"><value>再生開始</value></data>
+  <data name="ResetPlaybackSpeed" xml:space="preserve"><value>1 倍速に戻す</value></data>
+  <data name="CurrentPlaybackFileInfo" xml:space="preserve"><value>再生中のファイル情報</value></data>
+  <data name="CurrentDisplayInfo" xml:space="preserve"><value>表示中の情報:</value></data>
+  <data name="ObservationUpdateNotUpdated" xml:space="preserve"><value>未更新</value></data>
+  <data name="ObservationUpdateChecking" xml:space="preserve"><value>更新を確認しています</value></data>
+  <data name="ObservationUpdateNoUpdate" xml:space="preserve"><value>更新はありません</value></data>
+  <data name="ObservationUpdateUpToDate" xml:space="preserve"><value>最新です</value></data>
+  <data name="ObservationUpdateDownloading" xml:space="preserve"><value>ダウンロード中</value></data>
+  <data name="ObservationUpdateCompleted" xml:space="preserve"><value>更新が完了しました</value></data>
+  <data name="ObservationUpdateFailed" xml:space="preserve"><value>更新に失敗しました</value></data>
+  <data name="Unknown" xml:space="preserve"><value>不明</value></data>
+  <data name="ReplaySettingTitle" xml:space="preserve"><value>リプレイ</value></data>
+  <data name="ReplayTimeshiftRealtime" xml:space="preserve"><value>リアルタイム</value></data>
+  <data name="ReplayTimeshiftHourFormat" xml:space="preserve"><value>{0}時間</value></data>
+  <data name="ReplayTimeshiftMinuteFormat" xml:space="preserve"><value>{0}分</value></data>
+  <data name="ReplayTimeshiftSecondFormat" xml:space="preserve"><value>{0}秒</value></data>
+  <data name="ReplayTimeshiftAgo" xml:space="preserve"><value>前</value></data>
+  <data name="ReplayFilePickerTitle" xml:space="preserve"><value>リプレイファイルを開く</value></data>
+  <data name="ReplayFileLoadFailed" xml:space="preserve"><value>リプレイファイルの読み込みに失敗しました</value></data>
+  <data name="ThemeBorderWidth" xml:space="preserve"><value>縁の太さ</value></data>
+  <data name="ThemeIntensity" xml:space="preserve"><value>震度</value></data>
+  <data name="ThemeLongPeriodIntensity" xml:space="preserve"><value>長周期地震動階級</value></data>
+  <data name="IntensityThemeUnknown" xml:space="preserve"><value>不明</value></data>
+  <data name="IntensityThemeAnomaly" xml:space="preserve"><value>異常</value></data>
+  <data name="IntensityThemeLevel0" xml:space="preserve"><value>震度0</value></data>
+  <data name="IntensityThemeLevel1" xml:space="preserve"><value>震度1</value></data>
+  <data name="IntensityThemeLevel2" xml:space="preserve"><value>震度2</value></data>
+  <data name="IntensityThemeLevel3" xml:space="preserve"><value>震度3</value></data>
+  <data name="IntensityThemeLevel4" xml:space="preserve"><value>震度4</value></data>
+  <data name="IntensityThemeLevel5Lower" xml:space="preserve"><value>震度5弱</value></data>
+  <data name="IntensityThemeLevel5Upper" xml:space="preserve"><value>震度5強</value></data>
+  <data name="IntensityThemeLevel6Lower" xml:space="preserve"><value>震度6弱</value></data>
+  <data name="IntensityThemeLevel6Upper" xml:space="preserve"><value>震度6強</value></data>
+  <data name="IntensityThemeLevel7" xml:space="preserve"><value>震度7</value></data>
+  <data name="IntensityThemeLongPeriod0" xml:space="preserve"><value>階級0</value></data>
+  <data name="IntensityThemeLongPeriod1" xml:space="preserve"><value>階級1</value></data>
+  <data name="IntensityThemeLongPeriod2" xml:space="preserve"><value>階級2</value></data>
+  <data name="IntensityThemeLongPeriod3" xml:space="preserve"><value>階級3</value></data>
+  <data name="IntensityThemeLongPeriod4" xml:space="preserve"><value>階級4</value></data>
+  <data name="EarthquakeSwitchOnUpdate" xml:space="preserve"><value>地震情報の更新時に自動でタブを切り替える</value></data>
+  <data name="EarthquakeFillArea" xml:space="preserve"><value>地域を塗りつぶす</value></data>
+  <data name="TsunamiSwitchOnUpdate" xml:space="preserve"><value>津波情報の更新時に自動でタブを切り替える</value></data>
+  <data name="TsunamiSwitchDescription" xml:space="preserve"><value>解除･期限切れ時には切り替わりません。</value></data>
+  <data name="SetupSelectSeriesTitle" xml:space="preserve"><value>取得･表示する情報の選択</value></data>
+  <data name="SetupSelectSeriesDescription" xml:space="preserve"><value>このアプリケーションで表示する情報を選択してください。
+必要な情報だけを受信することで、情報提供サーバーの負荷を軽減できます。</value></data>
+  <data name="SetupSeriesKyoshin" xml:space="preserve"><value>強震モニタ･緊急地震速報</value></data>
+  <data name="SetupSeriesKyoshinDescription" xml:space="preserve"><value>強震モニタからリアルタイム震度と緊急地震速報を受信して表示します。</value></data>
+  <data name="SetupSeriesSignalNow" xml:space="preserve"><value>Signal Now Professional 連携機能を利用する</value></data>
+  <data name="SetupSeriesSignalNowWarning" xml:space="preserve"><value>SignalNowProfessional が起動していなくても、ログファイルを読み取れる場合は受信中と表示されます。</value></data>
+  <data name="SetupSeriesEarthquake" xml:space="preserve"><value>地震情報</value></data>
+  <data name="SetupSeriesEarthquakeDescription" xml:space="preserve"><value>防災情報 XML を受信･解析し、地震情報を表示します。</value></data>
+  <data name="SetupSeriesTsunami" xml:space="preserve"><value>津波情報</value></data>
+  <data name="SetupSeriesTsunamiDescription" xml:space="preserve"><value>防災情報 XML を受信･解析し、津波情報を表示します。</value></data>
+  <data name="SetupSeriesQzss" xml:space="preserve"><value>災危通報</value></data>
+  <data name="SetupSeriesQzssDescription" xml:space="preserve"><value>「みちびき」から配信される防災情報を表示します。対応受信機が必要です。</value></data>
+  <data name="FeedbackCategoryBug" xml:space="preserve"><value>バグ報告</value></data>
+  <data name="FeedbackCategoryFeature" xml:space="preserve"><value>機能要望</value></data>
+  <data name="FeedbackCategoryQuestion" xml:space="preserve"><value>質問</value></data>
+  <data name="FeedbackCategoryOther" xml:space="preserve"><value>その他</value></data>
+  <data name="FeedbackAttachFilePickerTitle" xml:space="preserve"><value>添付するファイルを選択</value></data>
+  <data name="FeedbackAttachmentTooLarge" xml:space="preserve"><value>合計サイズが上限（{0} MB）を超えるため添付できなかったファイル:</value></data>
+  <data name="FeedbackAttachmentReadFailed" xml:space="preserve"><value>読み取りに失敗したファイル:</value></data>
+  <data name="FeedbackAttachmentRejectedTitle" xml:space="preserve"><value>添付できないファイルがあります</value></data>
+  <data name="FeedbackUnavailable" xml:space="preserve"><value>フィードバック機能を利用できません。</value></data>
+  <data name="FeedbackSending" xml:space="preserve"><value>送信中...</value></data>
+  <data name="FeedbackSentTitle" xml:space="preserve"><value>フィードバック送信完了</value></data>
+  <data name="FeedbackSentMessage" xml:space="preserve"><value>フィードバックを送信しました。ご協力ありがとうございました。</value></data>
+  <data name="FeedbackSendFailed" xml:space="preserve"><value>送信に失敗しました: {0}</value></data>
+  <data name="QzssAbout" xml:space="preserve"><value>災危通報とは</value></data>
+  <data name="QzssConnectionInfo" xml:space="preserve"><value>接続情報</value></data>
+  <data name="QzssConnectionType" xml:space="preserve"><value>接続方式</value></data>
+  <data name="QzssSerial" xml:space="preserve"><value>シリアルポート</value></data>
+  <data name="QzssTcpHost" xml:space="preserve"><value>接続先ホスト</value></data>
+  <data name="QzssTcpHostDescription" xml:space="preserve"><value>NMEA / UBX を出力する TCP サーバーを指定してください。</value></data>
+  <data name="QzssPortNumber" xml:space="preserve"><value>ポート番号</value></data>
+  <data name="QzssSerialPort" xml:space="preserve"><value>接続ポート</value></data>
+  <data name="QzssBaudRate" xml:space="preserve"><value>ボーレート</value></data>
+  <data name="QzssDetectBaudRate" xml:space="preserve"><value>自動検出</value></data>
+  <data name="QzssCancelDetectBaudRate" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="QzssDetectBaudRateTooltip" xml:space="preserve"><value>現在のポートで各ボーレートを順に試し、有効なデータを受信できる設定を検出します。検出中に押すとキャンセルします。</value></data>
+  <data name="QzssConnect" xml:space="preserve"><value>接続開始</value></data>
+  <data name="QzssDeviceSetup" xml:space="preserve"><value>u-blox 機器の初期設定</value></data>
+  <data name="QzssDeviceSetupDescription" xml:space="preserve"><value>u-blox 製機器に UBX-CFG-VALSET を送信して設定します。シリアル接続中のみ利用できます。</value></data>
+  <data name="QzssEnableSfrbx" xml:space="preserve"><value>UART1 で UBX-RXM-SFRBX（衛星航法データ）の出力を有効化</value></data>
+  <data name="QzssEnableRmc" xml:space="preserve"><value>UART1 で NMEA RMC（位置情報）の出力を有効化</value></data>
+  <data name="QzssEnableQzss" xml:space="preserve"><value>QZSS の受信を有効化</value></data>
+  <data name="QzssChangeUpdateRate" xml:space="preserve"><value>更新レートを変更</value></data>
+  <data name="QzssChangeBaudRate" xml:space="preserve"><value>UART1 のボーレートを変更</value></data>
+  <data name="QzssBaudRateLastDescription" xml:space="preserve"><value>応答を受信できなくなるため、最後に送信します。</value></data>
+  <data name="QzssSend" xml:space="preserve"><value>送信</value></data>
+  <data name="QzssDoNotSend" xml:space="preserve"><value>送信しない</value></data>
+  <data name="QzssSetupDescription" xml:space="preserve"><value>設定を送信し、デバイスの応答を確認しながら順番に適用します。</value></data>
+  <data name="QzssSendSetup" xml:space="preserve"><value>設定を送信</value></data>
+  <data name="QzssDisplaySettings" xml:space="preserve"><value>表示設定</value></data>
+  <data name="QzssHideCoordinates" xml:space="preserve"><value>GPS 情報の緯度･経度を隠す</value></data>
+  <data name="QzssHideCoordinatesDescription" xml:space="preserve"><value>スクリーンショットや録画から現在地を特定されにくくします。</value></data>
+  <data name="QzssHide" xml:space="preserve"><value>隠す</value></data>
+  <data name="QzssDoNotHide" xml:space="preserve"><value>隠さない</value></data>
+  <data name="QzssShowCurrentPosition" xml:space="preserve"><value>地図上に現在位置を表示する</value></data>
+  <data name="QzssIgnoreOtherOrganizations" xml:space="preserve"><value>気象庁以外の機関からの電文を無視する</value></data>
+  <data name="QzssIgnoreTraining" xml:space="preserve"><value>訓練･試験の電文を無視する</value></data>
+  <data name="QzssTimezoneOffset" xml:space="preserve"><value>タイムゾーンオフセット</value></data>
+  <data name="QzssTimezoneOffsetDescription" xml:space="preserve"><value>電文の時刻を UTC から指定時間分ずらして表示します。日本標準時（JST）は +9 時間です。</value></data>
+  <data name="QzssBaudDetectErrorTitle" xml:space="preserve"><value>ボーレート自動検出エラー</value></data>
+  <data name="QzssBaudDetectError" xml:space="preserve"><value>自動検出中にエラーが発生しました。
+{0}</value></data>
+  <data name="QzssBaudDetectFailedTitle" xml:space="preserve"><value>ボーレートを自動検出できませんでした</value></data>
+  <data name="QzssBaudDetectFailedMessage" xml:space="preserve"><value>有効なデータを受信できるボーレートが見つかりませんでした。
+ケーブル接続、デバイスの電源、デバイス側の設定を確認し、手動でボーレートを選択してください。</value></data>
+  <data name="QzssError" xml:space="preserve"><value>エラー</value></data>
+  <data name="QzssNotConnected" xml:space="preserve"><value>ポートに接続されていません。接続してから再度お試しください。</value></data>
+  <data name="QzssNoSetupItemsTitle" xml:space="preserve"><value>設定項目がありません</value></data>
+  <data name="QzssNoSetupItemsMessage" xml:space="preserve"><value>送信する設定項目が選択されていません。</value></data>
+  <data name="QzssSetupFailedTitle" xml:space="preserve"><value>設定の送信に失敗しました</value></data>
+  <data name="QzssSetupFailedMessage" xml:space="preserve"><value>一部の設定を送信できませんでした。進捗の詳細を確認してください。</value></data>
+  <data name="QzssSetupCompleteTitle" xml:space="preserve"><value>設定完了</value></data>
+  <data name="QzssSetupComplete" xml:space="preserve"><value>設定を送信しました。</value></data>
+  <data name="QzssSetupReconnect" xml:space="preserve"><value>設定を送信しました。ボーレートを {0} に変更して再接続しています。</value></data>
+  <data name="QzssSetupStepEnableSfrbx" xml:space="preserve"><value>UART1 で UBX-RXM-SFRBX（衛星航法データ）の出力を有効化</value></data>
+  <data name="QzssSetupStepEnableRmc" xml:space="preserve"><value>UART1 で NMEA RMC の出力を有効化</value></data>
+  <data name="QzssSetupStepEnableQzss" xml:space="preserve"><value>QZSS の受信を有効化</value></data>
+  <data name="QzssSetupStepEnableL1s" xml:space="preserve"><value>QZSS L1S（災危通報）の受信を有効化</value></data>
+  <data name="QzssSetupStepUpdateRate" xml:space="preserve"><value>更新レートを {0} ms に変更</value></data>
+  <data name="QzssSetupStepBaudRate" xml:space="preserve"><value>UART1 のボーレートを {0} に変更</value></data>
+  <data name="ThemeColorText" xml:space="preserve"><value>文字:</value></data>
+  <data name="ThemeColorFill" xml:space="preserve"><value>背景:</value></data>
+  <data name="ThemeColorEdge" xml:space="preserve"><value>縁:</value></data>
+  <data name="EarthquakeIntensityLegend" xml:space="preserve"><value>震度の凡例を表示する</value></data>
+  <data name="EarthquakeIntensityLegendDescription" xml:space="preserve"><value>地図上に表示されている観測震度の凡例を表示します。</value></data>
+  <data name="EarthquakeFillDetailDescription" xml:space="preserve"><value>震源･震度情報の発表地域を塗りつぶします。\n大きな地震では動作が重くなるため、性能の低いPCでは推奨しません。</value></data>
+  <data name="QzssStatus" xml:space="preserve"><value>状態</value></data>
+  <data name="QzssRefresh" xml:space="preserve"><value>更新</value></data>
+  <data name="QzssReceiveSettings" xml:space="preserve"><value>受信設定</value></data>
+  <data name="QzssTimezoneDescription" xml:space="preserve"><value>電文の時刻を UTC から指定した時間分ずらして表示します。日本標準時（JST）は UTC+9 時間です。</value></data>
+  <data name="ReplayFileDescription" xml:space="preserve"><value>リプレイファイル {0:0.0} 倍速</value></data>
+  <data name="ReplayFinished" xml:space="preserve"><value>リプレイファイルの再生が終了しました</value></data>
+  <data name="Realtime" xml:space="preserve"><value>リアルタイム</value></data>
+  <data name="IntensityAtLeastFormat" xml:space="preserve"><value>震度 {0} 以上</value></data>
+  <data name="EventLevelWeaker" xml:space="preserve"><value>微弱（非推奨）</value></data>
+  <data name="EventLevelWeak" xml:space="preserve"><value>弱い（震度1未満）</value></data>
+  <data name="EventLevelMedium" xml:space="preserve"><value>普通（震度1程度以上）</value></data>
+  <data name="EventLevelStrong" xml:space="preserve"><value>強い（震度3程度以上）</value></data>
+  <data name="EventLevelStronger" xml:space="preserve"><value>非常に強い（震度5弱程度以上）</value></data>
+  <data name="EventLevelDisabled" xml:space="preserve"><value>利用しない</value></data>
+  <data name="MonitorModeNone" xml:space="preserve"><value>受信しない</value></data>
+  <data name="MonitorModeKmoni" xml:space="preserve"><value>強震モニタ</value></data>
+  <data name="MonitorModeLmoni" xml:space="preserve"><value>長周期地震動モニタ</value></data>
+  <data name="ShakeDisplayNone" xml:space="preserve"><value>表示しない</value></data>
+  <data name="ShakeDisplayGrid" xml:space="preserve"><value>グリッド</value></data>
+  <data name="ShakeDisplayConvexHull" xml:space="preserve"><value>凸包（非推奨）</value></data>
+  <data name="ShakeAnimationNone" xml:space="preserve"><value>アニメーションなし</value></data>
+  <data name="ShakeAnimationBlink" xml:space="preserve"><value>点滅</value></data>
+  <data name="ShakeAnimationPulse" xml:space="preserve"><value>明滅</value></data>
+  <data name="KyoshinColorSample" xml:space="preserve"><value>色の例を表示する</value></data>
+  <data name="MapItems" xml:space="preserve"><value>地図上のアイテム</value></data>
+  <data name="MapHideBelowIntensity" xml:space="preserve"><value>指定した震度未満の観測点を表示しない</value></data>
+  <data name="MapShowInvalidPoints" xml:space="preserve"><value>情報を取得できなくなった観測点を表示する</value></data>
+  <data name="MapShowInvalidPointsDescription" xml:space="preserve"><value>灰色の円で表示され、表示優先度は最も低くなります。</value></data>
+  <data name="EewAboutExpand" xml:space="preserve"><value>緊急地震速報について（クリックして展開）</value></data>
+  <data name="BasicSettings" xml:space="preserve"><value>基本設定</value></data>
+  <data name="EewAutoSwitch" xml:space="preserve"><value>発表時に自動でタブを切り替える</value></data>
+  <data name="EewReceiveFromKyoshin" xml:space="preserve"><value>強震モニタから緊急地震速報を受信する</value></data>
+  <data name="EewReceiveFromKyoshinDescription" xml:space="preserve"><value>無効にすると、ほかに緊急地震速報を受信できるソースが設定されていない場合、緊急地震速報を表示できなくなります。</value></data>
+  <data name="DisplaySettings" xml:space="preserve"><value>表示設定</value></data>
+  <data name="EewShowDetails" xml:space="preserve"><value>詳細な情報を表示する</value></data>
+  <data name="EewShowDetailsDescription" xml:space="preserve"><value>十分な知識があり、情報を活用できる方のみご利用ください。</value></data>
+  <data name="EewShowDetailsNote" xml:space="preserve"><value>1点検知の緊急地震速報や精度情報が表示されます。\n強震モニタだけでは取得できない情報のため、DM-D.S.S. や SignalNow Professional で取得できていない場合は表示されません。</value></data>
+  <data name="EewSyncWave" xml:space="preserve"><value>P波･S波の描画を強震モニタの遅延に合わせる</value></data>
+  <data name="EewSyncWaveDescription" xml:space="preserve"><value>揺れの広がりを強震モニタの表示時刻に合わせて描画します。</value></data>
+  <data name="EewSyncWaveNote" xml:space="preserve"><value>強震モニタの観測値と円の形が一致しますが、実時間より遅れて表示されるためご注意ください。</value></data>
+  <data name="EewDisableWaveAnimation" xml:space="preserve"><value>P波･S波のアニメーションを無効化する</value></data>
+  <data name="EewAnimationLoadDescription" xml:space="preserve"><value>描画負荷を軽減します。</value></data>
+  <data name="EewAreaMapping" xml:space="preserve"><value>地域のマッピング</value></data>
+  <data name="EewShowWarningArea" xml:space="preserve"><value>警報地域を地図上に表示する</value></data>
+  <data name="EewShowWarningAreaDescription" xml:space="preserve"><value>警報が発表されている地域を塗りつぶします。</value></data>
+  <data name="EewShowForecastIntensity" xml:space="preserve"><value>各地域の予想最大震度を地図上に表示する</value></data>
+  <data name="EewShowForecastIntensityDescription" xml:space="preserve"><value>各地域を予想最大震度で塗りつぶします。\n警報地域より優先して表示されます。</value></data>
+  <data name="EewPointForecastTitle" xml:space="preserve"><value>地点予測の表示</value></data>
+  <data name="EewPointForecastDescription" xml:space="preserve"><value>外部アプリから提供された地点ごとの予測震度と、到達までのカウントダウンの表示方法です。</value></data>
+  <data name="EewShowPointForecast" xml:space="preserve"><value>地点予測を地図上に表示する</value></data>
+  <data name="EewShowPointForecastDescription" xml:space="preserve"><value>地点の位置に予測震度と残り秒数を表示します。</value></data>
+  <data name="EewExpandPointForecast" xml:space="preserve"><value>大きなカウントダウンに展開する</value></data>
+  <data name="EewExpandPointForecastDescription" xml:space="preserve"><value>しきい値以上の予測震度の地点をパネル内に大きく表示します。</value></data>
+  <data name="EewExpandThreshold" xml:space="preserve"><value>展開するしきい値</value></data>
+  <data name="ExternalIntegration" xml:space="preserve"><value>外部連携</value></data>
+  <data name="ExternalSoftwareDescription" xml:space="preserve"><value>別途ソフトウェアの購入とインストールが必要です。</value></data>
+  <data name="OpenProductPage" xml:space="preserve"><value>（クリックして製品ページを開く）</value></data>
+  <data name="UseIntegrationWhenAvailable" xml:space="preserve"><value>利用可能であれば連携機能を利用する</value></data>
+  <data name="AppliedAfterRestart" xml:space="preserve"><value>再起動後に反映されます。</value></data>
+  <data name="ShowConfiguredLocation" xml:space="preserve"><value>設定した所在地（予想地点）を地図上に表示する</value></data>
+  <data name="UseEstimatedArrivalTime" xml:space="preserve"><value>算出された到達予想時間を使用する（実装予定）</value></data>
+  <data name="Caution" xml:space="preserve"><value>注意事項</value></data>
+  <data name="SignalNowCautionDescription" xml:space="preserve"><value>現在地の震度を計算する情報のみが送信される仕様のため、地名と予想最大震度は表示されず、不明として扱われます。</value></data>
+  <data name="SignalNowLogWarning" xml:space="preserve"><value>SignalNow Professional が起動していなくても、ログファイルを読み取れる場合は受信中と表示されます。ご注意ください。</value></data>
+  <data name="DmdataConnectionInfo" xml:space="preserve"><value>DM-D.S.S. の受信は緊急地震速報プランを契約している場合、WebSocket 接続時に自動で開始されます。\n接続状況はメインウィンドウの時刻表示の横に表示されます。\n接続されない、または PULL 型に切り替わってしまう場合は、一度認証を解除してから再認証してください。</value></data>
+  
+  
+  
+  
+  <data name="KyoshinDataTiming" xml:space="preserve"><value>取得タイミング</value></data>
+  <data name="KyoshinDataTimingHeader" xml:space="preserve"><value>データ取得タイミング調整</value></data>
+  <data name="KyoshinDataTimingDescription" xml:space="preserve"><value>実際の時刻より遅らせて強震モニタからデータを取得します。</value></data>
+  <data name="KyoshinAutoOffset" xml:space="preserve"><value>オフセットを自動調整する</value></data>
+  <data name="KyoshinFetchInterval" xml:space="preserve"><value>受信間隔</value></data>
+  <data name="KyoshinFetchIntervalDescription" xml:space="preserve"><value>指定した間隔で強震モニタからデータを取得します。\n通信量の節約に役立ちます。</value></data>
+  <data name="KyoshinSecondsFormat" xml:space="preserve"><value>{0} 秒ごと</value></data>
+  <data name="KyoshinFetchEverySecondOnEew" xml:space="preserve"><value>緊急地震速報の受信中は1秒間隔にする</value></data>
+  <data name="KyoshinFetchEverySecondOnShake" xml:space="preserve"><value>揺れの検知中は1秒間隔にする</value></data>
+  
+  
+  
+  <data name="QzssTitle" xml:space="preserve"><value>みちびき 災危通報</value></data>
+  <data name="QzssCancelDetectBaudRateProgress" xml:space="preserve"><value>キャンセル ({0})</value></data>
+  <data name="PointForecastIntensity1" xml:space="preserve"><value>震度1以上</value></data>
+  <data name="PointForecastIntensity2" xml:space="preserve"><value>震度2以上</value></data>
+  <data name="PointForecastIntensity3" xml:space="preserve"><value>震度3以上</value></data>
+  <data name="PointForecastIntensity4" xml:space="preserve"><value>震度4以上</value></data>
+  <data name="PointForecastIntensity5Lower" xml:space="preserve"><value>震度5弱以上</value></data>
+  <data name="PointForecastIntensity5Upper" xml:space="preserve"><value>震度5強以上</value></data>
+  <data name="PointForecastIntensity6Lower" xml:space="preserve"><value>震度6弱以上</value></data>
+  <data name="PointForecastIntensity6Upper" xml:space="preserve"><value>震度6強以上</value></data>
+  <data name="PointForecastIntensity7" xml:space="preserve"><value>震度7</value></data>
+  <data name="QzssReportClassification" xml:space="preserve"><value>分類</value></data>
+  <data name="QzssReportInformationType" xml:space="preserve"><value>種別</value></data>
+  <data name="QzssReportPublished" xml:space="preserve"><value>発表</value></data>
+  <data name="QzssReportIntegrated" xml:space="preserve"><value>統合</value></data>
+  <data name="QzssReportOccurrence" xml:space="preserve"><value>発生</value></data>
+  <data name="QzssReportMaximumIntensity" xml:space="preserve"><value>最大震度</value></data>
+  <data name="QzssReportDepth" xml:space="preserve"><value>深さ</value></data>
+  <data name="QzssReportMagnitude" xml:space="preserve"><value>規模</value></data>
+  <data name="QzssReportMagnitudeUnknown" xml:space="preserve"><value>不明</value></data>
+  <data name="QzssReportMagnitudeNotReceived" xml:space="preserve"><value>規模未受信</value></data>
+  <data name="QzssReportIntensityOrMore" xml:space="preserve"><value>以上</value></data>
+  <data name="QzssReportWarningArea" xml:space="preserve"><value>警報地域</value></data>
+  <data name="QzssReportHypocenter" xml:space="preserve"><value>震源情報</value></data>
+  <data name="QzssReportOccurrenceTime" xml:space="preserve"><value>発生時刻</value></data>
+  <data name="QzssReportEpicenter" xml:space="preserve"><value>震央</value></data>
+  <data name="QzssReportHypocenterDepth" xml:space="preserve"><value>震源の深さ</value></data>
+  <data name="QzssReportEarthquake" xml:space="preserve"><value>地震情報</value></data>
+  <data name="QzssReportIntensityByArea" xml:space="preserve"><value>各地の震度</value></data>
+  <data name="QzssReportLessThan" xml:space="preserve"><value>以下</value></data>
+  <data name="QzssReportTsunamiMajorWarning" xml:space="preserve"><value>大津波警報</value></data>
+  <data name="QzssReportTsunamiWarning" xml:space="preserve"><value>津波警報</value></data>
+  <data name="QzssReportWarningCleared" xml:space="preserve"><value>警報解除</value></data>
+  <data name="QzssReportNoTsunami" xml:space="preserve"><value>津波なし</value></data>
+  <data name="QzssReportTyphoon" xml:space="preserve"><value>台風情報</value></data>
+  <data name="QzssReportTyphoonNumber" xml:space="preserve"><value>台風{0}号</value></data>
+  <data name="QzssReportHoursLater" xml:space="preserve"><value>時間後</value></data>
+  <data name="QzssReportSizeAndIntensity" xml:space="preserve"><value>大きさ / 勢力</value></data>
+  <data name="QzssReportCentralPressure" xml:space="preserve"><value>中心気圧</value></data>
+  <data name="QzssReportMaximumWind" xml:space="preserve"><value>最大風速</value></data>
+  <data name="QzssReportMaximumGust" xml:space="preserve"><value>最大瞬間風速</value></data>
+  <data name="QzssReportVolcano" xml:space="preserve"><value>火山情報</value></data>
+  <data name="QzssReportVolcanoName" xml:space="preserve"><value>火山名</value></data>
+  <data name="QzssReportTime" xml:space="preserve"><value>時刻</value></data>
+  <data name="QzssReportPhenomenon" xml:space="preserve"><value>現象</value></data>
+  <data name="QzssReportArea" xml:space="preserve"><value>地域</value></data>
+  <data name="QzssReportWeather" xml:space="preserve"><value>気象情報</value></data>
+  <data name="QzssReportAnnounced" xml:space="preserve"><value>（発表）</value></data>
+  <data name="QzssReportCleared" xml:space="preserve"><value>（解除）</value></data>
+  <data name="QzssReportFlood" xml:space="preserve"><value>指定河川洪水予報</value></data>
+  <data name="QzssReportMarineWarning" xml:space="preserve"><value>海上警報</value></data>
+  <data name="QzssReportNorthwestPacificTsunami" xml:space="preserve"><value>北西太平洋津波情報</value></data>
+  <data name="QzssReportNankaiTrough" xml:space="preserve"><value>南海トラフ地震臨時情報</value></data>
+  <data name="QzssReportState" xml:space="preserve"><value>状態</value></data>
+  <data name="QzssReportAshFall" xml:space="preserve"><value>降灰情報</value></data>
+  <data name="QzssReportOccurredAt" xml:space="preserve"><value>発生</value></data>
+  <data name="QzssUpdate" xml:space="preserve"><value>更新</value></data>
+  <data name="QzssLocationMap" xml:space="preserve"><value>地図操作</value></data>
+  <data name="QzssForecastTime" xml:space="preserve"><value>時間後</value></data>
+  <data name="QzssFromBaseTime" xml:space="preserve"><value>基点から</value></data>
+  <data name="QzssEachArea" xml:space="preserve"><value>各地の情報</value></data>
+  <data name="QzssDateFormatPublished" xml:space="preserve"><value>{0:MM}月{0:dd}日 {0:HH}時{0:mm}分</value></data>
+  <data name="QzssDateFormatDay" xml:space="preserve"><value>{0:dd}日</value></data>
+  <data name="QzssDateFormatTime" xml:space="preserve"><value>{0:HH}時{0:mm}分</value></data>
+  <data name="QzssDateFormatForecast" xml:space="preserve"><value>{0:dd}日 {0:HH}時</value></data>
+  <data name="QzssAreaCountFormat" xml:space="preserve"><value>{0}地域</value></data>
+  <data name="QzssReportHeaderEew" xml:space="preserve"><value>防災気象情報 (緊急地震速報)</value></data>
+  <data name="QzssReportHeaderHypocenter" xml:space="preserve"><value>防災気象情報 (震源)</value></data>
+  <data name="QzssReportHeaderIntensity" xml:space="preserve"><value>防災気象情報 (震度)</value></data>
+  <data name="QzssReportHeaderTsunami" xml:space="preserve"><value>防災気象情報 (津波)</value></data>
+  <data name="QzssReportHeaderTyphoon" xml:space="preserve"><value>防災気象情報 (台風)</value></data>
+  <data name="QzssReportHeaderVolcano" xml:space="preserve"><value>防災気象情報 (火山)</value></data>
+  <data name="QzssReportHeaderWeather" xml:space="preserve"><value>防災気象情報 (気象)</value></data>
+  <data name="QzssReportHeaderFlood" xml:space="preserve"><value>防災気象情報 (洪水)</value></data>
+  <data name="QzssReportHeaderMarine" xml:space="preserve"><value>防災気象情報 (海上)</value></data>
+  <data name="QzssReportHeaderNankai" xml:space="preserve"><value>防災気象情報 (南海トラフ地震)</value></data>
+  <data name="QzssReportHeaderNorthwestPacific" xml:space="preserve"><value>防災気象情報 (北西太平洋津波)</value></data>
+  <data name="QzssReportHeaderAshFall" xml:space="preserve"><value>防災気象情報 (降灰)</value></data>
+  <data name="QzssAboutMarkdown" xml:space="preserve"><value>## [災危通報](https://qzss.go.jp/overview/services/sv08_dc-report.html)とは
+
+準天頂衛星システム『みちびき』(QZSS)により GPS の L1S 信号を利用して防災情報を配信するサービスです。  
+サービスエリアは主にアジア･オセアニアとなっています。  
+[サービスエリアについての詳細はこちらをご確認ください。](https://qzss.go.jp/technical/system/dcr.html)
+
+L1S の受信には対応し、かつ PC への NMEA 出力に対応している機器が必要です。  
+[対応機器はこちらをご確認ください。](https://qzss.go.jp/usage/products/list.html)  
+機器やモジュール･ボードにより設定の変更や USB シリアル変換などが必要になりますのでご注意ください。  
+今のところ、QZQSM センテンスを出力するデバイス･u-blox プロトコルでの出力に対応しています。
+
+このソフトでは GPS 受信機が出力する NMEA を解析し、表示します。  
+対応機器を PC に接続し、PC に認識されたシリアルポートを指定してください。  
+受信機の出力が TCP の場合は、接続方式で TCP を選択し、接続先を指定してください。</value></data>
+  <data name="QzssTriggerConditions" xml:space="preserve"><value>条件</value></data>
+  <data name="QzssTriggerConditionDescription" xml:space="preserve"><value>情報の発表や更新をトリガーする条件です。</value></data>
+  <data name="QzssTriggerNewReceived" xml:space="preserve"><value>新規受信</value></data>
+  <data name="QzssTriggerNewReceivedTooltip" xml:space="preserve"><value>重複しない災危通報を受信した場合</value></data>
+  <data name="QzssTriggerNewGroup" xml:space="preserve"><value>新規グループ作成</value></data>
+  <data name="QzssTriggerGroupUpdated" xml:space="preserve"><value>グループ更新</value></data>
+  <data name="QzssTriggerNankaiCompleted" xml:space="preserve"><value>南海トラフ地震臨時情報の受信完了</value></data>
+  <data name="QzssTriggerNankaiTooltip" xml:space="preserve"><value>「種別」で南海トラフ地震情報が有効になっていない場合はトリガーされません</value></data>
+  <data name="QzssTriggerTypes" xml:space="preserve"><value>種別</value></data>
+  <data name="QzssTriggerTypeDescription" xml:space="preserve"><value>トリガー対象とする災危通報です。</value></data>
+  <data name="QzssTriggerEew" xml:space="preserve"><value>緊急地震速報</value></data>
+  <data name="QzssTriggerHypocenter" xml:space="preserve"><value>震源</value></data>
+  <data name="QzssTriggerIntensity" xml:space="preserve"><value>震度</value></data>
+  <data name="QzssTriggerNankai" xml:space="preserve"><value>南海トラフ地震</value></data>
+  <data name="QzssTriggerTsunami" xml:space="preserve"><value>津波</value></data>
+  <data name="QzssTriggerNorthwestPacificTsunami" xml:space="preserve"><value>北西太平洋津波</value></data>
+  <data name="QzssTriggerVolcano" xml:space="preserve"><value>火山</value></data>
+  <data name="QzssTriggerAshFall" xml:space="preserve"><value>降灰</value></data>
+  <data name="QzssTriggerWeather" xml:space="preserve"><value>天気</value></data>
+  <data name="QzssTriggerFlood" xml:space="preserve"><value>洪水</value></data>
+  <data name="QzssTriggerTyphoon" xml:space="preserve"><value>台風</value></data>
+  <data name="QzssTriggerMarine" xml:space="preserve"><value>海上</value></data>
+  <data name="QzssTriggerUnknown" xml:space="preserve"><value>不明</value></data>
+  <data name="QzssTriggerDcx" xml:space="preserve"><value>DCX</value></data>
+  <data name="GpsModeNoData" xml:space="preserve"><value>データなし</value></data>
+  <data name="GpsModeAutonomous" xml:space="preserve"><value>単独測位</value></data>
+  <data name="GpsModeDifferential" xml:space="preserve"><value>干渉測位</value></data>
+  <data name="GpsModeEstimated" xml:space="preserve"><value>推測航法</value></data>
+  <data name="QzssReportInformationNone" xml:space="preserve"><value>情報なし</value></data>
+  <data name="QzssReportOther" xml:space="preserve"><value>その他</value></data>
+  <data name="QzssReportReserved" xml:space="preserve"><value>予約済み</value></data>
+  <data name="QzssReportCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="QzssReportCorrection" xml:space="preserve"><value>訂正</value></data>
+  <data name="QzssReportInvestigating" xml:space="preserve"><value>調査中</value></data>
+  <data name="QzssReportInvestigatingEarthquake" xml:space="preserve"><value>調査中（M6.8 以上の地震発生）</value></data>
+  <data name="QzssReportInvestigatingObservation" xml:space="preserve"><value>調査中（異常な現象を観測）</value></data>
+  <data name="QzssReportInvestigationEnded" xml:space="preserve"><value>調査終了</value></data>
+  <data name="IntensityThemeTitleEditor" xml:space="preserve"><value>震度アイコンテーマ編集</value></data>
+  <data name="IntensityThemeEditing" xml:space="preserve"><value>編集中のテーマ</value></data>
+  <data name="IntensityThemeRestoreTooltip" xml:space="preserve"><value>復元する（ファイルの状態を読み戻す）</value></data>
+  <data name="IntensityThemeSaveTooltip" xml:space="preserve"><value>テーマを保存する</value></data>
+  <data name="IntensityThemeName" xml:space="preserve"><value>テーマ名</value></data>
+  <data name="IntensityThemeBorderWidth" xml:space="preserve"><value>縁の太さ</value></data>
+  <data name="IntensityThemeSection" xml:space="preserve"><value>震度</value></data>
+  <data name="IntensityThemeLongPeriodSection" xml:space="preserve"><value>長周期地震動階級</value></data>
+  <data name="IntensityThemeRestoreTitle" xml:space="preserve"><value>テーマの復元</value></data>
+  <data name="IntensityThemeRestoreExternal" xml:space="preserve"><value>ファイルからテーマを読み込み直しますか？</value></data>
+  <data name="IntensityThemeRestoreBuiltIn" xml:space="preserve"><value>編集中のテーマの変更を破棄しますか？</value></data>
+  <data name="IntensityThemeBuiltInSaveTitle" xml:space="preserve"><value>組み込みテーマの保存</value></data>
+  <data name="IntensityThemeBuiltInSaveMessage" xml:space="preserve"><value>組み込みテーマは変更できないため、外部テーマとして保存します。
+テーマは {0}.json として保存されます。ファイル名に使用できない文字が含まれていないか確認してください。</value></data>
+  <data name="IntensityThemeExternalSaveTitle" xml:space="preserve"><value>外部テーマの保存</value></data>
+  <data name="IntensityThemeExternalSaveMessage" xml:space="preserve"><value>{0} にテーマを上書き保存しますか？</value></data>
+  <data name="IntensityThemeSaveFailedTitle" xml:space="preserve"><value>保存に失敗</value></data>
+  <data name="IntensityThemeSaveFailedMessage" xml:space="preserve"><value>テーマの保存に失敗しました: {0}</value></data>
+  <data name="IntensityThemeDiscardTitle" xml:space="preserve"><value>テーマの変更を破棄</value></data>
+  <data name="IntensityThemeDiscardMessage" xml:space="preserve"><value>ウィンドウを閉じて編集中のテーマの変更を破棄しますか？</value></data>
+  <data name="IntensityThemeForeground" xml:space="preserve"><value>文字:</value></data>
+  <data name="IntensityThemeBackground" xml:space="preserve"><value>背景:</value></data>
+  <data name="IntensityThemeBorder" xml:space="preserve"><value>縁:</value></data>
+  <data name="QzssLocalTime" xml:space="preserve"><value>現地時刻</value></data>
+  <data name="QzssLatitude" xml:space="preserve"><value>緯度</value></data>
+  <data name="QzssLongitude" xml:space="preserve"><value>経度</value></data>
+  <data name="QzssDisconnected" xml:space="preserve"><value>切断されています</value></data>
+  <data name="QzssReceiveHistory" xml:space="preserve"><value>災危通報受信履歴</value></data>
+  <data name="QzssLastReceived" xml:space="preserve"><value>最終受信:</value></data>
+  <data name="QzssReportIntensity" xml:space="preserve"><value>震度情報</value></data>
+  <data name="QzssReportMaximum" xml:space="preserve"><value>最大</value></data>
+  <data name="QzssReportUnimplemented" xml:space="preserve"><value>未実装</value></data>
+  <data name="QzssReportDrillTest" xml:space="preserve"><value>訓練･試験</value></data>
+  <data name="QzssReportOccurrenceApprox" xml:space="preserve"><value>頃</value></data>
+  <data name="QzssReportReceivedComplete" xml:space="preserve"><value>受信完了</value></data>
+  <data name="QzssReportStateInvestigatingB" xml:space="preserve"><value>調査中（ゆっくりすべりを観測）</value></data>
+  <data name="QzssReportStateHugeWarning" xml:space="preserve"><value>巨大地震警戒</value></data>
+  <data name="QzssReportStateHugeCaution" xml:space="preserve"><value>巨大地震注意</value></data>
+  
+  
+  
+  
+  <data name="DialogOk" xml:space="preserve"><value>OK</value></data>
+  <data name="QzssReportClassificationMaximum" xml:space="preserve"><value>最優先</value></data>
+  <data name="QzssReportClassificationPriority" xml:space="preserve"><value>優先</value></data>
+  <data name="QzssReportClassificationRegular" xml:space="preserve"><value>通常</value></data>
+  <data name="QzssReportDrillTestShort" xml:space="preserve"><value>訓･試</value></data>
+  <data name="QzssReportInformationOtherCode" xml:space="preserve"><value>その他 ({0})</value></data>
+  <data name="QzssReportOtherMunicipality" xml:space="preserve"><value>{0}その他の市町村</value></data>
+  <data name="QzssReportOtherRiver" xml:space="preserve"><value>{0}その他の河川</value></data>
+  <data name="QzssReportRegionalOtherRiver" xml:space="preserve"><value>{0}地方のその他の河川</value></data>
+  <data name="QzssReportReservedCode" xml:space="preserve"><value>予約済み ({0})</value></data>
+  <data name="QzssReportRegionTohoku" xml:space="preserve"><value>東北</value></data>
+  <data name="QzssReportRegionKanto" xml:space="preserve"><value>関東</value></data>
+  <data name="QzssReportRegionHokuriku" xml:space="preserve"><value>北陸</value></data>
+  <data name="QzssReportRegionChubu" xml:space="preserve"><value>中部</value></data>
+  <data name="QzssReportRegionKinki" xml:space="preserve"><value>近畿</value></data>
+  <data name="QzssReportRegionChugoku" xml:space="preserve"><value>中国</value></data>
+  <data name="QzssReportRegionShikoku" xml:space="preserve"><value>四国</value></data>
+  <data name="QzssReportRegionKyushu" xml:space="preserve"><value>九州</value></data>
+  <data name="QzssReportMagnitudeHuge" xml:space="preserve"><value>巨大</value></data>
+  <data name="QzssReportReferenceLive" xml:space="preserve"><value>実況</value></data>
+  <data name="QzssReportReferenceEstimated" xml:space="preserve"><value>推定</value></data>
+  <data name="QzssReportReferenceForecast" xml:space="preserve"><value>予報</value></data>
+  <data name="QzssReportTsunamiOtherWarning" xml:space="preserve"><value>その他の警報</value></data>
+  <data name="QzssReportWeatherViolentSnow" xml:space="preserve"><value>暴風雪特別警報</value></data>
+  <data name="QzssReportWeatherHeavyRain" xml:space="preserve"><value>大雨特別警報</value></data>
+  <data name="QzssReportWeatherViolentWind" xml:space="preserve"><value>暴風特別警報</value></data>
+  <data name="QzssReportWeatherHeavySnow" xml:space="preserve"><value>大雪特別警報</value></data>
+  <data name="QzssReportWeatherHighWaves" xml:space="preserve"><value>波浪特別警報</value></data>
+  <data name="QzssReportWeatherStormSurge" xml:space="preserve"><value>高潮特別警報</value></data>
+  <data name="QzssReportWeatherAllWarnings" xml:space="preserve"><value>全ての気象特別警報</value></data>
+  <data name="QzssReportWeatherShortIntenseRain" xml:space="preserve"><value>記録的短時間大雨情報</value></data>
+  <data name="QzssReportWeatherTornado" xml:space="preserve"><value>竜巻注意情報</value></data>
+  <data name="QzssReportWeatherLandslide" xml:space="preserve"><value>土砂災害警戒情報</value></data>
+  <data name="QzssReportWeatherOtherElement" xml:space="preserve"><value>その他の警報等情報要素</value></data>
+  <data name="QzssReportTsunamigenicNone" xml:space="preserve"><value>津波の心配なし</value></data>
+  <data name="QzssReportTsunamigenicWide" xml:space="preserve"><value>破壊的な広域津波が発生する可能性あり</value></data>
+  <data name="QzssReportTsunamigenicRegional" xml:space="preserve"><value>破壊的な地域津波が発生する可能性あり</value></data>
+  <data name="QzssReportTsunamigenicNearSource" xml:space="preserve"><value>震源付近で破壊的な津波が発生する可能性あり</value></data>
+  <data name="QzssReportTsunamigenicLocalLow" xml:space="preserve"><value>破壊的な局地津波が発生する可能性は極めて低い</value></data>
+  <data name="QzssReportAshFallQuick" xml:space="preserve"><value>速報</value></data>
+  <data name="QzssReportAshFallDetailed" xml:space="preserve"><value>詳細</value></data>
+  <data name="QzssReportAshFallLight" xml:space="preserve"><value>少量の降灰</value></data>
+  <data name="QzssReportAshFallModerate" xml:space="preserve"><value>やや多量の降灰</value></data>
+  <data name="QzssReportAshFallHeavy" xml:space="preserve"><value>多量の降灰</value></data>
+  <data name="QzssReportAshFallSmallBombs" xml:space="preserve"><value>小さな噴石の落下</value></data>
+  <data name="QzssReportFloodCleared" xml:space="preserve"><value>警報解除</value></data>
+  <data name="QzssReportFloodWarning" xml:space="preserve"><value>氾濫警戒情報</value></data>
+  <data name="QzssReportFloodDanger" xml:space="preserve"><value>氾濫危険情報</value></data>
+  <data name="QzssReportFloodOccurred" xml:space="preserve"><value>氾濫発生情報</value></data>
+  <data name="QzssReportTyphoonLarge" xml:space="preserve"><value>大型</value></data>
+  <data name="QzssReportTyphoonVeryLarge" xml:space="preserve"><value>超大型</value></data>
+  <data name="QzssReportTyphoonStrong" xml:space="preserve"><value>強い</value></data>
+  <data name="QzssReportTyphoonVeryStrong" xml:space="preserve"><value>非常に強い</value></data>
+  <data name="QzssReportTyphoonViolent" xml:space="preserve"><value>猛烈</value></data>
+  <data name="QzssDateFormatReportPublished" xml:space="preserve"><value>{0:MM}月{0:dd}日 {0:HH}時{0:mm}分 発表</value></data>
+  <data name="QzssReportBaseTime" xml:space="preserve"><value>基点時刻</value></data>
+  <data name="QzssEachAreaFormat" xml:space="preserve"><value>各地の情報（{0}）</value></data>
+  <data name="QzssReportHours" xml:space="preserve"><value>時間</value></data>
+  <data name="QzssReportArrival" xml:space="preserve"><value>到達</value></data>
+  <data name="QzssReportArrivalForecast" xml:space="preserve"><value>{0:HH:mm} 到達見込み</value></data>
+  <data name="QzssReportDepthShallow" xml:space="preserve"><value>ごく浅い</value></data>
+  <data name="QzssReportDepthOver500Km" xml:space="preserve"><value>500km以上</value></data>
+  <data name="QzssReportUnknownActivityTime" xml:space="preserve"><value>不明（有効時刻なし）</value></data>
+  <data name="QzssReportTsunamiHeightUnder" xml:space="preserve"><value>{0}m未満</value></data>
+  <data name="QzssReportTsunamiHeightOver" xml:space="preserve"><value>{0}m超</value></data>
+  <data name="QzssReportTsunamiHeightOther" xml:space="preserve"><value>その他</value></data>
+  <data name="QzssDateFormatHour" xml:space="preserve"><value>{0:HH}時ごろ</value></data>
+  <data name="QzssReportMagnitudeAtLeast" xml:space="preserve"><value>M{0}以上</value></data>
+  <data name="QzssReportTsunamiHeightHigh" xml:space="preserve"><value>高い津波</value></data>
+  <data name="QzssReportUnknownCode" xml:space="preserve"><value>不明なコード ({0})</value></data>
+  <data name="QzssReportUnknownComment" xml:space="preserve"><value>不明なコメント ({0})</value></data>
+  <data name="QzssReportTsunami" xml:space="preserve"><value>津波情報</value></data>
+  <data name="EarthquakeSelectFromList" xml:space="preserve"><value>リストから選択してください</value></data>
+  <data name="EarthquakeMaximumIntensity" xml:space="preserve"><value>最大震度</value></data>
+  <data name="LongPeriodIntensityClass" xml:space="preserve"><value>長周期地震動階級</value></data>
+  <data name="OccurrenceTime" xml:space="preserve"><value>発生時刻</value></data>
+  <data name="DetectionTime" xml:space="preserve"><value>検知時刻</value></data>
+  <data name="ApproximateTime" xml:space="preserve"><value>頃</value></data>
+  <data name="EarthquakeEpicenter" xml:space="preserve"><value>震央</value></data>
+  <data name="EarthquakeArea" xml:space="preserve"><value>地域</value></data>
+  <data name="EarthquakeMagnitude" xml:space="preserve"><value>規模</value></data>
+  <data name="EarthquakeHypocenterDepth" xml:space="preserve"><value>震源の深さ</value></data>
+  <data name="EarthquakeVeryShallow" xml:space="preserve"><value>ごく浅い</value></data>
+  <data name="AccuracyUnknownFormat" xml:space="preserve"><value>不明({0})</value></data>
+  <data name="AccuracyDetailEpicenterDepth1" xml:space="preserve"><value>P/S波レベル超え or IPF(1点) [気象庁]</value></data>
+  <data name="AccuracyDetailEpicenterDepth2" xml:space="preserve"><value>IPF法(2点) [気象庁]</value></data>
+  <data name="AccuracyDetailEpicenterDepth3" xml:space="preserve"><value>IPF法(3点/4点) [気象庁]</value></data>
+  <data name="AccuracyDetailEpicenterDepth4" xml:space="preserve"><value>IPF法(5点以上) [気象庁]</value></data>
+  <data name="AccuracyDetailEpicenterDepth5" xml:space="preserve"><value>Hi-net(4点以下or情報なし) [防災科研]</value></data>
+  <data name="AccuracyDetailEpicenterDepth6" xml:space="preserve"><value>Hi-net(5点以上) [防災科研]</value></data>
+  <data name="AccuracyDetailEpicenterDepth7" xml:space="preserve"><value>EPOS(海域[観測網外])</value></data>
+  <data name="AccuracyDetailEpicenterDepth8" xml:space="preserve"><value>EPOS(内陸[観測網内])</value></data>
+  <data name="AccuracyDetailMagnitude2" xml:space="preserve"><value>Hi-net [防災科研]</value></data>
+  <data name="AccuracyDetailMagnitude3" xml:space="preserve"><value>全点P相</value></data>
+  <data name="AccuracyDetailMagnitude4" xml:space="preserve"><value>P相/全相混在</value></data>
+  <data name="AccuracyDetailMagnitude5" xml:space="preserve"><value>全点全相</value></data>
+  <data name="AccuracyDetailMagnitude6" xml:space="preserve"><value>EPOS</value></data>
+  <data name="AccuracyDetailMagnitude8" xml:space="preserve"><value>P/S波レベル超え</value></data>
+  <data name="DmdataRedundancyToStringDescription" xml:space="preserve"><value>RedundancyStatusを日本語文字列に変換するコンバーター</value></data>
+  <data name="ShakeVerifierTitle" xml:space="preserve"><value>揺れ検知</value></data>
+  <data name="ShakeVerifierDescription" xml:space="preserve"><value>揺れ検知のパラメータを調整し、比較検証を行います。</value></data>
+  <data name="ShakeVerifierInitialStatus" xml:space="preserve"><value>リプレイファイルを読み込んでください</value></data>
+  <data name="ShakeVerifierLoadFileTitle" xml:space="preserve"><value>リプレイファイルを選択</value></data>
+  <data name="ShakeVerifierReplayFileType" xml:space="preserve"><value>リプレイファイル</value></data>
+  <data name="ShakeVerifierLoadDirectoryTitle" xml:space="preserve"><value>リプレイファイルが含まれるディレクトリを選択</value></data>
+  <data name="ShakeVerifierNoReplayFiles" xml:space="preserve"><value>ディレクトリ内にリプレイファイルが見つかりません</value></data>
+  <data name="ShakeVerifierLoadingFilesFormat" xml:space="preserve"><value>リプレイファイルを読み込み中... ({0}/{1})</value></data>
+  <data name="ShakeVerifierNoImageData" xml:space="preserve"><value>リプレイファイルに画像データが含まれていません</value></data>
+  <data name="ShakeVerifierLoadCompletedFormat" xml:space="preserve"><value>読み込み完了: {0} ファイル、{1} フレーム</value></data>
+  <data name="ShakeVerifierLoadCompletedFramesFormat" xml:space="preserve"><value>読み込み完了: {0} フレーム</value></data>
+  <data name="ShakeVerifierLoadErrorFormat" xml:space="preserve"><value>読み込みエラー: {0}</value></data>
+  <data name="ShakeVerifierSearchingConfirmed" xml:space="preserve"><value>確定イベントを検索中...</value></data>
+  <data name="ShakeVerifierEventConfirmedFormat" xml:space="preserve"><value>イベント確定: {0} 点</value></data>
+  <data name="ShakeVerifierSearchCancelled" xml:space="preserve"><value>検索をキャンセルしました</value></data>
+  <data name="ShakeVerifierLastFrameReached" xml:space="preserve"><value>最後のフレームに到達しました</value></data>
+  <data name="ShakeVerifierSearchingDifferences" xml:space="preserve"><value>左右の差異を検索中...</value></data>
+  <data name="ShakeVerifierNoDifferenceLastFrame" xml:space="preserve"><value>差異なしで最後のフレームに到達しました</value></data>
+  <data name="ShakeVerifierEngineNotInitialized" xml:space="preserve"><value>エンジンが初期化されていません</value></data>
+  <data name="ShakeVerifierDifferenceEventsFormat" xml:space="preserve"><value>差異発生: イベント数 左{0} 件 / 右{1} 件</value></data>
+  <data name="ShakeVerifierDifferencePointsFormat" xml:space="preserve"><value>差異発生: 観測点数 左{0} / 右{1}</value></data>
+  <data name="ShakeVerifierRecalculating" xml:space="preserve"><value>左右両方を再計算中...</value></data>
+  <data name="ShakeVerifierRecalculateCancelled" xml:space="preserve"><value>再計算をキャンセルしました</value></data>
+  <data name="ShakeVerifierRecalculateCompletedFormat" xml:space="preserve"><value>左右両方の再計算が完了しました {0}</value></data>
+  <data name="ShakeVerifierRecalculateErrorFormat" xml:space="preserve"><value>再計算エラー: {0}</value></data>
+  <data name="ShakeVerifierFrameRangeFormat" xml:space="preserve"><value>（{0} フレーム目から {1} フレーム処理）</value></data>
+  <data name="ShakeVerifierAllFramesFormat" xml:space="preserve"><value>（全 {0} フレーム処理）</value></data>
+  <data name="ShakeVerifierDetectionParameters" xml:space="preserve"><value>検出パラメータ</value></data>
+  <data name="ShakeVerifierMaxSearchDistance" xml:space="preserve"><value>最大探索距離 (km)</value></data>
+  <data name="ShakeVerifierPeakWeightDistance" xml:space="preserve"><value>最大重み距離 (km)</value></data>
+  <data name="ShakeVerifierIsolatedThreshold" xml:space="preserve"><value>離島判定閾値</value></data>
+  <data name="ShakeVerifierIsolatedDetectionDiff" xml:space="preserve"><value>単独検知変位閾値</value></data>
+  <data name="ShakeVerifierScoreThresholdRatio" xml:space="preserve"><value>スコア閾値係数</value></data>
+  <data name="ShakeVerifierScoreIntensityOffset" xml:space="preserve"><value>スコア震度オフセット</value></data>
+  <data name="ShakeVerifierMinDetectionDiff" xml:space="preserve"><value>最小検知変位</value></data>
+  <data name="ShakeVerifierNoChangePenaltyFactor" xml:space="preserve"><value>無反応ペナルティ係数</value></data>
+  <data name="ShakeVerifierMaxNearPoints" xml:space="preserve"><value>近傍観測点最大数</value></data>
+  <data name="ShakeVerifierMergeDistance" xml:space="preserve"><value>イベント統合距離 (km)</value></data>
+  <data name="ShakeVerifierDuration" xml:space="preserve"><value>有効時間 (秒)</value></data>
+  <data name="ShakeVerifierConfirmThreshold" xml:space="preserve"><value>イベント確定閾値 (観測点数)</value></data>
+  <data name="ShakeVerifierConfirmThresholdDescription" xml:space="preserve"><value>この値より大きい観測点数で確定</value></data>
+  <data name="ShakeVerifierResetDefaults" xml:space="preserve"><value>デフォルトに戻す</value></data>
+  <data name="EarthquakeIntensityByArea" xml:space="preserve"><value>各地の震度</value></data>
+  <data name="EarthquakeNoIntensityObservation" xml:space="preserve"><value>震度1以上を観測した地点はありません</value></data>
+  <data name="Drill" xml:space="preserve"><value>訓練</value></data>
+  <data name="Test" xml:space="preserve"><value>試験</value></data>
+  <data name="Intensity" xml:space="preserve"><value>震度</value></data>
+  <data name="InformationCancelled" xml:space="preserve"><value>この情報は取り消されました。</value></data>
+  <data name="InformationCorrected" xml:space="preserve"><value>この情報は訂正されました。</value></data>
+  <data name="InformationCorrectedByNewer" xml:space="preserve"><value>より新しい情報で訂正されています。</value></data>
+  <data name="InformationLoadFailed" xml:space="preserve"><value>読み込みに失敗しました。</value></data>
+  <data name="PastEarthquakes" xml:space="preserve"><value>過去の地震</value></data>
+  <data name="SourceFormat" xml:space="preserve"><value>取得元: {0}</value></data>
+  <data name="EarthquakeEtc" xml:space="preserve"><value>など</value></data>
+  <data name="EarthquakeQuickReport" xml:space="preserve"><value>速報</value></data>
+  <data name="EarthquakeHypocenterOnly" xml:space="preserve"><value>震源</value></data>
+  <data name="Occurred" xml:space="preserve"><value>発生</value></data>
+  <data name="Detected" xml:space="preserve"><value>検知</value></data>
+  <data name="CurrentlyDisplayed" xml:space="preserve"><value>表示中</value></data>
+  <data name="Fetching" xml:space="preserve"><value>取得中</value></data>
+  <data name="DataFetchProblem" xml:space="preserve"><value>情報の取得に問題が発生しました</value></data>
+  <data name="Retry" xml:space="preserve"><value>再試行</value></data>
+  <data name="OpenTimetable" xml:space="preserve"><value>時刻表を開く</value></data>
+  <data name="OpenExternalXml" xml:space="preserve"><value>外部の XML ファイルを開く（動作未保障）</value></data>
+  <data name="ShowPastEarthquakes" xml:space="preserve"><value>過去の地震リストを表示する</value></data>
+  <data name="EewTitleFormat" xml:space="preserve"><value>緊急地震速報（第{0:00}報）</value></data>
+  <data name="EewFinalTitleFormat" xml:space="preserve"><value>緊急地震速報（第{0:00}報/最終）</value></data>
+  <data name="EewDateTimeFormat" xml:space="preserve"><value>{0:dd}日 HH:mm:ss</value></data>
+  <data name="EewMaximumIntensity" xml:space="preserve"><value>最大震度</value></data>
+  <data name="Depth" xml:space="preserve"><value>深さ:</value></data>
+  <data name="Magnitude" xml:space="preserve"><value>規模: </value></data>
+  
+  <data name="MagnitudeNotReceived" xml:space="preserve"><value>規模未受信</value></data>
+  <data name="IntensityOrMore" xml:space="preserve"><value>以上</value></data>
+  <data name="Accuracy" xml:space="preserve"><value>精度</value></data>
+  <data name="Confirmed" xml:space="preserve"><value>確定済</value></data>
+  <data name="Unconfirmed" xml:space="preserve"><value>未確定</value></data>
+  <data name="AccuracyEpicenter" xml:space="preserve"><value>震央位置: {0}</value></data>
+  <data name="AccuracyDepth" xml:space="preserve"><value>震源深さ: {0}</value></data>
+  <data name="AccuracyMagnitude" xml:space="preserve"><value>規模: {0}</value></data>
+  <data name="HypocenterAssumed" xml:space="preserve"><value>仮定震源要素</value></data>
+  <data name="PointForecast" xml:space="preserve"><value>地点予測</value></data>
+  <data name="PointCountFormat" xml:space="preserve"><value>{0}地点</value></data>
+  <data name="ExternalEstimate" xml:space="preserve"><value>外部アプリによる推定値</value></data>
+  <data name="Seconds" xml:space="preserve"><value>秒</value></data>
+  <data name="WarningArea" xml:space="preserve"><value>警報地域</value></data>
+  <data name="WarningSourceFormat" xml:space="preserve"><value>警報受信元: {0} ({1}報)</value></data>
+  <data name="ReceiveSourceFormat" xml:space="preserve"><value>受信元: {0}</value></data>
+  <data name="CancelledOrOutOfRange" xml:space="preserve"><value>キャンセルまたは受信範囲外</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>キャンセルされました</value></data>
+  <data name="TsunamiInfo" xml:space="preserve"><value>津波情報</value></data>
+  <data name="TsunamiReportDateFormat" xml:space="preserve"><value>{0:dd}日 {0:HH}:{0:mm}発表</value></data>
+  <data name="TsunamiObservationValue" xml:space="preserve"><value>観測値</value></data>
+  <data name="TsunamiRising" xml:space="preserve"><value>上昇中</value></data>
+  <data name="TsunamiOutOfRange" xml:space="preserve"><value>以上</value></data>
+  <data name="TsunamiHigherWave" xml:space="preserve"><value>これより高い津波が押し寄せています。</value></data>
+  <data name="HighTideTime" xml:space="preserve"><value>満潮時刻</value></data>
+  <data name="TsunamiMajorWarning" xml:space="preserve"><value>大津波警報</value></data>
+  <data name="TsunamiWarning" xml:space="preserve"><value>津波警報</value></data>
+  <data name="TsunamiAdvisory" xml:space="preserve"><value>津波注意報</value></data>
+  <data name="TsunamiForecast" xml:space="preserve"><value>津波予報</value></data>
+  <data name="TsunamiValidUntilFormat" xml:space="preserve"><value>{0:dd}日 {0:HH}:{0:mm}まで有効</value></data>
+  <data name="TsunamiWarningsCleared" xml:space="preserve"><value>津波警報・注意報・予報は解除されました。</value></data>
+  <data name="TsunamiNone" xml:space="preserve"><value>津波なし</value></data>
+  <data name="TsunamiNotAnnounced" xml:space="preserve"><value>津波情報は発表されていません</value></data>
+  <data name="ConnectedFormat" xml:space="preserve"><value>接続中: {0}</value></data>
+  <data name="TyphoonSizeAndIntensity" xml:space="preserve"><value>大きさ / 勢力</value></data>
+  <data name="TyphoonCenterPosition" xml:space="preserve"><value>中心位置</value></data>
+  <data name="TyphoonCentralPressure" xml:space="preserve"><value>中心気圧</value></data>
+  <data name="TyphoonMaximumWind" xml:space="preserve"><value>最大風速</value></data>
+  <data name="TyphoonMaximumWindNearCenter" xml:space="preserve"><value>中心付近の最大風速</value></data>
+  <data name="TyphoonMaximumGust" xml:space="preserve"><value>最大瞬間風速</value></data>
+  <data name="TyphoonEliminated" xml:space="preserve"><value>台風は消滅しました</value></data>
+  <data name="TyphoonNotAnnounced" xml:space="preserve"><value>台風情報は発表されていません</value></data>
+  <data name="TyphoonMonthFormat" xml:space="preserve"><value>{0:yyyy}年{0:MM}月</value></data>
+  <data name="TyphoonDayHourFormat" xml:space="preserve"><value>{0:dd}日{0:HH}時</value></data>
+  <data name="RainCloudMovementFormat" xml:space="preserve"><value>雨雲の動き {0:HH:mm}</value></data>
+  
+  <data name="LightningStatistics" xml:space="preserve"><value>統計情報</value></data>
+  <data name="Delay" xml:space="preserve"><value>遅延</value></data>
+  <data name="ExperimentalToolWarning" xml:space="preserve"><value>これは実験目的のツールであり、常用するためのものではありません。</value></data>
+  <data name="EarthquakeDateFormat" xml:space="preserve"><value>{0:yyyy年MM月dd日}</value></data>
+  <data name="EarthquakeTimeFormat" xml:space="preserve"><value>{0:HH時mm分}</value></data>
+  <data name="EarthquakeUpdatedFormat" xml:space="preserve"><value>{0:dd}日{0:HH}:{0:mm}更新</value></data>
+  <data name="EarthquakeListDateFormat" xml:space="preserve"><value>{0:yyyy/MM/dd HH:mm}</value></data>
+  <data name="EewPointCountFormat" xml:space="preserve"><value>{0}地点</value></data>
+  <data name="TsunamiExpectedHeightFormat" xml:space="preserve"><value>予想高さ {0}</value></data>
+  <data name="TsunamiStationDateFormat" xml:space="preserve"><value>{0:dd}日 {0:HH}時{0:mm}分</value></data>
+  <data name="TsunamiStationTimeFormat" xml:space="preserve"><value>{0:dd}日{0:HH}時{0:mm}分</value></data>
+  <data name="TsunamiExpiresFormat" xml:space="preserve"><value>{0:dd}日 {0:HH}:{0:mm}まで有効</value></data>
+  <data name="WarningSourceLabel" xml:space="preserve"><value>警報受信元: </value></data>
+  <data name="ReportSuffix" xml:space="preserve"><value>報)</value></data>
+  <data name="Training" xml:space="preserve"><value>訓練</value></data>
+  <data name="InformationCancelledEnglish" xml:space="preserve"><value>This information is cancelled.</value></data>
+  <data name="TsunamiInfoSpecialStateFormat" xml:space="preserve"><value>津波情報（{0}）</value></data>
+  <data name="EewSourceFailure" xml:space="preserve"><value>緊急地震速報を受信していません</value></data>
+  <data name="EewSignalNowReceiving" xml:space="preserve"><value>SignalNowProfessionalから緊急地震速報を受信しています。</value></data>
+  <data name="EewSignalNowIconVisible" xml:space="preserve"><value>SignalNowProfessionalが未起動の状態でもこのアイコンは表示されます。</value></data>
+  <data name="EewDmdataReceiving" xml:space="preserve"><value>DM-D.S.Sから緊急地震速報を受信しています。</value></data>
+  <data name="EewDmdataWarningReceiving" xml:space="preserve"><value>DM-D.S.Sから緊急地震速報（警報）のみを受信しています。</value></data>
+  <data name="WebSocketDisconnected" xml:space="preserve"><value>WebSocketが切断されています！再接続は自動で行われます。</value></data>
+  <data name="FullRegion" xml:space="preserve"><value>（全域）</value></data>
+  <data name="EewTriggerIntensityMagnitude" xml:space="preserve"><value>条件（震度/M）</value></data>
+  <data name="EewTriggerIntensityMagnitudeDescription" xml:space="preserve"><value>震度とマグニチュードの条件を設定します。</value></data>
+  <data name="EewTriggerMaximumIntensity" xml:space="preserve"><value>最大震度: </value></data>
+  <data name="EewTriggerIncludeGreater" xml:space="preserve"><value>以上を含む</value></data>
+  <data name="EewTriggerAssumedHypocenterNote" xml:space="preserve"><value>注: 仮定震源要素の場合はM1.0となります。</value></data>
+  <data name="EewTriggerMagnitude" xml:space="preserve"><value>マグニチュード: M</value></data>
+  <data name="EewTriggerBothAnd" xml:space="preserve"><value>両方の条件を満たす (AND)</value></data>
+  <data name="EewTriggerEitherOr" xml:space="preserve"><value>いずれかの条件を満たす (OR)</value></data>
+  <data name="EewTriggerAnnouncementUpdate" xml:space="preserve"><value>条件（発表･更新）</value></data>
+  <data name="EewTriggerAnnouncementUpdateDescription" xml:space="preserve"><value>情報自体の発表や更新によるトリガーの条件です。</value></data>
+  <data name="EewTriggerNew" xml:space="preserve"><value>新規発表</value></data>
+  <data name="EewTriggerContinue" xml:space="preserve"><value>続報発表</value></data>
+  <data name="EewTriggerMoreAccurate" xml:space="preserve"><value>より精度の高い情報ソースからの情報</value></data>
+  <data name="EewTriggerMoreAccurateTooltip" xml:space="preserve"><value>報数が更新されずに、より精度の高い情報ソースから情報のみが更新された場合にトリガーされます。</value></data>
+  <data name="EewTriggerFinal" xml:space="preserve"><value>最終報</value></data>
+  <data name="EewTriggerCancel" xml:space="preserve"><value>キャンセル報</value></data>
+  <data name="EewTriggerNewWarning" xml:space="preserve"><value>警報新規発表</value></data>
+  <data name="EewTriggerContinueWarning" xml:space="preserve"><value>警報続報発表</value></data>
+  <data name="EewTriggerCancelWarning" xml:space="preserve"><value>警報キャンセル</value></data>
+  <data name="EewTriggerDmdataWarningTooltip" xml:space="preserve"><value>現段階では DM-D.S.S の緊急地震（警報）契約がある場合のみトリガーされます。</value></data>
+  <data name="EewTriggerChanges" xml:space="preserve"><value>条件（変更等）</value></data>
+  <data name="EewTriggerChangesDescription" xml:space="preserve"><value>他の条件と重なる場合、条件ごとに重複してトリガーされます。</value></data>
+  <data name="EewTriggerWarningReached" xml:space="preserve"><value>警報レベル到達</value></data>
+  <data name="EewTriggerWarningReachedTooltip" xml:space="preserve"><value>緊急地震速報（予報）が警報レベルになったときに1度だけトリガーされます。</value></data>
+  <data name="EewTriggerIntensityIncrease" xml:space="preserve"><value>予想最大震度上昇</value></data>
+  <data name="EewTriggerIntensityDecrease" xml:space="preserve"><value>予想最大震度低下</value></data>
+  <data name="EewTriggerIntensityChangeTooltip" xml:space="preserve"><value>予想震度が不明だったものに震度が設定された場合にもトリガーされます。&#xA;SNP連携時には利用非推奨となります。</value></data>
+  <data name="EarthquakeTriggerInformationReceived" xml:space="preserve"><value>情報受信時</value></data>
+  <data name="EarthquakeTriggerInformationReceivedTooltip" xml:space="preserve"><value>情報の更新の有無にかかわらず、情報を受信したとき</value></data>
+  <data name="EarthquakeTriggerIntensityChanged" xml:space="preserve"><value>最大震度変更時</value></data>
+  <data name="EarthquakeTriggerIntensityChangedTooltip" xml:space="preserve"><value>最大震度が変更されたとき。新規に受信したときにもトリガーされます。</value></data>
+  <data name="EarthquakeTriggerIntensityIncreaseOnly" xml:space="preserve"><value>震度が上昇したときのみ</value></data>
+  <data name="EarthquakeTriggerSokuhou" xml:space="preserve"><value>震度速報</value></data>
+  <data name="EarthquakeTriggerEpicenter" xml:space="preserve"><value>震源情報</value></data>
+  <data name="EarthquakeTriggerDetail" xml:space="preserve"><value>震源･震度情報</value></data>
+  <data name="EarthquakeTriggerNotableUpdate" xml:space="preserve"><value>顕著な地震の震源要素更新</value></data>
+  <data name="EarthquakeTriggerTsunamiUpdate" xml:space="preserve"><value>津波情報による震源情報更新</value></data>
+  <data name="EarthquakeTriggerLongPeriod" xml:space="preserve"><value>長周期地震動観測情報</value></data>
+  <data name="TsunamiTriggerLevel" xml:space="preserve"><value>発表レベル: </value></data>
+  <data name="TriggerExactLevel" xml:space="preserve"><value>一致しているときのみ実行する</value></data>
+  <data name="TriggerExactLevelTooltip" xml:space="preserve"><value>デフォルトでは、より高いレベルのイベントもトリガー対象となります。&#xA;有効にすると、そのレベルのときのみアクションを実行します。</value></data>
+  <data name="TsunamiTriggerIssued" xml:space="preserve"><value>発表</value></data>
+  <data name="TsunamiTriggerIssuedTooltip" xml:space="preserve"><value>未発表の状態から津波情報が発表されたとき</value></data>
+  <data name="TsunamiTriggerUpgraded" xml:space="preserve"><value>警報レベル上昇</value></data>
+  <data name="TsunamiTriggerUpgradedTooltip" xml:space="preserve"><value>より上位の警報に切り替えられたとき</value></data>
+  <data name="TsunamiTriggerDowngraded" xml:space="preserve"><value>警報レベル下降・解除</value></data>
+  <data name="TsunamiTriggerDowngradedTooltip" xml:space="preserve"><value>警報レベルが下がったり解除されたりしたとき</value></data>
+  <data name="TsunamiTriggerUpdated" xml:space="preserve"><value>その他更新</value></data>
+  <data name="TsunamiTriggerUpdatedTooltip" xml:space="preserve"><value>地域の増減など、上記以外の情報更新時</value></data>
+  <data name="WorkflowExecuteFile" xml:space="preserve"><value>実行ファイル: </value></data>
+  <data name="WorkflowArguments" xml:space="preserve"><value>起動引数: </value></data>
+  <data name="WorkflowWorkingDirectory" xml:space="preserve"><value>作業ディレクトリ: </value></data>
+  <data name="WorkflowAppDirectoryPlaceholder" xml:space="preserve"><value>未指定の場合は、このアプリのディレクトリが使用されます。</value></data>
+  <data name="WorkflowTemplateAvailable" xml:space="preserve"><value>テンプレートを利用できます。</value></data>
+  <data name="WorkflowOpenWithDefaultApp" xml:space="preserve"><value>既定のアプリで開く</value></data>
+  <data name="WorkflowUseShellExecuteTooltip" xml:space="preserve"><value>シェルを経由して既定のアプリでファイルを開きます。</value></data>
+  <data name="WorkflowWaitForProcess" xml:space="preserve"><value>プロセスの終了を待機する</value></data>
+  <data name="WorkflowLatestExecutionResult" xml:space="preserve"><value>最新の実行結果</value></data>
+  <data name="WorkflowTemplate" xml:space="preserve"><value>テンプレート</value></data>
+  <data name="WorkflowEdit" xml:space="preserve"><value>編集</value></data>
+  <data name="WorkflowParallel" xml:space="preserve"><value>同時に実行する</value></data>
+  <data name="WorkflowParallelTooltip" xml:space="preserve"><value>各アクションを並列に実行します。待機や中断は行われません。</value></data>
+  <data name="WorkflowSelectAction" xml:space="preserve"><value>アクションを選択</value></data>
+  <data name="WorkflowMoveUp" xml:space="preserve"><value>上に移動</value></data>
+  <data name="WorkflowMoveDown" xml:space="preserve"><value>下に移動</value></data>
+  <data name="WorkflowDeleteAction" xml:space="preserve"><value>アクションを削除</value></data>
+  <data name="WorkflowAddAction" xml:space="preserve"><value>アクションを追加</value></data>
+  <data name="WorkflowVolume" xml:space="preserve"><value>音量:</value></data>
+  <data name="WorkflowWait" xml:space="preserve"><value>待機</value></data>
+  <data name="WorkflowPlayWaitTooltip" xml:space="preserve"><value>再生が終了するまでワークフローを一時停止します。再生後に別のアクションを続ける場合に便利です。</value></data>
+  <data name="WorkflowSoundFileTooltip" xml:space="preserve"><value>指定したファイルを再生します。テンプレートを利用できます。</value></data>
+  <data name="WorkflowPreviewTooltip" xml:space="preserve"><value>プレビューを再生します。変数は展開されません。</value></data>
+  <data name="WorkflowNotificationTitle" xml:space="preserve"><value>通知タイトル</value></data>
+  <data name="WorkflowNotificationBody" xml:space="preserve"><value>通知本文のテンプレート</value></data>
+  <data name="WorkflowUrgency" xml:space="preserve"><value>緊急度</value></data>
+  <data name="WorkflowUrgencyTooltip" xml:space="preserve"><value>通知の優先度を設定できます。&#xA;「重要」は、対応環境では非表示設定を無視して表示されます。</value></data>
+  <data name="WorkflowWaitTimeMs" xml:space="preserve"><value>待機時間（ミリ秒）: </value></data>
+  <data name="WorkflowWebhookInjectForecast" xml:space="preserve"><value>レスポンスを緊急地震速報の地点予測として取り込む</value></data>
+  <data name="WorkflowWebhookForecastDescription" xml:space="preserve"><value>緊急地震速報のトリガーでのみ動作します。レスポンス JSON 内の計測震度と到達時刻をそのまま表示します。&#xA;推定内容については、レスポンスを返すアプリケーション側の責任となります。</value></data>
+  <data name="WorkflowLatestResponse" xml:space="preserve"><value>最新のレスポンス</value></data>
+  <data name="WorkflowRepeatTrigger" xml:space="preserve"><value>繰り返しトリガーする</value></data>
+  <data name="WorkflowUpdateTriggerTooltip" xml:space="preserve"><value>オンの場合、アップデート確認のたび（およそ10分ごと）に更新があればトリガーされます。&#xA;オフの場合、更新が見つかったときに1回だけトリガーされます。</value></data>
+  <data name="WorkflowVoiceWaitTooltip" xml:space="preserve"><value>読み上げ終了までワークフローを一時停止します。完了後に別のアクションを続ける場合に便利です。</value></data>
+  <data name="WorkflowVoiceSequential" xml:space="preserve"><value>順次読み上げ</value></data>
+  <data name="WorkflowVoiceSequentialTooltip" xml:space="preserve"><value>改行でテキストを分割し、一括合成後に順番に読み上げます。合成が間に合わない場合、分割単位で読み上げが途切れることがありますが、キャッシュが利用されやすくなります。</value></data>
+  <data name="WorkflowVoiceInterrupt" xml:space="preserve"><value>前の再生を中断</value></data>
+  <data name="WorkflowVoiceInterruptTooltip" xml:space="preserve"><value>このアクションの再生中に新たな要求が来た場合、再生を中断して新しい音声を再生します。順次読み上げでは、現在の区切りと残りの区切りをキャンセルします。</value></data>
+  <data name="WorkflowVoiceContent" xml:space="preserve"><value>読み上げ内容</value></data>
+  <data name="DmdataAccountLink" xml:space="preserve"><value>アカウントを連携</value></data>
+  <data name="DmdataCancelLink" xml:space="preserve"><value>連携をキャンセル</value></data>
+  <data name="DmdataUnlink" xml:space="preserve"><value>アカウント連携を解除</value></data>
+  <data name="DmdataWebSocket" xml:space="preserve"><value>WebSocketで受信する</value></data>
+  <data name="DmdataWebSocketDescription" xml:space="preserve"><value>WebSocket接続を1つ消費し、リアルタイム性を向上します。</value></data>
+  <data name="DmdataPullInterval" xml:space="preserve"><value>PULL型の場合の取得間隔倍率</value></data>
+  <data name="DmdataPullIntervalDescription" xml:space="preserve"><value>倍率を上げると、サーバーへの負荷を軽減できます。</value></data>
+  <data name="DmdataTraining" xml:space="preserve"><value>訓練報（テスト等）を受信する</value></data>
+  <data name="DmdataTrainingDescription" xml:space="preserve"><value>WebSocket接続中の場合、反映には再接続が必要です。</value></data>
+  <data name="DmdataRedundancy" xml:space="preserve"><value>接続を冗長化する</value></data>
+  <data name="DmdataRedundancyDescription" xml:space="preserve"><value>東京と大阪の複数エンドポイントに接続して信頼性を向上します。</value></data>
+  <data name="DmdataStatistics" xml:space="preserve"><value>統計情報</value></data>
+  <data name="DmdataConnectionStatus" xml:space="preserve"><value>接続状態:</value></data>
+  <data name="DmdataActiveConnections" xml:space="preserve"><value>アクティブ接続数:</value></data>
+  <data name="DmdataEndpoint" xml:space="preserve"><value>接続エンドポイント:</value></data>
+  <data name="DmdataReceivedMessages" xml:space="preserve"><value>受信メッセージ数:</value></data>
+  <data name="DmdataReconnectNow" xml:space="preserve"><value>今すぐ再接続</value></data>
+  <data name="DashesEnabled" xml:space="preserve"><value>する</value></data>
+  <data name="DashesDisabled" xml:space="preserve"><value>しない</value></data>
+  <data name="QzssLegacyReceiveSettings" xml:space="preserve"><value>受信設定</value></data>
+  <data name="QzssLegacyEew" xml:space="preserve"><value>緊急地震速報</value></data>
+  <data name="QzssLegacyTsunami" xml:space="preserve"><value>津波情報</value></data>
+  <data name="QzssLegacyTsunamiDescription" xml:space="preserve"><value>津波情報タブに表示されます。</value></data>
+  <data name="QzssLegacyOtherInfoDescription" xml:space="preserve"><value>以下の情報は通常「災危通報」タブに表示されるため、タブを表示していない場合は機能しません。</value></data>
+  <data name="QzssLegacyEarthquake" xml:space="preserve"><value>地震情報（震源･震度）</value></data>
+  <data name="QzssLegacyEarthquakeDescription" xml:space="preserve"><value>完全な情報ではないため、地震情報タブには表示されません。</value></data>
+  <data name="QzssLegacyNankai" xml:space="preserve"><value>南海トラフ地震情報</value></data>
+  <data name="QzssLegacyNorthwestPacific" xml:space="preserve"><value>北西太平洋津波情報</value></data>
+  <data name="QzssLegacyVolcano" xml:space="preserve"><value>火山情報</value></data>
+  <data name="QzssLegacyAshfall" xml:space="preserve"><value>降灰情報</value></data>
+  <data name="QzssLegacyWeather" xml:space="preserve"><value>気象情報</value></data>
+  <data name="QzssLegacyFlood" xml:space="preserve"><value>洪水情報</value></data>
+  <data name="QzssLegacyTyphoon" xml:space="preserve"><value>台風情報</value></data>
+  <data name="QzssLegacyMarine" xml:space="preserve"><value>海上情報</value></data>
+  <data name="SetupWizardSelectThemePageDescription" xml:space="preserve"><value>ウィンドウと震度アイコンのテーマを選択します。</value></data>
+  <data name="EewOccurrence" xml:space="preserve"><value>発生</value></data>
+  
+  <data name="EewDepthLabel" xml:space="preserve"><value>深さ:</value></data>
+  <data name="EewMagnitudeLabel" xml:space="preserve"><value>規模:</value></data>
+  
+  <data name="EewMagnitudeNotReceived" xml:space="preserve"><value>規模未受信</value></data>
+  <data name="IntensityAtLeastSuffix" xml:space="preserve"><value>以上</value></data>
+  <data name="AccuracyLocked" xml:space="preserve"><value>確定済</value></data>
+  <data name="AccuracyUnlocked" xml:space="preserve"><value>未確定</value></data>
+  <data name="EewTemporaryHypocenter" xml:space="preserve"><value>仮定震源要素</value></data>
+  <data name="EewPointForecast" xml:space="preserve"><value>地点予測</value></data>
+  
+  <data name="EewExternalEstimate" xml:space="preserve"><value>外部アプリによる推定値</value></data>
+  
+  <data name="EewWarningAreas" xml:space="preserve"><value>警報地域</value></data>
+  <data name="EewRegionCountFormat" xml:space="preserve"><value>{0}地域</value></data>
+  <data name="EewWarningSourceFormat" xml:space="preserve"><value>警報受信元: {0} ({1}報)</value></data>
+  <data name="EewSourceFormat" xml:space="preserve"><value>受信元: {0}</value></data>
+  <data name="MonitorColorSampleTitle" xml:space="preserve"><value>Rt震度</value></data>
+  <data name="MonitorDisplayTime" xml:space="preserve"><value>表示時刻</value></data>
+  <data name="MonitorWebSocketDisconnected" xml:space="preserve"><value>WebSocketが切断されています。再接続は自動で行われます。</value></data>
+  <data name="MonitorSignalNowReceivingTooltip" xml:space="preserve"><value>SignalNowProfessionalから緊急地震速報を受信しています。&#xA;SignalNowProfessionalが未起動の状態でもこのアイコンは表示されます。</value></data>
+  <data name="MonitorDmdataReceivingTooltip" xml:space="preserve"><value>DM-D.S.Sから緊急地震速報を受信しています。</value></data>
+  <data name="MonitorDmdataWarningReceivingTooltip" xml:space="preserve"><value>DM-D.S.Sから緊急地震速報（警報）のみを受信しています。</value></data>
+  <data name="MonitorAxisReceivingTooltip" xml:space="preserve"><value>AXISから緊急地震速報を受信しています。</value></data>
+  <data name="MonitorNoEewSource" xml:space="preserve"><value>緊急地震速報を受信していません</value></data>
+  <data name="MonitorDmdataWarningOnly" xml:space="preserve"><value>DM-D.S.S (警報のみ)</value></data>
+  <data name="DmdataAboutTitle" xml:space="preserve"><value>Project DM-D.S.S とは</value></data>
+  <data name="DmdataStatusHeading" xml:space="preserve"><value>状態</value></data>
+  <data name="DmdataSettingsHeading" xml:space="preserve"><value>設定</value></data>
+  <data name="DmdataStatisticsHeading" xml:space="preserve"><value>統計情報</value></data>
+  <data name="DmdataToggleOn" xml:space="preserve"><value>する</value></data>
+  <data name="DmdataToggleOff" xml:space="preserve"><value>しない</value></data>
+  <data name="DmdataRedundancyOn" xml:space="preserve"><value>有効</value></data>
+  <data name="DmdataRedundancyOff" xml:space="preserve"><value>無効</value></data>
+  <data name="DmdataStatusUnauthenticated" xml:space="preserve"><value>未認証</value></data>
+  <data name="DmdataStatusAuthenticating" xml:space="preserve"><value>認証しています</value></data>
+  <data name="DmdataStatusAuthenticated" xml:space="preserve"><value>認証済み</value></data>
+  <data name="DmdataStatusAuthSucceeded" xml:space="preserve"><value>認証成功</value></data>
+  <data name="DmdataStatusUnauthorizing" xml:space="preserve"><value>認証を解除しています</value></data>
+  <data name="DmdataStatusTokenRevocationFailed" xml:space="preserve"><value>トークン無効化失敗</value></data>
+  <data name="DmdataStatusReconnecting" xml:space="preserve"><value>再接続を開始しました</value></data>
+  <data name="DmdataStatusReconnectFailed" xml:space="preserve"><value>再接続に失敗しました</value></data>
+  <data name="DmdataStatusClientCredentials" xml:space="preserve"><value>クライアント資格情報フローを利用中</value></data>
+  <data name="DmdataEndpointGlobal" xml:space="preserve"><value>グローバル</value></data>
+  <data name="DmdataEndpointTokyo" xml:space="preserve"><value>東京</value></data>
+  <data name="DmdataEndpointOsaka" xml:space="preserve"><value>大阪</value></data>
+  <data name="DmdataEndpointNone" xml:space="preserve"><value>なし</value></data>
+  <data name="DmdataRedundancyUnknown" xml:space="preserve"><value>不明</value></data>
+  <data name="DmdataRedundancyFullyConnected" xml:space="preserve"><value>完全接続</value></data>
+  <data name="DmdataRedundancyPartiallyConnected" xml:space="preserve"><value>部分接続</value></data>
+  <data name="DmdataRedundancyDisconnected" xml:space="preserve"><value>未接続</value></data>
+  <data name="ShakeTriggerLevelLabel" xml:space="preserve"><value>検知レベル: </value></data>
+  <data name="ShakeTriggerExact" xml:space="preserve"><value>レベルが一致しているときのみ実行する</value></data>
+  <data name="ShakeTriggerExactTooltip" xml:space="preserve"><value>デフォルトではより高いレベルのイベントもトリガ対象となります。&#xA;このオプションを有効にすると、そのレベルのときのみアクションを実行します。</value></data>
+  <data name="ShakeTriggerPeakRegionExpansion" xml:space="preserve"><value>最大レベル地域拡大時: </value></data>
+  <data name="ShakeTriggerPeakRegionTooltip" xml:space="preserve"><value>最大の揺れレベルを観測している地域が増加した場合の動作を設定します。&#xA;・なにもしない: 地域拡大時はトリガーを発火しません&#xA;・地域のみ: 新しい地域が追加された場合のみ発火します&#xA;・サブ地域も含む: サブ地域が増加した場合も発火します</value></data>
+  <data name="ShakeLevelWeaker" xml:space="preserve"><value>微弱(非推奨)</value></data>
+  <data name="ShakeLevelWeak" xml:space="preserve"><value>弱い(震度1未満)</value></data>
+  <data name="ShakeLevelMedium" xml:space="preserve"><value>普通(震度1程度以上)</value></data>
+  <data name="ShakeLevelStrong" xml:space="preserve"><value>強い(震度3程度以上)</value></data>
+  <data name="ShakeLevelStronger" xml:space="preserve"><value>非常に強い(震度5弱程度以上)</value></data>
+  <data name="ShakeExpansionNone" xml:space="preserve"><value>なにもしない</value></data>
+  <data name="ShakeExpansionRegionOnly" xml:space="preserve"><value>地域のみ</value></data>
+  <data name="ShakeExpansionIncludeSubRegion" xml:space="preserve"><value>サブ地域も含む</value></data>
+  <data name="AccuracyParameterMissing" xml:space="preserve"><value>パラメーターが指定されていません</value></data>
+  <data name="DmdataAboutMarkdown" xml:space="preserve"><value>## [Project DM-D.S.S](https://dmdata.jp/)とは&#xA;&#xA;WebSocketなどを利用してリアルタイムに地震情報などの配信を行うサービスです。(有料)  &#xA;KyoshinEewViewer for ingen ではデフォルトの状態で[防災情報XML(PULL型)](http://xml.kishou.go.jp/xmlpull.html)を使用して地震情報の受信を行いますが、この方法では発表から受信までに**1～3分程度**ラグが発生します。  &#xA;DM-D.S.Sを使用すると**数秒程度**に抑えられ、テレビや企業が提供しているアプリと同等もしくはそれ以上の速度で情報を受信できます。&#xA;&#xA;&gt; [!WARNING]&#xA;&gt; 個人向けプランでは、DM-D.S.Sから受け取った緊急地震速報（予報）の内容を、広く公開するAPIなどで提供したり、botでSNSに投稿したりすることは禁止されています。&#xA;&#xA;ワークフローなどで連携する場合は十分注意してください。&#xA;[詳細はこちらをご確認ください](https://dmdata.jp/docs/eew#%E5%86%8D%E9%85%8D%E4%BF%A1%E3%83%9D%E3%83%AA%E3%82%B7%E3%83%E3%83%BC)。&#xA;&#xA;## 価格&#xA;&#xA;|区分|価格(月最大)|価格(日割り)|&#xA;|---|---|---|&#xA;|緊急地震（予報）|1650円/月|75円/日|&#xA;|緊急地震（警報）|440円/月|20円/日|&#xA;|地震・津波関連|550円/月|25円/日|&#xA;&#xA;(2022年7月時点/このソフトで使用可能なもののみ)</value></data>
+  <data name="ShakeVerifierLeftParameters" xml:space="preserve"><value>左側パラメータ</value></data>
+  <data name="ShakeVerifierRightParameters" xml:space="preserve"><value>右側パラメータ</value></data>
+  <data name="ShakeVerifierEventPanelTitle" xml:space="preserve"><value>検知中イベント</value></data>
+  <data name="ShakeVerifierEventCountFormat" xml:space="preserve"><value>イベント数: {0}</value></data>
+  <data name="ShakeVerifierConfirmedLabel" xml:space="preserve"><value>確定状態: </value></data>
+  <data name="ShakeVerifierLevelLabel" xml:space="preserve"><value>レベル: </value></data>
+  <data name="ShakeVerifierPointCountLabel" xml:space="preserve"><value>観測点数: </value></data>
+  <data name="ShakeVerifierDetectedAtLabel" xml:space="preserve"><value>検知時刻: </value></data>
+  <data name="ShakeVerifierConfirmed" xml:space="preserve"><value>確定</value></data>
+  <data name="ShakeVerifierUnconfirmed" xml:space="preserve"><value>未確定</value></data>
+  <data name="ShakeVerifierLoadFile" xml:space="preserve"><value>ファイルから読み込み</value></data>
+  <data name="ShakeVerifierLoadDirectory" xml:space="preserve"><value>ディレクトリから読み込み</value></data>
+  <data name="ShakeVerifierCancel" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="ShakeVerifierFrameFormat" xml:space="preserve"><value>{0} F</value></data>
+  <data name="ShakeLevelTitleWeaker" xml:space="preserve"><value>微弱な揺れを検知</value></data>
+  <data name="ShakeLevelTitleWeak" xml:space="preserve"><value>弱い揺れを検知</value></data>
+  <data name="ShakeLevelTitleMedium" xml:space="preserve"><value>揺れを検知</value></data>
+  <data name="ShakeLevelTitleStrong" xml:space="preserve"><value>強い揺れを検知</value></data>
+  <data name="ShakeLevelTitleStronger" xml:space="preserve"><value>非常に強い揺れを検知</value></data>
+  <data name="ShakeFullRegion" xml:space="preserve"><value>(全域)</value></data>
+  <data name="TimetableWindowTitle" xml:space="preserve"><value>時刻表風地震情報履歴</value></data>
+  
+  <data name="ThemeAshfallLightBackground" xml:space="preserve"><value>少量の降灰の背景色</value></data>
+  <data name="ThemeAshfallLightForeground" xml:space="preserve"><value>少量の降灰の文字色</value></data>
+  <data name="ThemeAshfallModerateBackground" xml:space="preserve"><value>やや多量の降灰の背景色</value></data>
+  <data name="ThemeAshfallModerateForeground" xml:space="preserve"><value>やや多量の降灰の文字色</value></data>
+  <data name="ThemeAshfallHeavyBackground" xml:space="preserve"><value>大量の降灰の背景色</value></data>
+  <data name="ThemeAshfallHeavyForeground" xml:space="preserve"><value>大量の降灰の文字色</value></data>
+  <data name="ThemeSmallVolcanicBombBackground" xml:space="preserve"><value>小さな噴石の落下の背景色</value></data>
+  <data name="ThemeSmallVolcanicBombForeground" xml:space="preserve"><value>小さな噴石の落下の文字色</value></data>
+  <data name="ObservationEditorSeriesTitle" xml:space="preserve"><value>観測点編集</value></data>
+  <data name="ObservationEditorSeriesDescription" xml:space="preserve"><value>強震観測点データの編集・管理機能を提供します。</value></data>
+  <data name="ObservationEditorTabFile" xml:space="preserve"><value>ファイル</value></data>
+  <data name="ObservationEditorTabEdit" xml:space="preserve"><value>編集</value></data>
+  <data name="ObservationEditorOpenFile" xml:space="preserve"><value>ファイルを開く...</value></data>
+  <data name="ObservationEditorSaveFile" xml:space="preserve"><value>ファイルに保存...</value></data>
+  <data name="ObservationEditorImportNied" xml:space="preserve"><value>NIEDデータをインポート</value></data>
+  <data name="ObservationEditorImportNiedTooltip" xml:space="preserve"><value>ディレクトリを選択してNIED観測点データ（sitepub_kik_sj.csv、sitepub_knet_sj.csv）をインポートします</value></data>
+  <data name="ObservationEditorSaveKmop" xml:space="preserve"><value>KMOPファイルに保存する</value></data>
+  <data name="ObservationEditorAddPoint" xml:space="preserve"><value>新規観測点追加</value></data>
+  <data name="ObservationEditorRemovePoint" xml:space="preserve"><value>選択項目削除</value></data>
+  <data name="ObservationEditorConsolidateDuplicates" xml:space="preserve"><value>重複観測点を統合</value></data>
+  <data name="ObservationEditorConsolidateTooltip" xml:space="preserve"><value>観測点コードが同じ重複観測点を統合します。強震モニタ座標があるデータを優先します。</value></data>
+  <data name="ObservationEditorDetectUnassigned" xml:space="preserve"><value>未割当ピクセルの検出</value></data>
+  <data name="ObservationEditorDetectUnassignedTooltip" xml:space="preserve"><value>強震モニタ画像から観測点に割り当てられていないピクセルを検出します</value></data>
+  <data name="ObservationEditorDetectTransparent" xml:space="preserve"><value>透明ピクセル観測点の検出</value></data>
+  <data name="ObservationEditorDetectTransparentTooltip" xml:space="preserve"><value>値は取得できるが、3x3範囲内に透明ピクセルが含まれる観測点を検出します</value></data>
+  <data name="ObservationEditorUndo" xml:space="preserve"><value>元に戻す</value></data>
+  <data name="ObservationEditorRedo" xml:space="preserve"><value>やり直す</value></data>
+  <data name="ObservationEditorStatistics" xml:space="preserve"><value>統計情報</value></data>
+  <data name="ObservationEditorTotalCount" xml:space="preserve"><value>総件数:</value></data>
+  <data name="ObservationEditorVisibleCount" xml:space="preserve"><value>表示中:</value></data>
+  <data name="ObservationEditorRefreshImage" xml:space="preserve"><value>画像更新</value></data>
+  <data name="ObservationEditorShowMonitorImage" xml:space="preserve"><value>強震画像</value></data>
+  <data name="ObservationEditorShowPoints" xml:space="preserve"><value>観測点</value></data>
+  <data name="ObservationEditorScale" xml:space="preserve"><value>倍率:</value></data>
+  <data name="ObservationEditorPointList" xml:space="preserve"><value>観測点リスト</value></data>
+  <data name="ObservationEditorCountShownFormat" xml:space="preserve"><value>({0}件表示中)</value></data>
+  <data name="ObservationEditorCountShownSuffix" xml:space="preserve"><value>件表示中</value></data>
+  <data name="ObservationEditorSearch" xml:space="preserve"><value>検索:</value></data>
+  <data name="ObservationEditorSearchPlaceholder" xml:space="preserve"><value>観測点コード・名前・地域で検索</value></data>
+  <data name="ObservationEditorDisplay" xml:space="preserve"><value>表示:</value></data>
+  <data name="ObservationEditorShowSuspended" xml:space="preserve"><value>運用停止中</value></data>
+  <data name="ObservationEditorColumnType" xml:space="preserve"><value>種別</value></data>
+  <data name="ObservationEditorColumnCode" xml:space="preserve"><value>コード</value></data>
+  <data name="ObservationEditorColumnName" xml:space="preserve"><value>名前</value></data>
+  <data name="ObservationEditorColumnRegion" xml:space="preserve"><value>地域</value></data>
+  <data name="ObservationEditorColumnSubRegion" xml:space="preserve"><value>地域2</value></data>
+  <data name="ObservationEditorColumnLatitude" xml:space="preserve"><value>緯度</value></data>
+  <data name="ObservationEditorColumnLongitude" xml:space="preserve"><value>経度</value></data>
+  <data name="ObservationEditorColumnX" xml:space="preserve"><value>X座標</value></data>
+  <data name="ObservationEditorColumnY" xml:space="preserve"><value>Y座標</value></data>
+  <data name="ObservationEditorColumnSuspended" xml:space="preserve"><value>運用停止</value></data>
+  <data name="ObservationEditorMousePositionFormat" xml:space="preserve"><value>マウス位置: ({0:F0}, {1:F0})</value></data>
+  <data name="ObservationEditorImageSizeFormat" xml:space="preserve"><value>画像サイズ: {0}x{1}</value></data>
+  <data name="ObservationEditorImageSizeUnavailable" xml:space="preserve"><value>画像サイズ: N/A</value></data>
+  <data name="ObservationEditorImageLoadFailed" xml:space="preserve"><value>画像サイズ: 読み込み失敗</value></data>
+  <data name="ObservationEditorSelectedPointNone" xml:space="preserve"><value>選択観測点: なし</value></data>
+  <data name="ObservationEditorSelectedPointFormat" xml:space="preserve"><value>選択観測点: {0} - {1} ({2})</value></data>
+  <data name="ObservationEditorFileOpenTitle" xml:space="preserve"><value>観測点JSONファイルを開く</value></data>
+  <data name="ObservationEditorAllFiles" xml:space="preserve"><value>すべてのファイル</value></data>
+  <data name="ObservationEditorFileSaveTitle" xml:space="preserve"><value>観測点JSONファイルに保存</value></data>
+  <data name="ObservationEditorKmopSaveTitle" xml:space="preserve"><value>KMOPファイルに保存</value></data>
+  <data name="ObservationEditorKmopVersionPrompt" xml:space="preserve"><value>KMOPファイル内のバージョンを指定してください</value></data>
+  <data name="ObservationEditorFileLoadErrorTitle" xml:space="preserve"><value>ファイル読み込みエラー</value></data>
+  <data name="ObservationEditorFileLoadError" xml:space="preserve"><value>ファイルの読み込みに失敗しました。
+
+{0}</value></data>
+  <data name="ObservationEditorFileLoadDuringError" xml:space="preserve"><value>ファイルの読み込み中にエラーが発生しました。
+
+{0}</value></data>
+  <data name="ObservationEditorJsonLoadError" xml:space="preserve"><value>JSONファイルの読み込みに失敗しました。</value></data>
+  <data name="ObservationEditorFileSaveErrorTitle" xml:space="preserve"><value>ファイル保存エラー</value></data>
+  <data name="ObservationEditorFileSaveError" xml:space="preserve"><value>ファイルの保存に失敗しました。
+
+{0}</value></data>
+  <data name="ObservationEditorFileSaveDuringError" xml:space="preserve"><value>ファイルの保存中にエラーが発生しました。
+
+{0}</value></data>
+  <data name="ObservationEditorDuplicateTitle" xml:space="preserve"><value>重複観測点の統合</value></data>
+  <data name="ObservationEditorDuplicateConfirm" xml:space="preserve"><value>観測点コードが同じ重複観測点を統合します。
+強震モニタ座標があるデータを優先して統合します。
+
+この操作を実行しますか？</value></data>
+  <data name="ObservationEditorMerge" xml:space="preserve"><value>統合実行</value></data>
+  <data name="ObservationEditorCancel" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="ObservationEditorDuplicateErrorTitle" xml:space="preserve"><value>重複統合エラー</value></data>
+  <data name="ObservationEditorDuplicateError" xml:space="preserve"><value>重複観測点の統合処理中にエラーが発生しました。
+
+{0}</value></data>
+  <data name="ObservationEditorMergeComplete" xml:space="preserve"><value>統合完了</value></data>
+  <data name="ObservationEditorNoDuplicates" xml:space="preserve"><value>重複する観測点は見つかりませんでした。</value></data>
+  <data name="ObservationEditorMergeSummaryFormat" xml:space="preserve"><value>統合結果:
+• 重複グループ数: {0}グループ
+• 削除された観測点数: {1}件
+
+</value></data>
+  <data name="ObservationEditorMergeDetails" xml:space="preserve"><value>統合詳細:
+</value></data>
+  <data name="ObservationEditorOtherCountFormat" xml:space="preserve"><value>• ...他{0}件
+</value></data>
+  <data name="ObservationEditorImportErrorTitle" xml:space="preserve"><value>NIEDデータインポートエラー</value></data>
+  <data name="ObservationEditorImportError" xml:space="preserve"><value>NIED観測点データのインポートに失敗しました。
+
+{0}</value></data>
+  <data name="ObservationEditorNiedFolderTitle" xml:space="preserve"><value>NIEDデータ（CSVファイル）が格納されているディレクトリを選択してください</value></data>
+  <data name="ObservationEditorNiedImportTitle" xml:space="preserve"><value>NIED観測点データのインポート</value></data>
+  <data name="ObservationEditorNiedImportConfirm" xml:space="preserve"><value>NIED観測点データをインポートします。
+登録されていない地点情報が追加で登録されます。
+
+必要なファイル:
+• sitepub_kik_sj.csv（KiK-netデータ）
+• sitepub_knet_sj.csv（K-NETデータ）
+
+続行しますか？</value></data>
+  <data name="ObservationEditorContinue" xml:space="preserve"><value>続行</value></data>
+  <data name="ObservationEditorImportComplete" xml:space="preserve"><value>インポート完了</value></data>
+  <data name="ObservationEditorImportReportFormat" xml:space="preserve"><value>レポート
+追加: {0}件
+更新: {1}件
+エラー: {2}件</value></data>
+  <data name="ObservationEditorUnassignedErrorTitle" xml:space="preserve"><value>未割当ピクセル検出エラー</value></data>
+  <data name="ObservationEditorTransparentErrorTitle" xml:space="preserve"><value>透明ピクセル検出エラー</value></data>
+  <data name="ObservationEditorImageNotLoaded" xml:space="preserve"><value>強震モニタ画像が読み込まれていません。
+画像更新ボタンを押して画像を読み込んでください。</value></data>
+  <data name="ObservationEditorUnassignedDuringError" xml:space="preserve"><value>未割当ピクセルの検出処理中にエラーが発生しました。
+
+{0}</value></data>
+  <data name="ObservationEditorUnassignedResultTitle" xml:space="preserve"><value>未割当ピクセル検出結果</value></data>
+  <data name="ObservationEditorNoUnassigned" xml:space="preserve"><value>未割当のピクセルは見つかりませんでした。
+全てのピクセルが観測点に割り当てられています。</value></data>
+  <data name="ObservationEditorUnassignedCountFormat" xml:space="preserve"><value>未割当のピクセルが {0} 個見つかりました。
+
+</value></data>
+  <data name="ObservationEditorNearestPoint" xml:space="preserve"><value>最寄りの観測点:
+</value></data>
+  <data name="ObservationEditorPointCodeFormat" xml:space="preserve"><value>• コード: {0}
+</value></data>
+  <data name="ObservationEditorPointNameFormat" xml:space="preserve"><value>• 名前: {0}
+</value></data>
+  <data name="ObservationEditorPointTypeFormat" xml:space="preserve"><value>• 種別: {0}
+</value></data>
+  <data name="ObservationEditorPointRegionFormat" xml:space="preserve"><value>• 地域: {0}</value></data>
+  <data name="ObservationEditorTransparentDuringError" xml:space="preserve"><value>透明ピクセルの検出処理中にエラーが発生しました。
+
+{0}</value></data>
+  <data name="ObservationEditorTransparentResultTitle" xml:space="preserve"><value>透明ピクセル検出結果</value></data>
+  <data name="ObservationEditorNoTransparentPoints" xml:space="preserve"><value>該当する観測点は見つかりませんでした。
+全ての観測点の3x3範囲に透明ピクセルは存在しません。</value></data>
+  <data name="ObservationEditorTransparentCountFormat" xml:space="preserve"><value>範囲内に透明ピクセルを含む観測点が {0} 件見つかりました。
+
+</value></data>
+  <data name="ObservationEditorMatchingPoints" xml:space="preserve"><value>該当観測点:
+</value></data>
+  <data name="ObservationEditorTransparentPointFormat" xml:space="preserve"><value>• {0} ({1}) - 透明: {2}/9px
+</value></data>
+  <data name="ObservationEditorOtherTransparentCountFormat" xml:space="preserve"><value>...他 {0} 件
+</value></data>
+  <data name="ObservationEditorNewPointName" xml:space="preserve"><value>新規観測点</value></data>
+  <data name="ObservationEditorUnset" xml:space="preserve"><value>未設定</value></data>
+  <data name="ObservationEditorNoCoordinates" xml:space="preserve"><value>座標なし</value></data>
+  <data name="ObservationEditorNoPointCoordinates" xml:space="preserve"><value>Point座標なし</value></data>
+  <data name="ObservationEditorReasonMonitorCoordinates" xml:space="preserve"><value>強震モニタ座標あり</value></data>
+  <data name="ObservationEditorReasonActive" xml:space="preserve"><value>運用中</value></data>
+  <data name="ObservationEditorReasonGeoCoordinates" xml:space="preserve"><value>地理座標あり</value></data>
+  <data name="ObservationEditorReasonNameSet" xml:space="preserve"><value>名前設定済み</value></data>
+  <data name="ObservationEditorReasonMoreDetailed" xml:space="preserve"><value>より詳細なデータ</value></data>
+  <data name="ObservationEditorSelectPointTitle" xml:space="preserve"><value>観測点の選択</value></data>
+  <data name="ObservationEditorSelectPoint" xml:space="preserve"><value>選択</value></data>
+  <data name="ShakeVerifierLoadingSingleFile" xml:space="preserve"><value>リプレイファイルを読み込み中...</value></data>
+  <data name="FeedbackAttachmentTotalSize" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="ObservationEditorMergeDetailFormat" xml:space="preserve"><value>• {0} ({1}): {2}
+</value></data>
+  <data name="ObservationEditorMissingKikNetFile" xml:space="preserve"><value>sitepub_kik_sj.csvが見つかりません: {0}</value></data>
+  <data name="ObservationEditorMissingKNetFile" xml:space="preserve"><value>sitepub_knet_sj.csvが見つかりません: {0}</value></data>
+  <data name="ObservationEditorPointTypeKiKNet" xml:space="preserve"><value>KiK-net</value></data>
+  <data name="ObservationEditorPointTypeKNet" xml:space="preserve"><value>K-NET</value></data>
+  <data name="TemplateEditorTitle" xml:space="preserve"><value>テンプレート編集</value></data>
+  <data name="TemplateEditorDescription" xml:space="preserve"><value>Scribanテンプレート言語を使用して動的なコンテンツを作成できます</value></data>
+  <data name="TemplateEditorCancel" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="TemplateEditorSyntaxErrorTitle" xml:space="preserve"><value>テンプレートの構文エラー</value></data>
+  <data name="TemplateEditorSyntaxErrorMessage" xml:space="preserve"><value>テンプレートに構文エラーがあります:
+
+{0}
+
+このままにしますか？</value></data>
+  <data name="TemplateEditorContinueEditing" xml:space="preserve"><value>編集する</value></data>
+  <data name="TemplateEditorBack" xml:space="preserve"><value>戻る</value></data>
+  <data name="DebugWindowTitle" xml:space="preserve"><value>デバッグウィンドウ</value></data>
+  <data name="DebugTabRendering" xml:space="preserve"><value>描画処理</value></data>
+  <data name="DebugSaveMapImage" xml:space="preserve"><value>地図画像を保存</value></data>
+  <data name="DebugUpdatedAt" xml:space="preserve"><value>更新時刻:</value></data>
+  <data name="DebugTotalFrameTime" xml:space="preserve"><value>全体処理時間:</value></data>
+  <data name="DebugZoom" xml:space="preserve"><value>ズーム:</value></data>
+  <data name="DebugNavigating" xml:space="preserve"><value>ナビゲーション中:</value></data>
+  <data name="DebugLayerDetails" xml:space="preserve"><value>レイヤー詳細</value></data>
+  <data name="DebugLayerName" xml:space="preserve"><value>レイヤー名</value></data>
+  <data name="DebugProcessingTime" xml:space="preserve"><value>処理時間</value></data>
+  <data name="DebugRenderInfo" xml:space="preserve"><value>描画情報</value></data>
+  <data name="DebugTabHttp" xml:space="preserve"><value>HTTP</value></data>
+  <data name="DebugHttpMetricsTitle" xml:space="preserve"><value>強震モニタの画像・EEW取得</value></data>
+  <data name="DebugHttpMetricsDescription" xml:space="preserve"><value>起動後の累積値です。ウィンドウを閉じている間も集計し、表示は1秒ごとに更新します。</value></data>
+  <data name="DebugHttpEventsUnavailable" xml:space="preserve"><value>この環境では.NETの通信イベントが無効なため、HTTP接続数と段階別の時間は取得できません。</value></data>
+  <data name="DebugCompletedRequests" xml:space="preserve"><value>完了した要求</value></data>
+  <data name="DebugInFlight" xml:space="preserve"><value>処理中</value></data>
+  <data name="DebugSucceeded2xx" xml:space="preserve"><value>成功（2xx）</value></data>
+  <data name="DebugFailedTotal" xml:space="preserve"><value>失敗（合計）</value></data>
+  <data name="DebugHttpErrors" xml:space="preserve"><value>HTTPエラー（非2xx）</value></data>
+  <data name="DebugTimeouts" xml:space="preserve"><value>タイムアウト</value></data>
+  <data name="DebugDelayedWarnings" xml:space="preserve"><value>遅延警告の対象</value></data>
+  <data name="DebugReceivedBodyBytes" xml:space="preserve"><value>受信本文（bytes）</value></data>
+  <data name="DebugConnectionsOpened" xml:space="preserve"><value>HTTP接続の確立</value></data>
+  <data name="DebugActiveConnections" xml:space="preserve"><value>現在のHTTP接続</value></data>
+  <data name="DebugReusedRequests" xml:space="preserve"><value>HTTP接続の再利用要求</value></data>
+  <data name="DebugConnectionsClosed" xml:space="preserve"><value>HTTP接続の終了</value></data>
+  <data name="DebugWarmSocketHits" xml:space="preserve"><value>待機ソケットの利用</value></data>
+  <data name="DebugColdConnects" xml:space="preserve"><value>待機なしでの接続</value></data>
+  <data name="DebugTcpSucceeded" xml:space="preserve"><value>TCP接続成功</value></data>
+  <data name="DebugTcpFailed" xml:space="preserve"><value>TCP接続失敗</value></data>
+  <data name="DebugRefillFailed" xml:space="preserve"><value>背景補充の接続失敗</value></data>
+  <data name="DebugWarmDiscarded" xml:space="preserve"><value>待機ソケットの破棄</value></data>
+  <data name="DebugLastCompleted" xml:space="preserve"><value>最終完了:</value></data>
+  <data name="DebugHttpLabel" xml:space="preserve"><value>HTTP:</value></data>
+  <data name="DebugConnectionId" xml:space="preserve"><value>接続ID:</value></data>
+  <data name="DebugTimingPhase" xml:space="preserve"><value>計測区間</value></data>
+  <data name="DebugCount" xml:space="preserve"><value>件数</value></data>
+  <data name="DebugRecentMs" xml:space="preserve"><value>直近 ms</value></data>
+  <data name="DebugAverageMs" xml:space="preserve"><value>平均 ms</value></data>
+  <data name="DebugMaximumMs" xml:space="preserve"><value>最大 ms</value></data>
+  <data name="DebugHttpTimingNote" xml:space="preserve"><value>段階別の時間は計測できた区間のみ集計します（件数0は未計測）。区間は重なるため加算できません。失敗の詳細はログタブに表示します。</value></data>
+  <data name="DebugTabLogs" xml:space="preserve"><value>ログ</value></data>
+  <data name="DebugClear" xml:space="preserve"><value>クリア</value></data>
+  <data name="DebugAutoScroll" xml:space="preserve"><value>自動スクロール</value></data>
+  <data name="DebugTime" xml:space="preserve"><value>時刻</value></data>
+  <data name="DebugLevel" xml:space="preserve"><value>レベル</value></data>
+  <data name="DebugCategory" xml:space="preserve"><value>カテゴリ</value></data>
+  <data name="DebugMessage" xml:space="preserve"><value>メッセージ</value></data>
+  <data name="DebugTabSettings" xml:space="preserve"><value>設定</value></data>
+  <data name="DebugKyoshinMonitor" xml:space="preserve"><value>強震モニタ</value></data>
+  <data name="DebugSaveResponseImage" xml:space="preserve"><value>欠損率が高い場合にレスポンス画像を保存する</value></data>
+  <data name="DebugSaveResponseImageDescription" xml:space="preserve"><value>欠損率が25%以上の場合、レスポンス画像をアプリケーションデータフォルダに保存します。</value></data>
+  <data name="DebugMapImageFileTypeSkPicture" xml:space="preserve"><value>SKPicture</value></data>
+  <data name="DebugMapImageFileTypePng" xml:space="preserve"><value>PNG画像</value></data>
+  <data name="DebugMapImageFileTypeJpeg" xml:space="preserve"><value>JPEG画像</value></data>
+  <data name="DebugMapImageFileTypeWebp" xml:space="preserve"><value>WEBP画像</value></data>
+  <data name="DebugTimingOverall" xml:space="preserve"><value>要求全体（失敗を含む）</value></data>
+  <data name="DebugTimingQueue" xml:space="preserve"><value>接続待ち・接続確立</value></data>
+  <data name="DebugTimingResponseWait" xml:space="preserve"><value>要求送信完了 → 応答開始</value></data>
+  <data name="DebugTimingBody" xml:space="preserve"><value>本文受信</value></data>
+  <data name="DebugTimingTcp" xml:space="preserve"><value>TCP接続（背景補充を含む）</value></data>
+  <data name="DebugYes" xml:space="preserve"><value>はい</value></data>
+  <data name="DebugNo" xml:space="preserve"><value>いいえ</value></data>
+  <data name="DebugMenuTitle" xml:space="preserve"><value>デバッグメニュー</value></data>
+  <data name="DebugEarthquakeInformation" xml:space="preserve"><value>地震情報</value></data>
+  <data name="DebugGet" xml:space="preserve"><value>取得</value></data>
+  <data name="DebugDisasterCrisisReport" xml:space="preserve"><value>災危通報</value></data>
+  <data name="DebugSend" xml:space="preserve"><value>送信</value></data>
+  <data name="DebugCrashApp" xml:space="preserve"><value>アプリをクラッシュさせる</value></data>
+  <data name="TrayOpenMainWindow" xml:space="preserve"><value>メインウィンドウを開く</value></data>
+  <data name="TraySettings" xml:space="preserve"><value>設定</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>終了</value></data>
+  <data name="WorkflowNewName" xml:space="preserve"><value>新しいワークフロー</value></data>
+  <data name="WorkflowDeleteTitle" xml:space="preserve"><value>ワークフローの削除</value></data>
+  <data name="WorkflowDeleteConfirm" xml:space="preserve"><value>ワークフロー「{0}」を削除しますか？
+この操作は元に戻すことができません。</value></data>
+  <data name="ReturnMapCoordinatesTooltip" xml:space="preserve"><value>地図の座標を戻す</value></data>
+  
+  <data name="AboutMarkdown" xml:space="preserve"><value><![CDATA[## お問い合わせ先
+
+[Twitter @ingen084](https://twitter.com/ingen084/)  
+[Fediverse @ingen084@ingen.work](https://ingen.work/@ingen084/)  
+[Mail ingen188@gmail.com](mailto:ingen188@gmail.com)  
+[GitHub](https://github.com/ingen084/KyoshinEewViewerIngen)  
+[お問い合わせ･サポート Discordサーバー](https://discord.gg/9FjmNWq)
+
+## 揺れの到達予想円について
+
+JMA2001走時表を線形補間で表示しています。  
+走時表の都合上、予想円の半径が2000km以上になる場合は表示されません。
+
+## 地震情報について
+
+### [気象庁防災情報XML PULL型](https://xml.kishou.go.jp/xmlpull.html)
+
+他のサイトをスクレイピングするツールに比べると遅延がありますが、確実で仕様変更の影響を受けにくい取得方法です。
+
+### [Project DM-D.S.S](https://dmdata.jp/)
+
+有料ですが、現在個人で電文を取得できる方法の中では最速です。
+
+## 著作権情報
+
+- 地図データ: 気象庁 / 国土数値情報 行政区域 (日本) / Natural Earth (日本以外)
+- 観測点･観測情報: 防災科学技術研究所 (NIED)
+- 地震情報･雨雲レーダーなどの防災情報: 気象庁
+
+## Special Thanks
+
+[こんぽ](https://twitter.com/compo031) 様 (制作にあたってのノウハウなど)  
+[M-nohira](https://github.com/M-nohira) 様 (距離と中心座標から円を描画するアルゴリズムの提供)  
+[JQuake (フランソワ)](https://jquake.net/) 様 ([多項式補間を使って強震モニタ画像から数値データを決定する](https://qiita.com/NoneType1/items/a4d2cf932e20b56ca444))  
+[Fuku1213](https://twitter.com/fuku121303) 様 (Quarog カラーテーマ)]]></value></data>
+  <data name="AxisAboutMarkdown" xml:space="preserve"><value><![CDATA[## [AXIS](https://axis.prioris.jp/) とは
+
+WebSocket を利用して地震情報や気象情報などをリアルタイム配信する無料サービスです。  
+KyoshinEewViewer for ingen は通常、[防災情報 XML (PULL 型)](http://xml.kishou.go.jp/xmlpull.html) で地震情報を受信しますが、この方式では発表から受信まで**1～3分程度**の遅延が発生します。  
+AXIS を使うと遅延を**数秒程度**に抑えられます。
+
+### 現在対応しているチャンネル
+
+- `eew`
+    - 強震モニタタブで利用できます。
+    - 警報状態が安定しない場合があります。
+- 地震情報･津波情報などは今後対応予定です。
+
+### 注意事項
+
+- AXIS はベータテスト中で、このアプリでの安定性も確認中です。予期しないエラーが発生する可能性があります。
+- AXIS では過去の情報を受信できません。気象庁のフィードに反映されていない過去の情報は受信できません。
+- サービスの利用は非商用に限られています。
+
+> [!WARNING]
+> AXIS で受信した情報の再配信、転載、複製、改変、商用利用は禁止されています。
+> 動画などを録画･配信する場合は十分ご注意ください。]]></value></data>
+  <data name="EewAboutMarkdown" xml:space="preserve"><value><![CDATA[緊急地震速報には特性や限界があります。[気象庁のウェブサイトをご確認ください](https://www.data.jma.go.jp/svd/eew/data/nc/shikumi/whats-eew.html)。
+
+強震モニタから受信する場合 (初期設定) は、同時に1件の緊急地震速報しか受信できません。このソフトウェアでは、擬似的に複数の緊急地震速報を受信できます。
+ただし、強震モニタの仕様により、次の点にご注意ください。
+
+- 震源が深すぎる場合や、続報で震源が深くなった場合などは受信できません。
+- 取消報や受信範囲外になった際に、正しく処理できないことがあります。
+- 一部の発表を受信できず、常に最新の状態にならないことがあります。
+
+### 機能比較
+
+SNP: SignalNowProfessional  
+DM (予報): DM-D.S.S 緊急地震速報 (予報)  
+DM (警報): DM-D.S.S 緊急地震速報 (警報)
+
+|機能 / 情報源|強震モニタ|SNP|DM (予報)|DM (警報)|AXIS|
+|---|---|---|---|---|---|
+|**料金**|無料|有料|有料|有料|無料|
+|**配信速度**|遅い|速い|速い|速い|速い|
+|**取消報**|非対応※|対応|対応|対応|対応|
+|**深発地震**|非対応|対応|対応|対応|対応|
+|**予報**|対応|対応|対応|非対応|対応|
+|**最大震度･震央地名**|対応|非対応|対応|対応|対応|
+|**精度情報の表示**|非対応|対応|対応|対応|非対応|
+|**警報対象地域**|非対応|対応|対応|対応|非対応|
+|**各地域の最大震度**|非対応|非対応|対応|非対応|対応|
+
+※ 強震モニタでは取消として扱う擬似処理を行います。]]></value></data>
+  <data name="VoicevoxAboutMarkdown" xml:space="preserve"><value><![CDATA[## [VOICEVOX](https://voicevox.hiroshiba.jp/) とは
+
+VOICEVOX は無料で使える、高品質なテキスト読み上げ･歌声合成ソフトウェアです。
+
+KyoshinEewViewer for ingen では、ワークフローのアクションとして、トリガーの内容を音声で通知できます。  
+初期設定では、同じ PC で VOICEVOX を起動して有効にすると、アクションから利用できます。
+
+音声合成は VOICEVOX が行い、音声の再生は KyoshinEewViewer for ingen が行います。  
+合成処理のため、実際に音声が再生されるまで数秒以上かかる場合があります。]]></value></data>
+  <data name="OpenXmlFilePickerTitle" xml:space="preserve"><value>任意の XML 電文を開く</value></data>
+  <data name="ReplayTitle" xml:space="preserve"><value>リプレイ</value></data>
+  
+  <data name="ReplayLoadFailedTitle" xml:space="preserve"><value>リプレイファイルの読み込みに失敗しました</value></data>
+  
+  <data name="TimeUnitHours" xml:space="preserve"><value>時間</value></data>
+  <data name="TimeUnitMinutes" xml:space="preserve"><value>分</value></data>
+  <data name="TimeUnitSeconds" xml:space="preserve"><value>秒</value></data>
+  <data name="TimeAgoSuffix" xml:space="preserve"><value>前</value></data>
+  <data name="TimeshiftDescriptionFormat" xml:space="preserve"><value>タイムシフト {0}</value></data>
+  <data name="ReplaySpeedFormat" xml:space="preserve"><value>リプレイファイル {0:0.0}倍速</value></data>
+  
+  <data name="MonitorFirstFetch" xml:space="preserve"><value>初回のデータ取得中です。しばらくお待ちください。</value></data>
+  <data name="MonitorOffsetAdjusted" xml:space="preserve"><value>{0} オフセットを調整しました。</value></data>
+  <data name="MonitorAdjustOffset" xml:space="preserve"><value>{0} オフセットを調整してください。</value></data>
+  <data name="MonitorHttpStatusError" xml:space="preserve"><value>{0} HTTP エラー ({1})</value></data>
+  <data name="MonitorFetchError" xml:space="preserve"><value>{0} データ取得エラー</value></data>
+  <data name="MonitorFetchTimeout" xml:space="preserve"><value>{0} データ取得がタイムアウトしました。</value></data>
+  <data name="MonitorHttpError" xml:space="preserve"><value>{0} HTTP エラー</value></data>
+  <data name="MonitorGenericError" xml:space="preserve"><value>{0} エラー ({1})</value></data>
+  <data name="MonitorFetchDelayed" xml:space="preserve"><value>{0} データ取得が遅延しています。</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>更新ファイルをダウンロードしています</value></data>
+  <data name="UpdateAlreadyLatest" xml:space="preserve"><value>最新バージョンは既にインストールされています</value></data>
+  <data name="UpdateApplying" xml:space="preserve"><value>更新を適用しています</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>更新に失敗しました。繰り返し失敗する場合は手動で更新してください。</value></data>
+  <data name="UpdateDownloadProgress" xml:space="preserve"><value>更新ファイルをダウンロード中: {0:#,0} KB / {1:#,0} KB</value></data>
+  <data name="UpdateVerifying" xml:space="preserve"><value>ダウンロードしたファイルを検証中</value></data>
+  <data name="UpdateMacBundleMissing" xml:space="preserve"><value>.app バンドル内で実行されていないため、自動更新を実行できません。</value></data>
+  <data name="UpdateMacBundleInvalid" xml:space="preserve"><value>正しい .app バンドル構造ではないため、自動更新を実行できません。</value></data>
+  <data name="AxisSettingTitle" xml:space="preserve"><value>AXIS (試験中)</value></data>
+  <data name="AxisStatusWaiting" xml:space="preserve"><value>待機中</value></data>
+  <data name="AxisStatusConnected" xml:space="preserve"><value>接続完了</value></data>
+  <data name="AxisStatusConnectedRtt" xml:space="preserve"><value>接続完了 (RTT: {0:0.0} ms)</value></data>
+  <data name="AxisStatusDisconnected" xml:space="preserve"><value>切断されました</value></data>
+  <data name="AxisStatusReconnectIn" xml:space="preserve"><value>切断されました。{0:0} 秒後に再接続します…</value></data>
+  <data name="AxisStatusConnecting" xml:space="preserve"><value>接続中…</value></data>
+  <data name="AxisStatusConnectFailed" xml:space="preserve"><value>接続に失敗しました。自動で再試行します…</value></data>
+  <data name="AxisStatusDisconnecting" xml:space="preserve"><value>切断中…</value></data>
+  <data name="AxisStatusDisconnectedDone" xml:space="preserve"><value>切断しました</value></data>
+  <data name="AxisTokenMissing" xml:space="preserve"><value>トークンが入力されていません。</value></data>
+  <data name="AxisTokenExpired" xml:space="preserve"><value>トークンの有効期限が切れています。</value></data>
+  <data name="QzssEewWarningLabel" xml:space="preserve"><value>EEW (警報)</value></data>
+  <data name="UnknownSpeaker" xml:space="preserve"><value>不明</value></data>
+  <data name="WorkflowTriggerDummy" xml:space="preserve"><value>何もしない</value></data>
+  <data name="WorkflowTriggerAll" xml:space="preserve"><value>すべて</value></data>
+  <data name="WorkflowTriggerStartup" xml:space="preserve"><value>アプリケーション起動時</value></data>
+  <data name="WorkflowTriggerUpdate" xml:space="preserve"><value>アプリケーション更新時</value></data>
+  <data name="WorkflowTriggerShake" xml:space="preserve"><value>(強震モニタ) 揺れ検知</value></data>
+  <data name="WorkflowTriggerEew" xml:space="preserve"><value>(強震モニタ) 緊急地震速報</value></data>
+  <data name="WorkflowTriggerEarthquake" xml:space="preserve"><value>(地震情報) 地震情報受信</value></data>
+  <data name="WorkflowTriggerTsunami" xml:space="preserve"><value>(津波情報) 情報更新時</value></data>
+  <data name="WorkflowTriggerQzss" xml:space="preserve"><value>(災危通報) 受信･更新時</value></data>
+  <data name="WorkflowActionDummy" xml:space="preserve"><value>何もしない</value></data>
+  <data name="WorkflowActionMultiple" xml:space="preserve"><value>複数アクションを実行</value></data>
+  <data name="WorkflowActionNotification" xml:space="preserve"><value>通知を送信</value></data>
+  <data name="WorkflowActionSound" xml:space="preserve"><value>音声を再生</value></data>
+  <data name="WorkflowActionVoicevox" xml:space="preserve"><value>VOICEVOX でテキストを読み上げ</value></data>
+  <data name="WorkflowActionWindow" xml:space="preserve"><value>メインウィンドウを最前面に表示</value></data>
+  <data name="WorkflowActionSwitchTab" xml:space="preserve"><value>タブを切り替える</value></data>
+  <data name="WorkflowActionWait" xml:space="preserve"><value>指定時間待機</value></data>
+  <data name="WorkflowActionLog" xml:space="preserve"><value>ログを出力</value></data>
+  <data name="WorkflowActionWebhook" xml:space="preserve"><value>指定 URL に内容を POST</value></data>
+  <data name="WorkflowActionExecuteFile" xml:space="preserve"><value>指定したファイルを開く (実行)</value></data>
+  <data name="AxisWebSocketNotStarted" xml:space="preserve"><value>WebSocket 接続を開始できませんでした。</value></data>
+  <data name="AxisWebSocketReceiveFailed" xml:space="preserve"><value>WebSocket 受信処理でエラーが発生しました。</value></data>
+  <data name="WorkflowDummyTriggerDescription" xml:space="preserve"><value>何もしないトリガーです。
+テスト実行以外では実行されません。</value></data>
+  <data name="WorkflowAllTriggerDescription" xml:space="preserve"><value>すべてのイベントに対してトリガーされます。</value></data>
+  <data name="WorkflowStartupTriggerDescription" xml:space="preserve"><value>アプリケーションの起動完了時に一度だけトリガーされます。</value></data>
+  <data name="WorkflowDummyActionDescription" xml:space="preserve"><value>何もしないアクションです。
+何も実行されず、中断もされません。</value></data>
+  <data name="WorkflowSwitchTabDescription" xml:space="preserve"><value>イベントを発生させたタブに切り替えます。
+タブに依存しないイベントの場合は何も起こりません。</value></data>
+  <data name="WorkflowWindowActivateDescription" xml:space="preserve"><value>メインウィンドウを最前面に表示します。</value></data>
+  <data name="KyoshinColorSampleDescription" xml:space="preserve"><value>強震モニタの色の例を表示します。</value></data>
+  <data name="ObservationEditorMousePositionUnavailable" xml:space="preserve"><value>マウス位置を取得できません</value></data>
+  <data name="QzssLegacyEewDescription" xml:space="preserve"><value>緊急地震速報を受信します。</value></data>
+  <data name="ResetMultiWindowTitle" xml:space="preserve"><value>マルチウィンドウの位置を初期化</value></data>
+  <data name="ResetMultiWindowConfirm" xml:space="preserve"><value>すべてのマルチウィンドウの位置を初期化しますか？</value></data>
+  <data name="SoundFilePickerTitle" xml:space="preserve"><value>音声ファイルを選択</value></data>
+  <data name="ThemeMapSection" xml:space="preserve"><value>地図</value></data>
+  <data name="VoicevoxSpeakersNotLoaded" xml:space="preserve"><value>話者一覧を読み込めません</value></data>
+  <data name="WorkflowUrgencyLow" xml:space="preserve"><value>低</value></data>
+  <data name="WorkflowUrgencyNormal" xml:space="preserve"><value>普通</value></data>
+  <data name="WorkflowUrgencyCritical" xml:space="preserve"><value>重要</value></data>
+  
+  <data name="SeriesDetail_kyoshin-monitor" xml:space="preserve"><value>強震モニタと緊急地震速報を表示します。</value></data>
+  <data name="SeriesDetail_earthquake" xml:space="preserve"><value>震源･震度情報を受信･表示します。</value></data>
+  <data name="SeriesDetail_tsunami" xml:space="preserve"><value>津波情報を表示します。</value></data>
+  <data name="SeriesDetail_radar" xml:space="preserve"><value>雨雲レーダー画像を表示します。（試験機能）</value></data>
+  <data name="SeriesDetail_qzss" xml:space="preserve"><value>「みちびき」から配信される防災情報を表示します。</value></data>
+  <data name="SeriesDetail_typhoon" xml:space="preserve"><value>台風の実況･予報円を表示します。</value></data>
+  <data name="SeriesDetail_lightning" xml:space="preserve"><value>落雷情報を表示します。（デバッグ用）</value></data>
+  <data name="SeriesDetail_observation-point-editor" xml:space="preserve"><value>強震観測点データの編集･管理機能を提供します。</value></data>
+  <data name="SeriesDetail_shake-detection-verifier" xml:space="preserve"><value>揺れ検知のパラメーターを調整し、比較検証を行います。</value></data>
+  <data name="SettingPage_Earthquake" xml:space="preserve"><value>地震情報</value></data>
+  <data name="SettingPage_Eew" xml:space="preserve"><value>緊急地震速報</value></data>
+  <data name="SettingPage_KyoshinMonitor" xml:space="preserve"><value>強震モニタ</value></data>
+  <data name="SettingPage_MapIcons" xml:space="preserve"><value>地図アイコン</value></data>
+  <data name="SettingPage_ObservationPoints" xml:space="preserve"><value>観測点データ</value></data>
+  <data name="SettingPage_Radar" xml:space="preserve"><value>雨雲レーダー</value></data>
+  <data name="SettingPage_Tsunami" xml:space="preserve"><value>津波情報</value></data>
+  <data name="StartupSplashTitle" xml:space="preserve"><value>起動中 - KyoshinEewViewer for ingen</value></data>
+  <data name="StartupFailedTitle" xml:space="preserve"><value>起動に失敗しました</value></data>
+  <data name="TrayHiddenTitle" xml:space="preserve"><value>タスクトレイに格納しました</value></data>
+  <data name="TrayHiddenMessage" xml:space="preserve"><value>アプリケーションは実行中です</value></data>
+  <data name="EarthquakeSourceNotificationTitle" xml:space="preserve"><value>地震情報</value></data>
+  <data name="EarthquakeSourceNotificationMessage" xml:space="preserve"><value>{0}で地震情報を受信しています。</value></data>
+  <data name="WorkflowChangeTriggerTitle" xml:space="preserve"><value>トリガー変更の確認</value></data>
+  <data name="WorkflowChangeTriggerConfirm" xml:space="preserve"><value>現在の設定「{0}」から「{1}」に変更しますか？
+
+変更すると現在設定されているトリガーの内容は失われます。</value></data>
+  <data name="WorkflowChangeActionTitle" xml:space="preserve"><value>アクション変更の確認</value></data>
+  <data name="WorkflowChangeActionConfirm" xml:space="preserve"><value>現在の設定「{0}」から「{1}」に変更しますか？
+
+変更すると現在のアクションに設定されている内容は失われます。</value></data>
+  <data name="WorkflowRemoveActionTitle" xml:space="preserve"><value>アクションの削除</value></data>
+  <data name="WorkflowRemoveActionConfirm" xml:space="preserve"><value>アクション「{0}」を削除しますか？
+この操作は元に戻すことができません。</value></data>
+  <data name="SoundCategoryTest" xml:space="preserve"><value>テスト</value></data>
+  <data name="SoundCategoryKyoshinMonitor" xml:space="preserve"><value>強震モニタ</value></data>
+  <data name="SoundCategoryEarthquake" xml:space="preserve"><value>地震情報</value></data>
+  <data name="SoundCategoryTsunami" xml:space="preserve"><value>津波情報</value></data>
+  <data name="SoundCategoryQzss" xml:space="preserve"><value>災危通報</value></data>
+  <data name="SoundCategoryLightning" xml:space="preserve"><value>落雷情報</value></data>
+  <data name="SoundCategoryEew" xml:space="preserve"><value>緊急地震速報</value></data>
+  <data name="SoundTestName" xml:space="preserve"><value>揺れ検出（震度1未満）</value></data>
+  <data name="SoundTestDescription" xml:space="preserve"><value>{test}: 奇数秒／偶数秒
+{!test}: testを反転したもの</value></data>
+  <data name="SoundEarthquakeForeignUpdated" xml:space="preserve"><value>遠地地震情報の更新</value></data>
+  <data name="SoundObservedIntensity1" xml:space="preserve"><value>観測震度1以上</value></data>
+  <data name="SoundObservedIntensity2" xml:space="preserve"><value>観測震度2以上</value></data>
+  <data name="SoundObservedIntensity5Lower" xml:space="preserve"><value>観測震度5弱以上</value></data>
+  <data name="SoundObservedPga8" xml:space="preserve"><value>観測加速度8 gal以上</value></data>
+  <data name="SoundObservedPga200" xml:space="preserve"><value>観測加速度200 gal以上</value></data>
+  <data name="SoundObservationThresholdDescription" xml:space="preserve"><value>有効な観測値が閾値を超えた時と上位レベル到達時に再生します。超過中は繰り返さず、10秒間の静穏後に再検知します。</value></data>
+  <data name="SoundEarthquakeUpdated" xml:space="preserve"><value>地震情報の更新</value></data>
+  <data name="SoundEarthquakeIntensityUpdated" xml:space="preserve"><value>震度の更新</value></data>
+  <data name="SoundEarthquakeTrainingUpdated" xml:space="preserve"><value>地震情報の更新（訓練）</value></data>
+  <data name="SoundEarthquakeIntensityDescription" xml:space="preserve"><value>{int}: 最大震度 [？,0,1,...,6-,6+,7]</value></data>
+  <data name="SoundKyoshinWeak" xml:space="preserve"><value>揺れ検出（震度1未満）</value></data>
+  <data name="SoundKyoshinMedium" xml:space="preserve"><value>揺れ検出（震度1以上3未満）</value></data>
+  <data name="SoundKyoshinStrong" xml:space="preserve"><value>揺れ検出（震度3以上5弱未満）</value></data>
+  <data name="SoundKyoshinStronger" xml:space="preserve"><value>揺れ検出（震度5弱以上）</value></data>
+  <data name="SoundKyoshinDescription" xml:space="preserve"><value>揺れ検出を鳴動させるには、揺れ検出の設定を有効にする必要があります。
+{mode}: 再生モード [replay, realtime]</value></data>
+  <data name="SoundKyoshinIntensityDescription" xml:space="preserve"><value>震度上昇時にも鳴動します。
+揺れ検出を鳴動させるには、揺れ検出の設定を有効にする必要があります。
+{mode}: 再生モード [replay, realtime]</value></data>
+  <data name="SoundEewReceived" xml:space="preserve"><value>緊急地震速報を受信</value></data>
+  <data name="SoundEewFirstReceived" xml:space="preserve"><value>緊急地震速報を受信（第1報）</value></data>
+  <data name="SoundEewFinalReceived" xml:space="preserve"><value>緊急地震速報を受信（最終報）</value></data>
+  <data name="SoundEewCanceled" xml:space="preserve"><value>緊急地震速報を受信（取消）</value></data>
+  <data name="SoundEewWarning" xml:space="preserve"><value>緊急地震速報（警報）発表・レベル到達時</value></data>
+  <data name="SoundEewIntensityDescription" xml:space="preserve"><value>{int}: 最大震度 [？,0,1,...,6-,6+,7]</value></data>
+  <data name="SoundEewFirstIntensityDescription" xml:space="preserve"><value>{int}: 最大震度 [-,0,1,...,6-,6+,7]</value></data>
+  <data name="SoundEewWarningDescription" xml:space="preserve"><value>{int}: 最大震度 [？,0,1,...,6-,6+,7]
+{mode}: 再生モード [replay, realtime]</value></data>
+  <data name="SoundTsunamiNew" xml:space="preserve"><value>津波情報の発表</value></data>
+  <data name="SoundTsunamiUpgrade" xml:space="preserve"><value>警報・注意報の更新</value></data>
+  <data name="SoundTsunamiDowngrade" xml:space="preserve"><value>警報・注意報の解除</value></data>
+  <data name="SoundTsunamiUpdated" xml:space="preserve"><value>津波情報の更新</value></data>
+  <data name="SoundTsunamiNewDescription" xml:space="preserve"><value>未発表の状態から情報を受信したときに鳴動します。
+{lv}: 警報種別 [fore, adv, warn, major]</value></data>
+  <data name="SoundTsunamiUpgradeDescription" xml:space="preserve"><value>より上位の警報・注意報が発表されたときに鳴動します。
+{lv}: 更新後の警報種別 [fore, adv, warn, major]</value></data>
+  <data name="SoundTsunamiDowngradeDescription" xml:space="preserve"><value>最大の警報レベルが下がったときに鳴動します。
+{lv}: 解除後の警報種別 [none, fore, adv, warn, major]</value></data>
+  <data name="SoundTsunamiUpdatedDescription" xml:space="preserve"><value>発表・警報更新・解除の専用音声が再生できない場合に鳴動します。これも再生できない場合は「津波情報の発表」を使用します。
+{lv}: 最大の警報種別 [fore, adv, warn, major]</value></data>
+  <data name="SoundQzssReceived" xml:space="preserve"><value>新しい情報を受信</value></data>
+  <data name="SoundQzssGroupAdded" xml:space="preserve"><value>新しいグループを受信</value></data>
+  <data name="SoundQzssNankaiCompleted" xml:space="preserve"><value>南海トラフ情報の受信完了</value></data>
+  <data name="SoundQzssReceivedDescription" xml:space="preserve"><value>同時発表の情報に統合された場合も鳴動しますが、完全に同じ情報では鳴動しません。</value></data>
+  <data name="SoundQzssGroupAddedDescription" xml:space="preserve"><value>同時発表の情報に統合された場合は鳴動しません。</value></data>
+  <data name="SoundQzssNankaiCompletedDescription" xml:space="preserve"><value>南海トラフに関する情報の受信が完了したときに鳴動します。</value></data>
+  <data name="SoundLightningArrival" xml:space="preserve"><value>情報受信時</value></data>
+  <data name="LanguageRestartFailed" xml:space="preserve"><value>アプリを再起動できませんでした。アプリを閉じて、もう一度起動してください。</value></data>
+  <data name="EewIntensityUnknown" xml:space="preserve"><value>不明</value></data>
+  <data name="TsunamiNoneAll" xml:space="preserve"><value>全て</value></data>
+  <data name="QzssTcp" xml:space="preserve"><value>TCP 接続</value></data>
+  <data name="EarthquakeRealtimeList" xml:space="preserve"><value>リアルタイム</value></data>
+  <data name="EarthquakeDatabaseList" xml:space="preserve"><value>震度データベース</value></data>
+  <data name="HistoricalStartDate" xml:space="preserve"><value>開始日</value></data>
+  <data name="HistoricalEndDate" xml:space="preserve"><value>終了日</value></data>
+  <data name="HistoricalRangeThreeMonths" xml:space="preserve"><value>3か月</value></data>
+  <data name="HistoricalRangeOneYear" xml:space="preserve"><value>1年</value></data>
+  <data name="HistoricalRangeFiveYears" xml:space="preserve"><value>5年</value></data>
+  <data name="HistoricalMinimumIntensity" xml:space="preserve"><value>最低震度</value></data>
+  <data name="HistoricalIntensityAll" xml:space="preserve"><value>全て</value></data>
+  <data name="HistoricalMinimumMagnitude" xml:space="preserve"><value>最低マグニチュード</value></data>
+  <data name="HistoricalMagnitudeAll" xml:space="preserve"><value>全て</value></data>
+  <data name="HistoricalMagnitude1" xml:space="preserve"><value>M1以上</value></data>
+  <data name="HistoricalMagnitude2" xml:space="preserve"><value>M2以上</value></data>
+  <data name="HistoricalMagnitude3" xml:space="preserve"><value>M3以上</value></data>
+  <data name="HistoricalMagnitude4" xml:space="preserve"><value>M4以上</value></data>
+  <data name="HistoricalMagnitude5" xml:space="preserve"><value>M5以上</value></data>
+  <data name="HistoricalMagnitude6" xml:space="preserve"><value>M6以上</value></data>
+  <data name="HistoricalMagnitude7" xml:space="preserve"><value>M7以上</value></data>
+  <data name="HistoricalMagnitude8" xml:space="preserve"><value>M8以上</value></data>
+  <data name="HistoricalMagnitude9" xml:space="preserve"><value>M9以上</value></data>
+  <data name="HistoricalSearch" xml:space="preserve"><value>検索</value></data>
+  <data name="HistoricalSearchCancel" xml:space="preserve"><value>中止</value></data>
+  <data name="HistoricalSearchCancelled" xml:space="preserve"><value>検索を中止しました。既存の結果は保持されています。</value></data>
+  <data name="HistoricalSearchOlder" xml:space="preserve"><value>さらに古い地震を読み込む</value></data>
+  <data name="HistoricalSearchLoading" xml:space="preserve"><value>検索中...</value></data>
+  <data name="HistoricalDateRangeRequired" xml:space="preserve"><value>開始日と終了日を指定してください。</value></data>
+  <data name="HistoricalDateRangeInvalid" xml:space="preserve"><value>開始日は終了日以前の日付を指定してください。</value></data>
+  <data name="HistoricalSearchNoResults" xml:space="preserve"><value>指定した期間の地震は見つかりませんでした。</value></data>
+  <data name="HistoricalSearchInvalidResponse" xml:space="preserve"><value>震度データベースから不正な応答がありました。</value></data>
+  <data name="HistoricalSearchFailed" xml:space="preserve"><value>地震の検索に失敗しました: {0}</value></data>
+  <data name="MonitorDisplayData" xml:space="preserve"><value>表示するデータ</value></data>
+  <data name="MonitorModePga" xml:space="preserve"><value>地表最大加速度 (PGA)</value></data>
+  <data name="MonitorModeRealtimeIntensity" xml:space="preserve"><value>地表リアルタイム震度</value></data>
+  <data name="MonitorModeMeasuredAndForecast" xml:space="preserve"><value>計測＋予想震度</value></data>
+  <data name="MonitorModeForecast" xml:space="preserve"><value>予想震度</value></data>
+  <data name="MonitorForecastLegendTitle" xml:space="preserve"><value>予想震度</value></data>
+  <data name="MonitorNoPgaData" xml:space="preserve"><value>この時刻のPGAデータがありません</value></data>
+  <data name="MonitorNoForecastData" xml:space="preserve"><value>この時刻の予想震度データがありません</value></data>
+  <data name="MonitorForecastImageSource" xml:space="preserve"><value>予想震度: NIED画像の地域内標本値</value></data>
+  <data name="MonitorForecastTelegramSource" xml:space="preserve"><value>予想震度: 緊急地震速報の地域予測</value></data>
+  <data name="HistoricalReplayModeSelectorLabel" xml:space="preserve"><value>再生データ</value></data>
+  <data name="HistoricalStationWaveformMode" xml:space="preserve"><value>実測観測点リプレイ (PGA / 参考震度)</value></data>
+  <data name="HistoricalStandardReplayMode" xml:space="preserve"><value>標準リプレイ (EEW・伝播)</value></data>
+  <data name="HistoricalStationWaveformProgress" xml:space="preserve"><value>JMA観測点波形を取得中 {0}/{1}</value></data>
+  <data name="HistoricalStationWaveformSource" xml:space="preserve"><value>出典: 気象庁 強震波形 / {0}/{1}観測点・EEW {2}報。3成分合成、直前1秒のPGA、100ms更新。参考震度: JMA周波数フィルタの因果近似、直前10秒の0.3秒超過値。約2秒遅延、公式リアルタイム震度ではありません。公開観測点のみ。</value></data>
+  <data name="HistoricalStationWaveformUnavailable" xml:space="preserve"><value>この地震の公開観測点波形が見つかりません。標準リプレイを選択できます。</value></data>
+  <data name="HistoricalStationWaveformTimingWarning" xml:space="preserve"><value>注: 一部の観測点は公式の時刻精度注意事項があります。</value></data>
+  <data name="HistoricalStationWaveformNoIntensity" xml:space="preserve"><value>波形からの実測値はPGAです。連続した公式震度は収録されていません。</value></data>
+  <data name="HistoricalStationWaveformReadings" xml:space="preserve"><value>観測点の実測PGA (gal)</value></data>
+  <data name="HistoricalStationWaveformReferenceNote" xml:space="preserve"><value>波形から算出した参考震度。約2秒遅延、NIED公式リアルタイム震度ではありません。</value></data>
+  <data name="HistoricalReferenceIntensity" xml:space="preserve"><value>現在の最大参考震度 (波形計算)</value></data>
+  <data name="HistoricalReplayStationCoverage" xml:space="preserve"><value>有効観測点: PGA {0} / 震度 {1} / 読込 {2}</value></data>
+  <data name="HistoricalReplayCurrentMaximumPga" xml:space="preserve"><value>現在の最大PGA (直前1秒)</value></data>
+  <data name="HistoricalReplayStationName" xml:space="preserve"><value>観測点</value></data>
+  <data name="HistoricalReplayStationIntensity" xml:space="preserve"><value>震度</value></data>
+  <data name="HistoricalReplayImageCoverage" xml:space="preserve"><value>PGA {0}フレーム / リアルタイム震度 {1}フレーム</value></data>
+  <data name="HistoricalReplayNoIntensityNow" xml:space="preserve"><value>現在時刻の観測点リアルタイム震度データはありません。</value></data>
+  <data name="HistoricalReferenceIntensityShort" xml:space="preserve"><value>参考震度</value></data>
+  <data name="HistoricalReferenceIntensityMode" xml:space="preserve"><value>地表参考震度 (波形計算)</value></data>
+  <data name="HistoricalReplayWorkspaceTitle" xml:space="preserve"><value>地震リプレイ</value></data>
+  <data name="HistoricalReplayStationReadings" xml:space="preserve"><value>観測点データ</value></data>
+  <data name="HistoricalReplayWaveformCoverage" xml:space="preserve"><value>気象庁 強震波形 · {0}/{1} 観測点</value></data>
+  <data name="HistoricalReplayWaveformCoverageWithLocal" xml:space="preserve"><value>気象庁 {0}/{1} 観測点 · ローカル補完 {2}</value></data>
+  <data name="HistoricalStationWaveformLocalSource" xml:space="preserve"><value>ローカルCSVから {0} 観測点を追加。</value></data>
+  <data name="HistoricalWaveformImport" xml:space="preserve"><value>JMA波形CSVを追加</value></data>
+  <data name="HistoricalWaveformImportPickerTitle" xml:space="preserve"><value>気象庁の観測点波形CSVを選択</value></data>
+  <data name="HistoricalWaveformImportResult" xml:space="preserve"><value>追加 {0} 観測点・重複 {1}・対象外または不正 {2}</value></data>
+  <data name="HistoricalWaveformImportFailed" xml:space="preserve"><value>波形を保存できませんでした: {0}</value></data>
+  <data name="HistoricalReplayPeakPga" xml:space="preserve"><value>現在の最大PGA</value></data>
+  <data name="HistoricalReplayPeakReference" xml:space="preserve"><value>最大参考震度</value></data>
+  <data name="HistoricalReplayPeakIntensity" xml:space="preserve"><value>最大リアルタイム震度</value></data>
+  <data name="HistoricalReplayStationEmpty" xml:space="preserve"><value>この時刻の観測点データはありません</value></data>
+  <data name="HistoricalReplayReferenceDisclosure" xml:space="preserve"><value>参考震度: 波形計算・約2秒遅延。公式リアルタイム震度ではありません。</value></data>
+  <data name="HistoricalReplayFocusEpicenter" xml:space="preserve"><value>震央に戻る</value></data>
+  <data name="HistoricalReplayEewTab" xml:space="preserve"><value>緊急地震速報</value></data>
+  <data name="HistoricalReplayNoEewNow" xml:space="preserve"><value>この時刻の緊急地震速報はありません</value></data>
+  <data name="HistoricalReplayReferenceColumn" xml:space="preserve"><value>参考震度</value></data>
+  <data name="HistoricalReplayEewWarningTitle" xml:space="preserve"><value>緊急地震速報（警報）</value></data>
+  <data name="HistoricalReplayEewForecastTitle" xml:space="preserve"><value>緊急地震速報（予報）</value></data>
+  <data name="HistoricalReplayEewSerialFormat" xml:space="preserve"><value>第{0:00}報</value></data>
+  <data name="HistoricalReplayEewFinalSerialFormat" xml:space="preserve"><value>第{0:00}報・最終</value></data>
+  <data name="HistoricalReplayEstimatedMaximumIntensity" xml:space="preserve"><value>予想最大震度</value></data>
+  <data name="HistoricalReplayObservedMaximumIntensity" xml:space="preserve"><value>強震モニタ最大震度</value></data>
+  <data name="HistoricalReplayRegionIntensityTitle" xml:space="preserve"><value>強震モニタ震度</value></data>
+  <data name="HistoricalReplayReferenceRegionIntensityTitle" xml:space="preserve"><value>参考震度 (波形計算)</value></data>
+  <data name="HistoricalReplayRegionIntensityEmpty" xml:space="preserve"><value>震度4以上の地域はありません</value></data>
+  <data name="HistoricalReplayCollapseTransport" xml:space="preserve"><value>再生コントロールを折りたたむ</value></data>
+  <data name="HistoricalReplayExpandTransport" xml:space="preserve"><value>再生コントロールを展開</value></data>
+  <data name="HistoricalReplayCollapseReadings" xml:space="preserve"><value>観測点サイドバーを折りたたむ</value></data>
+  <data name="HistoricalReplayExpandReadings" xml:space="preserve"><value>観測点サイドバーを展開</value></data>
+  <data name="HistoricalTsunamiTab" xml:space="preserve"><value>津波</value></data>
+  <data name="HistoricalTsunamiActiveTitle" xml:space="preserve"><value>現在の津波警報・予報区</value></data>
+  <data name="HistoricalTsunamiCurrentTitle" xml:space="preserve"><value>現在の津波警報</value></data>
+  <data name="HistoricalTsunamiArchiveTitle" xml:space="preserve"><value>津波資料</value></data>
+  <data name="HistoricalTsunamiOpenSource" xml:space="preserve"><value>気象庁の津波検証資料を開く</value></data>
+  <data name="HistoricalTsunamiPrevious" xml:space="preserve"><value>前の発表へ</value></data>
+  <data name="HistoricalTsunamiNext" xml:space="preserve"><value>次の発表へ</value></data>
+  <data name="HistoricalTsunamiNoUpdate" xml:space="preserve"><value>再生できる過去の津波発表が見つかりません。資料がないことは、津波がなかったことを意味しません。</value></data>
+  <data name="HistoricalTsunamiBeforeFirstUpdate" xml:space="preserve"><value>この再生時刻には、津波情報はまだ発表されていません。</value></data>
+  <data name="HistoricalTsunamiMajorWarning" xml:space="preserve"><value>大津波警報</value></data>
+  <data name="HistoricalTsunamiWarning" xml:space="preserve"><value>津波警報</value></data>
+  <data name="HistoricalTsunamiAdvisory" xml:space="preserve"><value>津波注意報</value></data>
+  <data name="HistoricalTsunamiForecast" xml:space="preserve"><value>津波予報</value></data>
+  <data name="HistoricalTsunamiArchiveForecastNote" xml:space="preserve"><value>各区域の高さは気象庁資料の地震別集計であり、この発表時点の予報値ではありません</value></data>
+  <data name="HistoricalTsunamiAllAreasCleared" xml:space="preserve"><value>全ての予報区で津波警報・注意報が解除</value></data>
+  <data name="HistoricalTsunamiMapTitle" xml:space="preserve"><value>発表時の予報区図</value></data>
+  <data name="HistoricalTsunamiMapUnavailable" xml:space="preserve"><value>予報区図を読み込めませんでした</value></data>
+  <data name="HistoricalTsunamiObservationsTitle" xml:space="preserve"><value>予測と実際の観測値</value></data>
+  <data name="HistoricalTsunamiObservationArea" xml:space="preserve"><value>予報区</value></data>
+  <data name="HistoricalTsunamiObservationForecast" xml:space="preserve"><value>予測</value></data>
+  <data name="HistoricalTsunamiObservedHeight" xml:space="preserve"><value>観測最大値</value></data>
+  <data name="HistoricalTsunamiObservationChartsTitle" xml:space="preserve"><value>観測図・潮位記録</value></data>
+  <data name="HistoricalTsunamiObservationImageUnavailable" xml:space="preserve"><value>観測図を読み込めませんでした</value></data>
+  <data name="HistoricalTsunamiDisclaimer" xml:space="preserve"><value>気象庁が公開する離散的な発表記録と観測資料です。連続した津波伝播のアニメーションではありません。</value></data>
+  <data name="HistoricalTsunamiLoading" xml:space="preserve"><value>気象庁の過去の津波資料を読み込んでいます</value></data>
+  <data name="HistoricalTsunamiArchiveCount" xml:space="preserve"><value>過去の発表 {0} 件</value></data>
+  <data name="HistoricalTsunamiUnavailable" xml:space="preserve"><value>この地震に一致する過去の津波資料は見つかりませんでした。津波がなかったことを示すものではありません。</value></data>
+  <data name="HistoricalTsunamiPlaybackPosition" xml:space="preserve"><value>{0:yyyy/MM/dd HH:mm} ・ {1}/{2} 件</value></data>
+  <data name="HistoricalTsunamiFetchFailed" xml:space="preserve"><value>過去の津波資料を取得できませんでした</value></data>
+  <data name="HistoricalLocalTohokuReplay" xml:space="preserve"><value>3.11 M9.0 ローカル再生</value></data>
+  <data name="ReplayTimelineFull" xml:space="preserve"><value>全期間</value></data>
+  <data name="ReplayTimelineScale" xml:space="preserve"><value>タイムラインの表示範囲</value></data>
+  <data name="ReplayStepBackward" xml:space="preserve"><value>10秒戻る</value></data>
+  <data name="ReplayStepForward" xml:space="preserve"><value>10秒進む</value></data>
+  <data name="ReplayPreviousWindow" xml:space="preserve"><value>前の時間帯</value></data>
+  <data name="ReplayNextWindow" xml:space="preserve"><value>次の時間帯</value></data>
+  <data name="ReplayPreviousEvent" xml:space="preserve"><value>前のイベント</value></data>
+  <data name="ReplayNextEvent" xml:space="preserve"><value>次のイベント</value></data>
+  <data name="ReplayEventJump" xml:space="preserve"><value>イベントへ移動</value></data>
+  <data name="ReplayEventEarthquake" xml:space="preserve"><value>地震発生</value></data>
+  <data name="ReplayEventFirstEew" xml:space="preserve"><value>最初の緊急地震速報</value></data>
+  <data name="ReplayEventFirstEewWarning" xml:space="preserve"><value>最初の緊急地震速報（警報）</value></data>
+  <data name="ReplayEventEew" xml:space="preserve"><value>緊急地震速報更新</value></data>
+  <data name="ReplayEventFinalEew" xml:space="preserve"><value>緊急地震速報最終報</value></data>
+  <data name="ReplayEventFirstTsunami" xml:space="preserve"><value>最初の津波警報・注意報</value></data>
+  <data name="ReplayEventTsunami" xml:space="preserve"><value>津波情報更新</value></data>
+  <data name="ReplayEventAllClear" xml:space="preserve"><value>津波警報すべて解除</value></data>
+  <data name="DebugAlertPreview" xml:space="preserve"><value>警報表示のプレビュー</value></data>
+  <data name="DebugInteractiveSimulationTitle" xml:space="preserve"><value>地震・津波シナリオシミュレーション</value></data>
+  <data name="DebugInteractiveSimulationDescription" xml:space="preserve"><value>震央、マグニチュード、深さ、断層タイプを設定し、各観測点の震度、P/S波到達時間、震度減衰円、津波の到達時間と波高を計算します。</value></data>
+  <data name="DebugOpenInteractiveSimulation" xml:space="preserve"><value>地震・津波シミュレーションを開く</value></data>
+  <data name="DebugInteractiveSimulationTab" xml:space="preserve"><value>地震・津波シミュレーション</value></data>
+  <data name="DebugAlertPreviewDescription" xml:space="preserve"><value>演習用の情報を画面に表示します。実際の通知やワークフローは実行せず、津波情報による地図の自動移動も行いません。音声は各項目で有効にした場合のみ再生されます。</value></data>
+  <data name="DebugEewPreview" xml:space="preserve"><value>緊急地震速報</value></data>
+  <data name="DebugEewPublishForecast" xml:space="preserve"><value>予報を発表</value></data>
+  <data name="DebugEewUpgradeWarning" xml:space="preserve"><value>警報へ更新</value></data>
+  <data name="DebugEewCancel" xml:space="preserve"><value>取消報</value></data>
+  <data name="DebugClearPreview" xml:space="preserve"><value>プレビューを終了</value></data>
+  <data name="DebugTsunamiPreview" xml:space="preserve"><value>津波警報・注意報</value></data>
+  <data name="DebugTsunamiForecast" xml:space="preserve"><value>津波予報</value></data>
+  <data name="DebugTsunamiAdvisory" xml:space="preserve"><value>津波注意報</value></data>
+  <data name="DebugTsunamiWarning" xml:space="preserve"><value>津波警報</value></data>
+  <data name="DebugTsunamiMajorWarning" xml:space="preserve"><value>大津波警報</value></data>
+  <data name="DebugTsunamiCancel" xml:space="preserve"><value>解除</value></data>
+  <data name="DebugPreviewSound" xml:space="preserve"><value>プレビュー音声を再生</value></data>
+  <data name="DebugSeriesUnavailable" xml:space="preserve"><value>この機能を使うには、機能設定で該当する表示を有効にしてください。</value></data>
+  <data name="DebugPreviewSource" xml:space="preserve"><value>演習プレビュー</value></data>
+  <data name="DebugPreviewAnnouncement" xml:space="preserve"><value>演習発表</value></data>
+  <data name="DebugPreviewCancelled" xml:space="preserve"><value>演習解除</value></data>
+  <data name="DebugEewHypocenterName" xml:space="preserve"><value>三陸沖</value></data>
+  <data name="DebugMiyagiPrefecture" xml:space="preserve"><value>宮城県</value></data>
+  <data name="DebugEewLatitude" xml:space="preserve"><value>震央緯度</value></data>
+  <data name="DebugEewLongitude" xml:space="preserve"><value>震央経度</value></data>
+  <data name="DebugEewDepth" xml:space="preserve"><value>深さ (km)</value></data>
+  <data name="DebugEewMagnitude" xml:space="preserve"><value>マグニチュード</value></data>
+  <data name="DebugEewIntensity" xml:space="preserve"><value>最大予想震度</value></data>
+  <data name="DebugEewIntensityUp" xml:space="preserve"><value>震度を上げる</value></data>
+  <data name="DebugEewIntensityDown" xml:space="preserve"><value>震度を下げる</value></data>
+  <data name="DebugEewFinal" xml:space="preserve"><value>最終報</value></data>
+  <data name="DebugEewDowngradeForecast" xml:space="preserve"><value>予報へ引き下げ</value></data>
+  <data name="DebugObservationPointPreview" xml:space="preserve"><value>観測点のシミュレーション</value></data>
+  <data name="DebugStationCount" xml:space="preserve"><value>シミュレーション観測点: {0}</value></data>
+  <data name="DebugStationUseEpicenter" xml:space="preserve"><value>震央座標を使用</value></data>
+  <data name="DebugStationCoordinatesCopied" xml:space="preserve"><value>震央座標を観測点の入力欄に反映しました。</value></data>
+  <data name="DebugObservationHypocenterTitle" xml:space="preserve"><value>震央と波面</value></data>
+  <data name="DebugObservationHypocenterDescription" xml:space="preserve"><value>上の地震パラメーターの震央と深さを使って波面を表示します。観測点は作成・変更されません。</value></data>
+  <data name="DebugStationLatitude" xml:space="preserve"><value>観測点緯度</value></data>
+  <data name="DebugStationLongitude" xml:space="preserve"><value>観測点経度</value></data>
+  <data name="DebugStationIntensity" xml:space="preserve"><value>シミュレーション震度</value></data>
+  <data name="DebugStationAdd" xml:space="preserve"><value>観測点を追加</value></data>
+  <data name="DebugStationUpdate" xml:space="preserve"><value>観測点の変更を適用</value></data>
+  <data name="DebugStationRemove" xml:space="preserve"><value>選択した観測点を削除</value></data>
+  <data name="DebugStationPopulate" xml:space="preserve"><value>震央周辺に追加</value></data>
+  <data name="DebugStationClear" xml:space="preserve"><value>観測点をクリア</value></data>
+  <data name="DebugStationReady" xml:space="preserve"><value>シミュレーション観測点はオンラインデータなしで追加できます。</value></data>
+  <data name="DebugStationEmpty" xml:space="preserve"><value>シミュレーション観測点はありません。座標を入力して追加するか、震央周辺に生成してください。</value></data>
+  <data name="DebugStationAdded" xml:space="preserve"><value>シミュレーション観測点を追加しました。</value></data>
+  <data name="DebugStationUpdatedExisting" xml:space="preserve"><value>この位置には既に観測点があるため、震度を更新しました。</value></data>
+  <data name="DebugStationPopulated" xml:space="preserve"><value>シミュレーション観測点を {0} 個生成しました。</value></data>
+  <data name="DebugStationUpdated" xml:space="preserve"><value>観測点の位置と震度を更新しました。</value></data>
+  <data name="DebugStationRemoved" xml:space="preserve"><value>シミュレーション観測点を削除しました。</value></data>
+  <data name="DebugStationNotFound" xml:space="preserve"><value>指定座標の近くにシミュレーション観測点がありません。</value></data>
+  <data name="DebugStationCleared" xml:space="preserve"><value>シミュレーション観測点を {0} 個削除しました。</value></data>
+  <data name="DebugStationOperationFailed" xml:space="preserve"><value>観測点の操作に失敗しました: {0}</value></data>
+  <data name="DebugStationLimitReached" xml:space="preserve"><value>シミュレーション観測点は最大 500 個です。</value></data>
+  <data name="DebugObservationPointRegion" xml:space="preserve"><value>シミュレーション領域</value></data>
+  <data name="DebugHypocenterStart" xml:space="preserve"><value>震央と伝播波面を表示</value></data>
+  <data name="DebugHypocenterClear" xml:space="preserve"><value>震央の波面を消去</value></data>
+  <data name="DebugTsunamiAreaClear" xml:space="preserve"><value>選択地域を解除</value></data>
+  <data name="DebugTsunamiCurrentInstruction" xml:space="preserve"><value>予報区を選択して発表・更新・引き下げ・解除できます。複数地域に異なるレベルを設定できます。</value></data>
+  <data name="DebugPreviewArrival" xml:space="preserve"><value>到達予想</value></data>
+</root>

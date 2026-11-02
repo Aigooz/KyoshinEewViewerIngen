@@ -1,0 +1,32 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:KyoshinEewViewer.Localization"
+        x:Class="KyoshinEewViewer.Desktop.Views.DuplicateInstanceWarningWindow"
+		
+        WindowStartupLocation="CenterScreen"
+        FontSize="18" Width="530" Height="180"
+        ExtendClientAreaToDecorationsHint="True"
+        CanResize="False"
+		Topmost="True"
+		
+        Background="{DynamicResource BackgroundColor}" Foreground="{DynamicResource MainForegroundColor}"
+        Title="{loc:Localized DuplicateWarningTitle}">
+	<Window.Styles>
+		<Style Selector="WindowDrawnDecorations /template/ Panel#PART_TitleTextPanel > TextBlock">
+			<Setter Property="IsVisible" Value="False" />
+		</Style>
+	</Window.Styles>
+	<Panel>
+		<StackPanel Margin="15,0" VerticalAlignment="Top">
+			<StackPanel Orientation="Horizontal">
+				<TextBlock Text="&#xf071;" FontFamily="{StaticResource IconFont}" FontSize="30" VerticalAlignment="Center" />
+				<TextBlock Text="{loc:Localized DuplicateWarningTitle}" FontSize="20" Margin="15" />
+			</StackPanel>
+			<TextBlock Text="{loc:Localized DuplicateWarningMessage}" FontSize="16" />
+		</StackPanel>
+		<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="10" VerticalAlignment="Bottom">
+			<Button x:Name="ContinueButton" Padding="10,5" Content="{loc:Localized DuplicateContinue}" />
+			<Button x:Name="ExitButton" Padding="10,5" Margin="5" Classes="accent" Content="{loc:Localized Exit}" />
+		</StackPanel>
+	</Panel>
+</Window>

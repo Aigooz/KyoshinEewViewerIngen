@@ -1,0 +1,97 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 xmlns:local="clr-namespace:KyoshinEewViewer.Series.Typhoon;assembly=KyoshinEewViewer"
+			 xmlns:model="clr-namespace:KyoshinEewViewer.Series.Typhoon.Models;assembly=KyoshinEewViewer"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             x:Class="KyoshinEewViewer.Series.Typhoon.TyphoonView"
+			 x:DataType="local:TyphoonSeries" x:CompileBindings="True"
+			 Foreground="{DynamicResource MainForegroundColor}">
+	<Grid ColumnDefinitions="230,*">
+		<StackPanel>
+			<StackPanel IsVisible="{Binding SelectedTyphoon, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Top" HorizontalAlignment="Stretch" Margin="5">
+				<Border Background="{DynamicResource DockTitleBackgroundColor}" CornerRadius="4,4,0,0" ClipToBounds="True">
+					<Panel>
+						<ComboBox SelectedItem="{Binding SelectedTyphoon, Mode=TwoWay}" ItemsSource="{Binding Typhoons}"
+								  HorizontalContentAlignment="Center" HorizontalAlignment="Stretch" Background="Transparent" BorderThickness="0">
+							<ComboBox.ItemTemplate>
+								<DataTemplate DataType="model:TyphoonItem">
+									<TextBlock Text="{Binding Name}" FontSize="20" FontWeight="Bold" />
+								</DataTemplate>
+							</ComboBox.ItemTemplate>
+						</ComboBox>
+					</Panel>
+				</Border>
+				<Border Background="{DynamicResource DockBackgroundColor}" CornerRadius="0,0,4,4" ClipToBounds="True">
+					<StackPanel Margin="10,5">
+						<TextBlock Text="{Binding SelectedTyphoon.Current.TargetDateType}" FontSize="18" FontWeight="Bold" Margin="0,0,0,-16" />
+						<StackPanel Orientation="Horizontal" Margin="0,3,0,0" HorizontalAlignment="Right">
+							<TextBlock
+								FontSize="15" VerticalAlignment="Bottom"
+				Text="{Binding SelectedTyphoon.Current.TargetDateTime, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=TyphoonMonthFormat}" />
+							<TextBlock
+								Margin="0,0,0,-3" FontSize="23" VerticalAlignment="Bottom"
+				Text="{Binding SelectedTyphoon.Current.TargetDateTime, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=TyphoonDayHourFormat}" />
+						</StackPanel>
+
+						<TextBlock Text="{loc:Localized TyphoonSizeAndIntensity}" FontSize="14" Margin="0,10,0,-5" />
+						<StackPanel Margin="0,0,0,-5" TextElement.FontSize="18" TextElement.FontWeight="Bold" Orientation="Horizontal" HorizontalAlignment="Right">
+							<TextBlock Text="{Binding SelectedTyphoon.Current.AreaClass, TargetNullValue=-}" />
+							<TextBlock Text="/" Margin="5,0" FontSize="16" />
+							<TextBlock Text="{Binding SelectedTyphoon.Current.IntensityClass, TargetNullValue=-}" />
+						</StackPanel>
+
+						<TextBlock Text="{loc:Localized TyphoonCenterPosition}" FontSize="14" Margin="0,10,0,-5" />
+						<Viewbox Height="25" MaxWidth="190" HorizontalAlignment="Right">
+							<TextBlock Text="{Binding SelectedTyphoon.Current.CenterPosition}" FontSize="28" FontWeight="Bold" />
+						</Viewbox>
+
+						<TextBlock Text="{loc:Localized TyphoonCentralPressure}" FontSize="14" Margin="0,10,0,-20" />
+						<StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+							<TextBlock Text="{Binding SelectedTyphoon.Current.CentralPressure}" FontSize="28" FontWeight="Bold" Margin="0,0,2,-4" VerticalAlignment="Bottom" />
+							<TextBlock Text="hpa" FontSize="18" VerticalAlignment="Bottom" />
+						</StackPanel>
+
+						<StackPanel>
+							<TextBlock IsVisible="{Binding !SelectedTyphoon.Current.IsMaximumWindSpeedIsCenterNear}" Text="{loc:Localized TyphoonMaximumWind}" FontSize="14" Margin="0,10,0,-20" />
+							<TextBlock IsVisible="{Binding SelectedTyphoon.Current.IsMaximumWindSpeedIsCenterNear}" Text="{loc:Localized TyphoonMaximumWindNearCenter}" FontSize="14" Margin="0,10,0,-20" />
+							<StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+								<TextBlock Text="{Binding SelectedTyphoon.Current.MaximumWindSpeed,FallbackValue=-}" FontSize="24" FontWeight="Bold" Margin="0,0,2,-1" VerticalAlignment="Bottom" />
+								<TextBlock Text="m/s" FontSize="18" VerticalAlignment="Bottom" />
+							</StackPanel>
+						</StackPanel>
+
+						<StackPanel>
+							<TextBlock Text="{loc:Localized TyphoonMaximumGust}" FontSize="14" Margin="0,0,0,-20" />
+							<StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+								<TextBlock Text="{Binding SelectedTyphoon.Current.MaximumInstantaneousWindSpeed,FallbackValue=-}" FontSize="24" FontWeight="Bold" Margin="0,0,2,-1" VerticalAlignment="Bottom" />
+								<TextBlock Text="m/s" FontSize="18" VerticalAlignment="Bottom" />
+							</StackPanel>
+						</StackPanel>
+					</StackPanel>
+				</Border>
+			</StackPanel>
+		</StackPanel>
+		<Button ToolTip.Tip="{loc:Localized OpenExternalXml}" ToolTip.ShowDelay="0" Command="{Binding OpenXml}" Grid.Column="1" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="5">
+			<TextBlock Text="&#xf07c;" Classes="icon" />
+		</Button>
+		<Border Grid.ColumnSpan="2" Background="{DynamicResource DockBackgroundColor}" CornerRadius="4" Margin="0,100,0,0" VerticalAlignment="Center" HorizontalAlignment="Center">
+			<Border.IsVisible>
+				<MultiBinding Converter="{x:Static BoolConverters.And}">
+					<Binding Path="SelectedTyphoon" Converter="{x:Static ObjectConverters.IsNotNull}" />
+					<Binding Path="SelectedTyphoon.IsEliminated" />
+				</MultiBinding>
+			</Border.IsVisible>
+			<TextBlock Text="{loc:Localized TyphoonEliminated}" FontSize="26" Margin="10,0" />
+		</Border>
+		<Border Grid.ColumnSpan="2" Background="{DynamicResource DockBackgroundColor}" IsVisible="{Binding SelectedTyphoon, Converter={x:Static ObjectConverters.IsNull}}" CornerRadius="4" VerticalAlignment="Center" HorizontalAlignment="Center">
+			<TextBlock Text="{loc:Localized TyphoonNotAnnounced}" FontSize="32" Margin="10,0" />
+		</Border>
+		
+		<Border IsVisible="{Binding !Enabled}" Background="#AA000000" CornerRadius="4,4,0,0" Grid.ColumnSpan="2">
+			<TextBlock Text="{loc:Localized Fetching}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+		</Border>
+	</Grid>
+</UserControl>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Close" xml:space="preserve"><value>閉じる</value></data>
+  <data name="GettingUpdates" xml:space="preserve"><value>アップデートを確認しています…</value></data>
+  <data name="ApplicationNotFound" xml:space="preserve"><value>KyoshinEewViewerが見つかりません</value></data>
+  <data name="ConfigurationReadFailed" xml:space="preserve"><value>KyoshinEewViewerの設定ファイルを読み込むことができません</value></data>
+  <data name="GettingRelease" xml:space="preserve"><value>適用可能な更新を取得しています</value></data>
+  <data name="NoUpdates" xml:space="preserve"><value>適用可能な更新はありません</value></data>
+  <data name="UpdatingVersion" xml:space="preserve"><value>v{0} に更新を行います</value></data>
+  <data name="UnsupportedPlatform" xml:space="preserve"><value>現在のプラットフォームで自動更新は利用できません</value></data>
+  <data name="ReleaseFileNotFound" xml:space="preserve"><value>リリース内にファイルが見つかりませんでした</value></data>
+  <data name="DownloadingVersion" xml:space="preserve"><value>v{0} をダウンロードしています</value></data>
+  <data name="DownloadSizeUnavailable" xml:space="preserve"><value>DLサイズが取得できません</value></data>
+  <data name="DownloadProgress" xml:space="preserve"><value>ダウンロード中: {0:#,0}kb / {1:#,0}kb</value></data>
+  <data name="ExtractingFiles" xml:space="preserve"><value>ファイルを展開しています</value></data>
+  <data name="UpdateComplete" xml:space="preserve"><value>更新が完了しました アプリケーションを起動しています</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>更新中に問題が発生しました</value></data>
+</root>

@@ -1,0 +1,111 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:KyoshinEewViewer.CustomControl;assembly=KyoshinEewViewer.CustomControl"
+             xmlns:local="clr-namespace:KyoshinEewViewer.Series.Qzss.Models"
+             xmlns:conv="clr-namespace:KyoshinEewViewer.Series.Qzss.Converters"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             Foreground="{DynamicResource MainForegroundColor}"
+             x:DataType="local:AshFallReportGroup"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             x:Class="KyoshinEewViewer.Series.Qzss.Models.AshFallReportControl">
+    <UserControl.Resources>
+        <conv:DCReportConverters x:Key="DCReportConverter" />
+    </UserControl.Resources>
+    <Grid RowDefinitions="auto,*" ColumnDefinitions="230,*">
+        <StackPanel>
+            <local:DCReportHeaderControl Title="{loc:Localized QzssReportHeaderAshFall}" ShowReportCount="True" />
+
+            <Border CornerRadius="4,4,0,0" Background="{DynamicResource DockTitleBackgroundColor}">
+                <TextBlock Text="{loc:Localized QzssReportAshFall}" FontWeight="Bold" FontSize="20" HorizontalAlignment="Center" />
+            </Border>
+            <Border CornerRadius="0,0,4,4" Background="{DynamicResource DockBackgroundColor}">
+                <StackPanel Margin="5,0,5,5">
+                    <Panel>
+                        <TextBlock Text="{loc:Localized QzssReportVolcanoName}" FontSize="16" />
+                        <Viewbox Stretch="Fill" StretchDirection="DownOnly" Height="40" MaxWidth="170" HorizontalAlignment="Right" Margin="0,5,0,0">
+                            <TextBlock Text="{Binding VolcanoNameCode, Converter={StaticResource DCReportConverter}, ConverterParameter=Volcano}" FontWeight="Bold" FontSize="28" />
+                        </Viewbox>
+                    </Panel>
+                    <Panel>
+                        <TextBlock Text="{loc:Localized QzssReportBaseTime}" FontSize="16" />
+                        <StackPanel Orientation="Horizontal" Margin="0,5,0,0" HorizontalAlignment="Right">
+                            <TextBlock Text="{Binding ActivityTime, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=QzssDateFormatDay}" Margin="0,0,0,-2" FontSize="18" VerticalAlignment="Bottom" />
+                            <TextBlock Text="{Binding ActivityTime, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=QzssDateFormatTime}" Margin="0,0,0,-3" FontSize="23" VerticalAlignment="Bottom" />
+                        </StackPanel>
+                    </Panel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+        <Grid Grid.Row="1" RowDefinitions="auto,*" Margin="0,5,0,0">
+            <Border CornerRadius="4,4,0,0" Background="{DynamicResource DockTitleBackgroundColor}">
+                <TextBlock Text="{Binding WarningType, Converter={StaticResource DCReportConverter}, ConverterParameter=AshFallWarningTypeFormatted}" FontWeight="Bold" FontSize="18" HorizontalAlignment="Center" />
+            </Border>
+            <Border Grid.Row="1" CornerRadius="0,0,4,4" Background="{DynamicResource DockBackgroundColor}">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding AshFallTimes}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <Panel Margin="5,0">
+                                        <TextBlock Text="{Binding Time, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=QzssDateFormatForecast}" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
+                                        <TextBlock TextElement.Foreground="{DynamicResource SubForegroundColor}" HorizontalAlignment="Right">
+                                            <TextBlock Text="{loc:Localized QzssFromBaseTime}" VerticalAlignment="Bottom" />
+                                            <TextBlock Text="{Binding ExpectedTime}" FontSize="20" Margin="0,0,0,-2" />
+                                            <TextBlock Text="{loc:Localized QzssReportHours}" VerticalAlignment="Bottom" />
+                                        </TextBlock>
+                                    </Panel>
+                                    <Rectangle Height="1" Fill="{DynamicResource DockTitleBackgroundColor}" />
+                                    <ItemsControl ItemsSource="{Binding Areas}" Margin="10,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel>
+                                                    <Viewbox Stretch="Fill" StretchDirection="DownOnly" HorizontalAlignment="Left" Height="24">
+                                                        <TextBlock Text="{Binding Region, Converter={StaticResource DCReportConverter}, ConverterParameter=AreaInformationCity}" FontWeight="Bold" FontSize="16" />
+                                                    </Viewbox>
+                                                    <ItemsControl ItemsSource="{Binding WarningCodes}" Margin="5,0">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <WrapPanel Orientation="Horizontal" />
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border Margin="0,0,10,0" Padding="5,0"
+                                                                       Background="{Binding, Converter={StaticResource DCReportConverter}, ConverterParameter=AshFallWarningColor}" >
+                                                                    <Viewbox Stretch="Fill" StretchDirection="DownOnly" MaxWidth="75" Height="22">
+                                                                        <TextBlock Text="{Binding, Converter={StaticResource DCReportConverter}, ConverterParameter=AshFallWarningCode}" FontSize="16"
+                                                                                   Foreground="{Binding, Converter={StaticResource DCReportConverter}, ConverterParameter=AshFallWarningForegroundColor}"/>
+                                                                    </Viewbox>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+        <StackPanel Grid.Column="1" Width="150" HorizontalAlignment="Right">
+            <Border CornerRadius="4,4,0,0" Background="{DynamicResource DockTitleBackgroundColor}">
+                <TextBlock Text="{loc:Localized QzssLocationMap}" FontWeight="Bold" FontSize="18" HorizontalAlignment="Center" />
+            </Border>
+            <Border Grid.Column="1" CornerRadius="0,0,4,4" Background="{DynamicResource DockBackgroundColor}">
+                <StackPanel Margin="5,0" Spacing="-10">
+                    <TextBlock Foreground="{DynamicResource SubForegroundColor}" HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding MapCursor}" FontSize="18" FontWeight="Bold" Margin="0,0,0,-1" />
+                        <TextBlock Text="{loc:Localized QzssForecastTime}" VerticalAlignment="Bottom" />
+                    </TextBlock>
+                    <Slider Value="{Binding MapCursor}" Minimum="1" Maximum="{Binding MaxMapTime}" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,-5" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</UserControl>

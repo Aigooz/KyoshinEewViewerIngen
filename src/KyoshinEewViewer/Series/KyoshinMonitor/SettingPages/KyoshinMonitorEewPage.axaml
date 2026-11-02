@@ -1,0 +1,175 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:control="clr-namespace:KyoshinEewViewer.Controls;assembly=KyoshinEewViewer"
+			 xmlns:vm="using:KyoshinEewViewer.ViewModels"
+			 xmlns:ui="using:FluentAvalonia.UI.Controls"
+				 xmlns:loc="using:KyoshinEewViewer.Localization"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="1200"
+			 x:DataType="vm:SettingWindowViewModel" x:CompileBindings="True"
+             x:Class="KyoshinEewViewer.Series.KyoshinMonitor.SettingPages.KyoshinMonitorEewPage">
+    <UserControl.Styles>
+        <Style Selector="Label">
+            <Setter Property="Foreground" Value="{DynamicResource MainForegroundColor}" />
+        </Style>
+        <Style Selector="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="ui|FASettingsExpander">
+            <Setter Property="Margin" Value="10,3,10,0" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer>
+        <StackPanel>
+            <Expander Margin="10,5">
+                <Expander.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xf05a;" Classes="icon" Margin="0,0,0,-5" />
+                        <TextBlock Text="{loc:Localized EewAboutExpand}" />
+                    </StackPanel>
+                </Expander.Header>
+                <control:MarkdownViewer HorizontalAlignment="Stretch" Markdown="{loc:Localized EewAboutMarkdown}" Margin="-10" />
+            </Expander>
+
+            <TextBlock Text="{loc:Localized BasicSettings}" FontWeight="Bold" Margin="10,20,10,5" />
+            <ui:FASettingsExpander Header="{loc:Localized EewAutoSwitch}">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf0f3;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Eew.SwitchAtAnnounce}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="{loc:Localized EewReceiveFromKyoshin}"
+                                 Description="{loc:Localized EewReceiveFromKyoshinDescription}">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf390;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Eew.EnableKyoshinMonitor}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+
+            <TextBlock Text="{loc:Localized DisplaySettings}" FontWeight="Bold" Margin="10,20,10,5" />
+            <ui:FASettingsExpander Header="{loc:Localized EewShowDetails}" Description="{loc:Localized EewShowDetailsDescription}" IsExpanded="True">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf550;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Eew.ShowDetails}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                </ui:FASettingsExpander.Footer>
+                <TextBlock Text="{loc:Localized EewShowDetailsNote}" FontSize="12" Margin="5,-9,0,0" />
+            </ui:FASettingsExpander>
+
+            <ui:FASettingsExpander Header="{loc:Localized EewSyncWave}" Description="{loc:Localized EewSyncWaveDescription}">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf83e;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Eew.SyncKyoshinMonitorPsWave}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                </ui:FASettingsExpander.Footer>
+                <TextBlock Text="{loc:Localized EewSyncWaveNote}" FontSize="12" Margin="5,-9,0,0" />
+            </ui:FASettingsExpander>
+
+            <ui:FASettingsExpander Header="{loc:Localized EewDisableWaveAnimation}" Description="{loc:Localized EewAnimationLoadDescription}" IsExpanded="True">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf363;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Eew.DisableAnimation}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+
+            <ui:FASettingsExpander Header="{loc:Localized EewAreaMapping}" IsExpanded="True">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf576;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+
+                <ui:FASettingsExpanderItem Content="{loc:Localized EewShowWarningArea}" Description="{loc:Localized EewShowWarningAreaDescription}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Config.Eew.FillWarningArea}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+
+                <ui:FASettingsExpanderItem Content="{loc:Localized EewShowForecastIntensity}" Description="{loc:Localized EewShowForecastIntensityDescription}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Config.Eew.FillForecastIntensity}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+            </ui:FASettingsExpander>
+
+            <!-- 地点予測の取り込みが有効な場合のみ表示する -->
+            <ui:FASettingsExpander Header="{loc:Localized EewPointForecastTitle}" Description="{loc:Localized EewPointForecastDescription}" IsExpanded="True"
+                                   IsVisible="{Binding Config.Eew.EnableWebhookPointForecast}">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf3c5;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+
+                <ui:FASettingsExpanderItem Content="{loc:Localized EewShowPointForecast}" Description="{loc:Localized EewShowPointForecastDescription}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Config.Eew.ShowPointForecastOnMap}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+
+                <ui:FASettingsExpanderItem Content="{loc:Localized EewExpandPointForecast}" Description="{loc:Localized EewExpandPointForecastDescription}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Config.Eew.ExpandPointForecast}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+
+                <ui:FASettingsExpanderItem Content="{loc:Localized EewExpandThreshold}" IsEnabled="{Binding Config.Eew.ExpandPointForecast}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ComboBox ItemsSource="{x:Static vm:SettingWindowViewModel.PointForecastExpandIntensityNames}" SelectedValue="{Binding Config.Eew.PointForecastExpandIntensity}" SelectedValueBinding="{ReflectionBinding Key}" DisplayMemberBinding="{ReflectionBinding Value}"
+                                  MinWidth="160" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+            </ui:FASettingsExpander>
+
+            <TextBlock Text="{loc:Localized ExternalIntegration}" FontWeight="Bold" Margin="10,20,10,5" />
+
+            <ui:FASettingsExpander Description="{loc:Localized ExternalSoftwareDescription}" IsExpanded="True">
+                <ui:FASettingsExpander.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <control:HyperlinkTextBlock Text="SignalNow Professional" Uri="https://www.kobayashiyoko-com.jp/sn/" />
+                        <TextBlock Text="{loc:Localized OpenProductPage}" FontSize="12" />
+                    </StackPanel>
+                </ui:FASettingsExpander.Header>
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf52e;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+
+                <ui:FASettingsExpanderItem Content="{loc:Localized UseIntegrationWhenAvailable}" Description="{loc:Localized AppliedAfterRestart}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Config.Eew.EnableSignalNowProfessional}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+                <ui:FASettingsExpanderItem Content="{loc:Localized ShowConfiguredLocation}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Config.Eew.EnableSignalNowProfessionalLocation}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+                <ui:FASettingsExpanderItem Content="{loc:Localized UseEstimatedArrivalTime}">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsEnabled="False" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+
+                <ui:FASettingsExpanderItem Content="{loc:Localized Caution}" Description="{loc:Localized SignalNowCautionDescription}" />
+                <ui:FASettingsExpanderItem>
+                    <TextBlock Text="{loc:Localized SignalNowLogWarning}"
+                       Background="{DynamicResource WarningBackgroundColor}"
+                       Foreground="{DynamicResource WarningForegroundColor}"
+                       FontWeight="Bold" FontSize="12" />
+                </ui:FASettingsExpanderItem>
+            </ui:FASettingsExpander>
+
+            <Expander Header="DM-D.S.S" IsExpanded="True" Margin="10,3">
+                <StackPanel>
+                    <TextBlock Text="{loc:Localized DmdataConnectionInfo}" FontSize="12" />
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+		     xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             xmlns:wf="clr-namespace:KyoshinEewViewer.Series.Earthquake.Workflow;assembly=KyoshinEewViewer"
+             mc:Ignorable="d" d:DesignWidth="300" d:DesignHeight="350"
+             x:DataType="wf:EarthquakeInformationTrigger" x:CompileBindings="True"
+             x:Class="KyoshinEewViewer.Series.Earthquake.Workflow.EarthquakeInformationTriggerControl">
+    <StackPanel>
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{loc:Localized EewTriggerMaximumIntensity}" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{x:Static wf:EarthquakeInformationTrigger.ShindoNames}" SelectedValue="{Binding Intensity}" SelectedValueBinding="{ReflectionBinding Key}" DisplayMemberBinding="{ReflectionBinding Value.Value}" />
+            <CheckBox Content="{loc:Localized EewTriggerIncludeGreater}" IsChecked="{Binding IncludeGreaterIntensity}" Margin="8,0,0,0" VerticalAlignment="Center" />
+        </StackPanel>
+        <WrapPanel Margin="0,0,0,10">
+            <RadioButton Content="{loc:Localized EarthquakeTriggerInformationReceived}" IsChecked="{Binding !IsIntensityChangeOnly}"
+                            ToolTip.Tip="{loc:Localized EarthquakeTriggerInformationReceivedTooltip}" />
+            <RadioButton Content="{loc:Localized EarthquakeTriggerIntensityChanged}" IsChecked="{Binding IsIntensityChangeOnly}"
+                            ToolTip.Tip="{loc:Localized EarthquakeTriggerIntensityChangedTooltip}" />
+        </WrapPanel>
+        <WrapPanel IsVisible="{Binding IsIntensityChangeOnly}">
+            <CheckBox Content="{loc:Localized EarthquakeTriggerIntensityIncreaseOnly}" IsChecked="{Binding IsIntensityIncreaseOnly}" />
+        </WrapPanel>
+        <WrapPanel IsVisible="{Binding !IsIntensityChangeOnly}">
+            <CheckBox IsChecked="{Binding EnableSokuhou}" Content="{loc:Localized EarthquakeTriggerSokuhou}" />
+            <CheckBox IsChecked="{Binding EnableEpicenter}" Content="{loc:Localized EarthquakeTriggerEpicenter}" />
+            <CheckBox IsChecked="{Binding EnableDetail}" Content="{loc:Localized EarthquakeTriggerDetail}" />
+            <CheckBox IsChecked="{Binding EnableUpdateEpicenter}" Content="{loc:Localized EarthquakeTriggerNotableUpdate}" />
+            <CheckBox IsChecked="{Binding EnableTsunami}" Content="{loc:Localized EarthquakeTriggerTsunamiUpdate}" />
+            <CheckBox IsChecked="{Binding EnableLpgm}" Content="{loc:Localized EarthquakeTriggerLongPeriod}" />
+        </WrapPanel>
+    </StackPanel>
+</UserControl>

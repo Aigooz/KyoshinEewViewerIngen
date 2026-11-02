@@ -1,0 +1,260 @@
+using KyoshinEewViewer.Series.KyoshinMonitor.Services.Eew;
+using KyoshinEewViewer.Series.KyoshinMonitor.Services;
+using KyoshinEewViewer.Series.KyoshinMonitor.Models;
+using KyoshinEewViewer.Services;
+using R3;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using KyoshinEewViewer.Core.Models;
+using KyoshinEewViewer.CustomControl;
+using SkiaSharp;
+using KyoshinEewViewer.Map;
+using KyoshinEewViewer.Services.ExternalPublishers.Axis;
+using KyoshinEewViewer.Services.ExternalPublishers.Axis.ApiModels;
+using System.Text.Json;
+using KyoshinEewViewer.Services.ExternalPublishers.Axis.ApiModels.Message;
+using KyoshinMonitorLib;
+using KyoshinEewViewer.Core;
+using Microsoft.Extensions.Logging;
+using KyoshinEewViewer.Localization;
+using KyoshinEewViewer.Series.KyoshinMonitor.Workflow;
+
+namespace KyoshinEewViewer.Series.KyoshinMonitor;
+
+public class RealtimeEarthquakeInformationHost : EarthquakeInformationHost
+{
+	private ILogger Logger { get; }
+
+	internal bool IsRunning { get; private set; }
+
+	private EewController EewController { get; }
+	public void PlayDebugAlert(EewEventType type, Eew eew)
+		=> EewController.PlayDebugAlert(type, eew);
+	public KyoshinMonitorWatchService KyoshinMonitorWatcher { get; }
+	private SignalNowFileWatcher SignalNowEewReceiver { get; }
+	public EewTelegramSubscriber EewTelegramSubscriber { get; }
+	public AxisInformationProvider AxisInformationProvider { get; }
+	private TimerService TimerService { get; }
+
+	private KyoshinEventStateTracker EventStateTracker { get; } = new();
+
+	public override DateTime CurrentTime =>
+		Config.Eew.SyncKyoshinMonitorPsWave ? KyoshinMonitorWatcher.CurrentDisplayTime : TimerService.CurrentTime;
+
+	public RealtimeEarthquakeInformationHost(
+		ILogger<RealtimeEarthquakeInformationHost> logger,
+		KyoshinEewViewerConfiguration config,
+		EewController eewController,
+		TimerService timerService,
+		TelegramProvideService telegramProvider,
+		AxisInformationProvider axisInformationProvider,
+		ObservationPointsUpdateService observationPointsUpdateService
+	) : base(false, config)
+	{
+		UpdateReplayDescription();
+		LocalizationCulture.LanguageChanged += OnLanguageChanged;
+
+		Logger = logger;
+		TimerService = timerService;
+		EewController = eewController;
+		TimerService.TimerElapsed += t => EewController.TimerElapsed(t);
+		KyoshinMonitorWatcher = new KyoshinMonitorWatchService(AppLog.Create<KyoshinMonitorWatchService>(), Config, EewController, observationPointsUpdateService);
+		TimerService.DelayedTimerElapsed += t =>
+		{
+			if (!IsRunning)
+				return;
+			KyoshinMonitorWatcher.TimerElapsed(t).Wait();
+		};
+		SignalNowEewReceiver = new SignalNowFileWatcher(AppLog.Create<SignalNowFileWatcher>(), config, EewController, TimerService);
+		EewTelegramSubscriber = new EewTelegramSubscriber(AppLog.Create<EewTelegramSubscriber>(), EewController, telegramProvider, TimerService);
+
+		EewTelegramSubscriber.ObservePropertyChanged(x => x.Enabled).Subscribe(x => DmdataReceiving = x);
+		EewTelegramSubscriber.ObservePropertyChanged(x => x.WarningOnlyEnabled).Subscribe(x => DmdataWarningOnlyReceiving = x);
+		EewTelegramSubscriber.ObservePropertyChanged(x => x.IsDisconnected).Subscribe(x => DmdataDisconnected = x);
+		KyoshinMonitorWatcher.WarningMessageUpdated += m => WarningMessage = m;
+		KyoshinMonitorWatcher.RealtimeDataParseProcessStarted += t => IsWorking = true;
+
+		AxisInformationProvider = axisInformationProvider;
+
+		// EEW受信
+		EewController.EewUpdated += (time, eews) =>
+		{
+			Eews = eews.OrderByDescending(eew => eew.Hypocenter?.OccurrenceTime).ToArray();
+
+			RefreshForecastDisplay();
+
+			UpateFocusPoint(time);
+			OnEewUpdated(time, eews);
+		};
+
+		KyoshinMonitorWatcher.RealtimeDataUpdated += e =>
+		{
+			if (e.data != null)
+				WarningMessage = null;
+			IsWorking = false;
+			CurrentDisplayTime = e.time;
+			KyoshinEvents = e.events;
+			if (e.events.Length != 0)
+			{
+				foreach (var evt in e.events)
+				{
+					var result = EventStateTracker.CheckAndUpdate(evt);
+					if (result.ShouldNotify)
+						OnKyoshinEventUpdated((e.time, evt, result.IsLevelUp, result.IsRegionExpanded, result.IsSubRegionExpanded));
+				}
+				EventStateTracker.RemoveStaleEntries(e.events);
+
+				// 揺れ検知地域を更新
+				ShakeDetectedRegions = ShakeDetectedRegionBuilder.Build(e.events, RegionSubRegionMap);
+				ShakeDetectedLevel = e.events.Max(ev => ev.Level);
+			}
+			else
+			{
+				ShakeDetectedRegions = [];
+			}
+
+			// 揺れ検知パネル表示判定: 通知レベル以上の場合のみ表示
+			ShowShakeDetectedPanel = ShakeDetectedRegions.Length > 0 &&
+				ShakeDetectedLevel >= Config.KyoshinMonitor.EventNotificationLevel;
+
+			UpateFocusPoint(e.time);
+			OnRealtimeDataUpdated(e);
+		};
+		IsSignalNowEewReceiving = SignalNowEewReceiver.CanReceive;
+
+		Config.Axis.ObservePropertyChanged(x => x.Enable).Subscribe(e => AxisReceiving = e);
+		AxisInformationProvider.ObservePropertyChanged(x => x.IsConnected).Subscribe(e => {
+			AxisDisconnected = !e || (!AxisInformationProvider.CurrentPayload?.Channels.Contains("eew") ?? true);
+		});
+		AxisInformationProvider.MessageReceived += AxisMessageReceived;
+
+		// 全EEWソース受信失敗の判定
+		Observable.CombineLatest(
+				this.ObservePropertyChanged(x => x.AxisReceiving).AsUnitObservable(),
+				this.ObservePropertyChanged(x => x.AxisDisconnected).AsUnitObservable(),
+				this.ObservePropertyChanged(x => x.IsSignalNowEewReceiving).AsUnitObservable(),
+				this.ObservePropertyChanged(x => x.DmdataReceiving).AsUnitObservable(),
+				this.ObservePropertyChanged(x => x.DmdataDisconnected).AsUnitObservable(),
+				this.ObservePropertyChanged(x => x.Config, x => x.Eew, x => x.EnableKyoshinMonitor).AsUnitObservable(),
+				this.ObservePropertyChanged(x => x.Config, x => x.KyoshinMonitor, x => x.ReceiveMode).AsUnitObservable())
+			.Subscribe(e => {
+				AllEewSourceFailed = (!AxisReceiving || AxisDisconnected) &&
+									 !IsSignalNowEewReceiving &&
+									 (!DmdataReceiving || DmdataDisconnected) &&
+									 (!Config.Eew.EnableKyoshinMonitor || Config.KyoshinMonitor.ReceiveMode == KyoshinEewViewerConfiguration.KyoshinMonitorConfig.Mode.None);
+			});
+	}
+
+	private void OnLanguageChanged(object? sender, EventArgs e)
+		=> UpdateReplayDescription();
+
+	private void UpdateReplayDescription()
+		=> ReplayDescription = LocalizedExtension.Get("Realtime");
+
+	public void Start()
+	{
+		if (IsRunning)
+			return;
+		IsRunning = true;
+
+		KyoshinEvents = [];
+		ShakeDetectedRegions = [];
+		KyoshinMonitorWatcher.ResetHistories();
+		EventStateTracker.Clear();
+		_ = KyoshinMonitorWatcher.Initalize();
+
+		// 観測点から地域マッピングを構築
+		KyoshinMonitorWatcher.RealtimeDataUpdated += BuildRegionMap;
+
+		// 時刻ジャンプ(スリープ復帰など)時のリセット
+		KyoshinMonitorWatcher.TimeJumpDetected += OnTimeJumpDetected;
+
+		TimerService.StartMainTimer();
+		AxisInformationProvider.Initialize();
+	}
+
+	private void OnTimeJumpDetected(TimeSpan jump)
+	{
+		Logger.LogWarning("時刻ジャンプによる強震モニタ履歴のリセットを実行します: {TotalSeconds:F1}秒", jump.TotalSeconds);
+		EventStateTracker.Clear();
+		KyoshinEvents = [];
+		ShakeDetectedRegions = [];
+	}
+
+	private void BuildRegionMap((DateTime time, RealtimeObservationPoint[] data, KyoshinEvent[] events) e)
+	{
+		if (e.data == null || e.data.Length == 0)
+			return;
+
+		// 1回だけ実行
+		KyoshinMonitorWatcher.RealtimeDataUpdated -= BuildRegionMap;
+
+		// 全観測点から Region → SubRegion のマッピングを構築
+		foreach (var point in e.data)
+		{
+			if (!RegionSubRegionMap.TryGetValue(point.Region, out var subRegions))
+			{
+				subRegions = [];
+				RegionSubRegionMap[point.Region] = subRegions;
+			}
+			subRegions.Add(point.SubRegion);
+		}
+
+		Logger.LogDebug("地域マッピングを構築しました: {Count} 地域", RegionSubRegionMap.Count);
+	}
+
+	public void Stop()
+		=> IsRunning = false;
+
+	private void AxisMessageReceived(AxisWebSocketMessage message)
+	{
+		try
+		{
+			if (message.Channel != "eew")
+				return;
+
+			Logger.LogDebug("AXIS のEEWを受信しました: {Payload}", JsonSerializer.Serialize(message));
+
+			var eew = message.Message.Deserialize<EewMessage>();
+
+			if ((eew?.Flag?.IsTraining ?? true) ||
+				!(eew?.Hypocenter?.Depth?.Length > 2) ||
+				!int.TryParse(eew.Hypocenter.Depth[..^2], out var depth))
+				return;
+			float? magnitude = float.TryParse(eew.Magnitude, out var m) ? m : null;
+
+			if (eew.EventID == null)
+				return;
+
+			// アプリ内の時刻は日本標準時の壁時計で統一しているため、マシンのタイムゾーンに依存しないよう明示的に変換する
+			var originTime = eew.OriginDateTime.ToOffset(TimeSpan.FromHours(9)).DateTime;
+			var reportTime = eew.ReportDateTime.ToOffset(TimeSpan.FromHours(9)).DateTime;
+
+			EewController.Update(new()
+			{
+				Id = eew.EventID,
+				Source = Models.EewSource.Axis,
+				DisplaySource = "AXIS",
+				Hypocenter = new()
+				{
+					Depth = depth,
+					Location = eew.Hypocenter.Coordinate?.Length >= 2 ? new(eew.Hypocenter.Coordinate[1], eew.Hypocenter.Coordinate[0]) : null,
+					Magnitude = magnitude,
+					OccurrenceTime = originTime,
+					Place = eew.Hypocenter.Name,
+					IsTemporary = depth == 10 && magnitude is { } m2 && Math.Abs(m2 - 1.0) < 0.01,
+				},
+				IsFinal = eew.Flag.IsFinal,
+				ReceiveTime = reportTime,
+				SerialNo = eew.Serial,
+				MaxIntensity = eew.Intensity?.ToJmaIntensity() ?? JmaIntensity.Unknown,
+				IsWarning = (eew.Text?.Contains("強い揺れ") ?? false) || eew.Intensity?.ToJmaIntensity() >= JmaIntensity.Int5Lower,
+			}, reportTime);
+		}
+		catch (Exception ex)
+		{
+			Logger.LogError(ex, "AXISのEEWメッセージ処理中にエラーが発生しました");
+		}
+	}
+}

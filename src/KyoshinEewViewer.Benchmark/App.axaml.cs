@@ -1,0 +1,63 @@
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+using KyoshinEewViewer.Core;
+using KyoshinEewViewer.Core.Models;
+using KyoshinEewViewer.CustomControl;
+using KyoshinEewViewer.Series;
+using R3;
+using System.Reactive.Linq;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace KyoshinEewViewer.Benchmark
+{
+	public class App : Application
+	{
+		public override void Initialize() => AvaloniaXamlLoader.Load(this);
+
+		public override void OnFrameworkInitializationCompleted()
+		{
+            Utils.OverrideVersion = "SlackBot";
+
+			KyoshinEewViewerApp.Selector = ThemeSelector.Create(".");
+			KyoshinEewViewerApp.Selector.EnableThemes(this);
+			var config = ServiceLocator.Current.RequireService<KyoshinEewViewerConfiguration>();
+
+			if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+			{
+				KyoshinEewViewerApp.TopLevelControl = desktop.MainWindow = new MainWindow();
+				KyoshinEewViewerApp.Selector.ApplyTheme(config.Theme.WindowThemeName, config.Theme.IntensityThemeName);
+				KyoshinEewViewerApp.Selector.ObservePropertyChanged(x => x.SelectedIntensityTheme).Where(x => x != null)
+					.Subscribe(x =>
+					{
+						config.Theme.IntensityThemeName = x?.Name ?? "Standard";
+						FixedObjectRenderer.UpdateIntensityPaintCache(this);
+					});
+				KyoshinEewViewerApp.Selector.ObservePropertyChanged(x => x.SelectedWindowTheme).Where(x => x != null).Subscribe(x =>
+				{
+					config.Theme.WindowThemeName = x?.Name ?? "Light";
+					FixedObjectRenderer.UpdateIntensityPaintCache(this);
+				});
+			}
+
+			base.OnFrameworkInitializationCompleted();
+		}
+
+		public override void RegisterServices()
+		{
+			var services = new ServiceCollection();
+			services.SetupConfigurationAndLogging(config =>
+			{
+				// 強制設定
+				config.Logging.Enable = false;
+				config.Map.AutoFocusAnimation = false;
+				config.Update.SendCrashReport = false;
+				config.Earthquake.ShowHistory = false;
+			});
+			services.AddKyoshinEewViewer();
+
+			ServiceLocator.SetProvider(services.BuildServiceProvider());
+			base.RegisterServices();
+		}
+	}
+}

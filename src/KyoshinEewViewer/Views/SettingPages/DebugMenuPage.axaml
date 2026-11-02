@@ -1,0 +1,194 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 xmlns:vm="using:KyoshinEewViewer.ViewModels"
+			 xmlns:ui="using:FluentAvalonia.UI.Controls"
+			 xmlns:loc="using:KyoshinEewViewer.Localization"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="600"
+			 x:DataType="vm:SettingWindowViewModel" x:CompileBindings="True"
+             x:Class="KyoshinEewViewer.Views.SettingPages.DebugMenuPage">
+    <ScrollViewer>
+        <StackPanel>
+            <Border Margin="0,0,0,12" Padding="12" Background="{DynamicResource CardBackgroundColor}" BorderBrush="{DynamicResource BorderColor}" BorderThickness="1" CornerRadius="4">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel Spacing="3" VerticalAlignment="Center">
+                        <TextBlock Text="{loc:Localized DebugInteractiveSimulationTitle}" FontSize="18" FontWeight="Bold" />
+                        <TextBlock Text="{loc:Localized DebugInteractiveSimulationDescription}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="{loc:Localized DebugOpenInteractiveSimulation}" Command="{Binding OpenEarthquakeSimulationCommand}" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+            <HeaderedContentControl>
+                <HeaderedContentControl.Header>
+                    <TextBlock Text="{loc:Localized DebugAlertPreview}" FontSize="24" FontFamily="{DynamicResource MainMediumFont}" />
+                </HeaderedContentControl.Header>
+                <StackPanel Margin="2" Spacing="8">
+                    <TextBlock Text="{loc:Localized DebugAlertPreviewDescription}" TextWrapping="Wrap" />
+                    <TextBlock Text="{loc:Localized DebugSeriesUnavailable}" IsVisible="{Binding !IsKyoshinMonitorDebugAvailable}" TextWrapping="Wrap" />
+                    <StackPanel IsVisible="{Binding IsKyoshinMonitorDebugAvailable}" Spacing="6">
+                        <TextBlock Text="{loc:Localized DebugEewPreview}" FontWeight="Bold" />
+                        <CheckBox Content="{loc:Localized DebugPreviewSound}" IsChecked="{Binding DebugEewSoundEnabled}" />
+                        <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="{loc:Localized DebugEewLatitude}" />
+                                <NumericUpDown Value="{Binding DebugEewLatitude}" Minimum="-90" Maximum="90" Increment="0.01" FormatString="0.0000" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="3">
+                                <TextBlock Text="{loc:Localized DebugEewLongitude}" />
+                                <NumericUpDown Value="{Binding DebugEewLongitude}" Minimum="-180" Maximum="180" Increment="0.01" FormatString="0.0000" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="3">
+                                <TextBlock Text="{loc:Localized DebugEewDepth}" />
+                                <NumericUpDown Value="{Binding DebugEewDepth}" Minimum="0" Maximum="700" Increment="1" FormatString="0" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Spacing="3">
+                                <TextBlock Text="{loc:Localized DebugEewMagnitude}" />
+                                <NumericUpDown Value="{Binding DebugEewMagnitude}" Minimum="0" Maximum="9.9" Increment="0.1" FormatString="0.0" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="3">
+                                <TextBlock Text="{loc:Localized DebugEewIntensity}" />
+                                <ComboBox ItemsSource="{x:Static vm:SettingWindowViewModel.DebugIntensityNames}" SelectedValue="{Binding DebugEewIntensity}" SelectedValueBinding="{ReflectionBinding Key}" DisplayMemberBinding="{ReflectionBinding Value.Value}" />
+                            </StackPanel>
+                        </Grid>
+                        <WrapPanel>
+                            <Button Content="{loc:Localized DebugEewPublishForecast}" Command="{Binding DebugPublishEewCommand}" Margin="2" />
+                            <Button Content="{loc:Localized DebugEewUpgradeWarning}" Command="{Binding DebugUpgradeEewToWarningCommand}" Margin="2" />
+                            <Button Content="{loc:Localized DebugEewDowngradeForecast}" Command="{Binding DebugDowngradeEewToForecastCommand}" Margin="2" />
+                            <Button Content="{loc:Localized DebugEewIntensityUp}" Command="{Binding DebugIncreaseEewIntensityCommand}" Margin="2" />
+                            <Button Content="{loc:Localized DebugEewIntensityDown}" Command="{Binding DebugDecreaseEewIntensityCommand}" Margin="2" />
+                            <Button Content="{loc:Localized DebugEewFinal}" Command="{Binding DebugFinalizeEewCommand}" Margin="2" />
+                            <Button Content="{loc:Localized DebugEewCancel}" Command="{Binding DebugCancelEewCommand}" Margin="2" />
+                            <Button Content="{loc:Localized DebugClearPreview}" Command="{Binding DebugClearEewCommand}" Margin="2" />
+                        </WrapPanel>
+                    </StackPanel>
+                    <TextBlock Text="{loc:Localized DebugSeriesUnavailable}" IsVisible="{Binding !IsTsunamiDebugAvailable}" TextWrapping="Wrap" />
+                    <StackPanel IsVisible="{Binding IsTsunamiDebugAvailable}" Spacing="6">
+                        <TextBlock Text="{loc:Localized DebugTsunamiPreview}" FontWeight="Bold" />
+                        <CheckBox Content="{loc:Localized DebugPreviewSound}" IsChecked="{Binding DebugTsunamiSoundEnabled}" />
+                        <StackPanel Spacing="5">
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                <ComboBox ItemsSource="{x:Static vm:SettingWindowViewModel.DebugTsunamiAreaNames}" SelectedValue="{Binding DebugTsunamiAreaCode}" SelectedValueBinding="{ReflectionBinding Key}" DisplayMemberBinding="{ReflectionBinding Value}" />
+                                <TextBlock Grid.Column="1" Text="{loc:Localized DebugTsunamiCurrentInstruction}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            </Grid>
+                            <WrapPanel>
+                            <Button Content="{loc:Localized DebugTsunamiForecast}" Command="{Binding DebugPublishTsunamiForecastCommand}" Margin="2" />
+                            <Button Content="{loc:Localized DebugTsunamiAdvisory}" Command="{Binding DebugPublishTsunamiAdvisoryCommand}" Margin="2" />
+                            <Button Content="{loc:Localized DebugTsunamiWarning}" Command="{Binding DebugPublishTsunamiWarningCommand}" Margin="2" />
+                            <Button Content="{loc:Localized DebugTsunamiMajorWarning}" Command="{Binding DebugPublishTsunamiMajorWarningCommand}" Margin="2" />
+                            <Button Content="{loc:Localized DebugTsunamiAreaClear}" Command="{Binding DebugClearTsunamiAreaCommand}" Margin="2" />
+                            <Button Content="{loc:Localized DebugTsunamiCancel}" Command="{Binding DebugCancelTsunamiCommand}" Margin="2" />
+                            <Button Content="{loc:Localized DebugClearPreview}" Command="{Binding DebugClearTsunamiCommand}" Margin="2" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </HeaderedContentControl>
+
+			<HeaderedContentControl IsVisible="{Binding IsKyoshinMonitorDebugAvailable}">
+				<HeaderedContentControl.Header>
+					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+						<TextBlock Text="{loc:Localized DebugObservationPointPreview}" FontSize="24" FontFamily="{DynamicResource MainMediumFont}" />
+						<TextBlock Grid.Column="1" Text="{Binding DebugStationCountText}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+					</Grid>
+				</HeaderedContentControl.Header>
+				<StackPanel Margin="2" Spacing="8">
+					<ListBox ItemsSource="{Binding DebugObservationPoints}"
+							 SelectedItem="{Binding SelectedDebugObservationPoint, Mode=TwoWay}"
+							 Height="170" IsVisible="{Binding HasDebugObservationPoints}">
+						<ListBox.ItemTemplate>
+							<DataTemplate x:DataType="vm:DebugObservationPointRow">
+								<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="30">
+									<TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+									<TextBlock Grid.Column="1" Text="{Binding DisplayText}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+								</Grid>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
+					<TextBlock Text="{loc:Localized DebugStationEmpty}" IsVisible="{Binding !HasDebugObservationPoints}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+					<Grid ColumnDefinitions="*,*,*" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="6">
+						<StackPanel Spacing="3">
+							<TextBlock Text="{loc:Localized DebugStationLatitude}" />
+							<NumericUpDown Value="{Binding DebugStationLatitude}" Minimum="-90" Maximum="90" Increment="0.01" FormatString="0.0000" />
+						</StackPanel>
+						<StackPanel Grid.Column="1" Spacing="3">
+							<TextBlock Text="{loc:Localized DebugStationLongitude}" />
+							<NumericUpDown Value="{Binding DebugStationLongitude}" Minimum="-180" Maximum="180" Increment="0.01" FormatString="0.0000" />
+						</StackPanel>
+						<StackPanel Grid.Column="2" Spacing="3">
+							<TextBlock Text="{loc:Localized DebugStationIntensity}" />
+							<ComboBox ItemsSource="{x:Static vm:SettingWindowViewModel.DebugIntensityNames}" SelectedValue="{Binding DebugStationIntensity}" SelectedValueBinding="{ReflectionBinding Key}" DisplayMemberBinding="{ReflectionBinding Value.Value}" />
+						</StackPanel>
+						<TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding DebugStationStatus}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+					</Grid>
+					<WrapPanel>
+						<Button Content="{loc:Localized DebugStationUseEpicenter}" Command="{Binding DebugUseEpicenterForObservationPointCommand}" Margin="2" />
+						<Button Content="{loc:Localized DebugStationAdd}" Command="{Binding DebugAddObservationPointCommand}" Margin="2" />
+						<Button Content="{loc:Localized DebugStationUpdate}" Command="{Binding DebugUpdateObservationPointCommand}" IsEnabled="{Binding HasSelectedDebugObservationPoint}" Margin="2" />
+						<Button Content="{loc:Localized DebugStationRemove}" Command="{Binding DebugRemoveObservationPointCommand}" IsEnabled="{Binding HasSelectedDebugObservationPoint}" Margin="2" />
+					</WrapPanel>
+					<WrapPanel>
+						<Button Content="{loc:Localized DebugStationPopulate}" Command="{Binding DebugPopulateObservationPointsCommand}" Margin="2" />
+						<Button Content="{loc:Localized DebugStationClear}" Command="{Binding DebugClearObservationPointsCommand}" Margin="2" />
+					</WrapPanel>
+				</StackPanel>
+			</HeaderedContentControl>
+
+			<HeaderedContentControl IsVisible="{Binding IsKyoshinMonitorDebugAvailable}">
+				<HeaderedContentControl.Header>
+					<TextBlock Text="{loc:Localized DebugObservationHypocenterTitle}" FontSize="24" FontFamily="{DynamicResource MainMediumFont}" />
+				</HeaderedContentControl.Header>
+				<StackPanel Margin="2" Spacing="6">
+					<TextBlock Text="{loc:Localized DebugObservationHypocenterDescription}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+					<WrapPanel>
+						<Button Content="{loc:Localized DebugHypocenterStart}" Command="{Binding DebugSetObservationHypocenterCommand}" Margin="2" />
+						<Button Content="{loc:Localized DebugHypocenterClear}" Command="{Binding DebugClearObservationHypocenterCommand}" Margin="2" />
+					</WrapPanel>
+				</StackPanel>
+			</HeaderedContentControl>
+
+            <StackPanel IsVisible="{Binding IsDebug}">
+            <HeaderedContentControl>
+                <HeaderedContentControl.Header>
+                    <TextBlock Text="{loc:Localized DebugEarthquakeInformation}" FontSize="24" FontFamily="{DynamicResource MainMediumFont}" />
+                </HeaderedContentControl.Header>
+                <StackPanel Margin="2" HorizontalAlignment="Stretch">
+                    <Grid ColumnDefinitions="auto,*,auto">
+                        <TextBlock Text="eventID:" Margin="0,0,5,0" />
+                        <TextBox Grid.Column="1" Text="{Binding JmaEqdbId}" Margin="0,0,5,0" />
+                        <Button Grid.Column="2" Content="{loc:Localized DebugGet}" Command="{Binding ProcessJmaEqdbRequest}" />
+                    </Grid>
+                </StackPanel>
+            </HeaderedContentControl>
+            <HeaderedContentControl>
+                <HeaderedContentControl.Header>
+                    <TextBlock Text="{loc:Localized DebugDisasterCrisisReport}" FontSize="24" FontFamily="{DynamicResource MainMediumFont}" />
+                </HeaderedContentControl.Header>
+                <StackPanel Margin="2" HorizontalAlignment="Stretch">
+                    <Grid ColumnDefinitions="auto,*,auto">
+                        <TextBlock Text="HEX:" Margin="0,0,5,0" />
+                        <TextBox Grid.Column="1" Text="{Binding QzqsmHexString}" Margin="0,0,5,0" AcceptsReturn="True" />
+                        <Button Grid.Column="2" Content="{loc:Localized DebugSend}" Command="{Binding ProcessDCReportRequest}" />
+                    </Grid>
+                </StackPanel>
+            </HeaderedContentControl>
+            <Button Content="{loc:Localized DebugCrashApp}" FontSize="24" Command="{Binding CrashApp}" HorizontalAlignment="Center">
+                <Button.Styles>
+                    <Style>
+                        <Style.Resources>
+                            <SolidColorBrush x:Key="ThemeBorderMidBrush">Red</SolidColorBrush>
+                            <SolidColorBrush x:Key="ThemeControlHighBrush">DarkRed</SolidColorBrush>
+                            <SolidColorBrush x:Key="ButtonBackground">DarkRed</SolidColorBrush>
+                            <SolidColorBrush x:Key="ButtonBackgroundPointerOver">Red</SolidColorBrush>
+                            <SolidColorBrush x:Key="ButtonBackgroundPressed">OrangeRed</SolidColorBrush>
+                            <SolidColorBrush x:Key="ButtonForeground">White</SolidColorBrush>
+                            <SolidColorBrush x:Key="ButtonForegroundPointerOver">White</SolidColorBrush>
+                            <SolidColorBrush x:Key="ButtonForegroundPressed">White</SolidColorBrush>
+                        </Style.Resources>
+                    </Style>
+                </Button.Styles>
+            </Button>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

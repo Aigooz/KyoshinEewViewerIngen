@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:KyoshinEewViewer.CustomControl;assembly=KyoshinEewViewer.CustomControl"
+             xmlns:local="clr-namespace:KyoshinEewViewer.Series.Qzss.Models"
+             xmlns:conv="clr-namespace:KyoshinEewViewer.Series.Qzss.Converters"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             Foreground="{DynamicResource MainForegroundColor}"
+             x:DataType="local:HypocenterReportGroup"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             x:Class="KyoshinEewViewer.Series.Qzss.Models.HypocenterReportControl">
+    <UserControl.Resources>
+        <conv:DCReportConverters x:Key="DCReportConverter" />
+    </UserControl.Resources>
+    <Panel>
+        <Border Margin="5" VerticalAlignment="Bottom" HorizontalAlignment="Right" IsVisible="{Binding Comments, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+				Background="{DynamicResource DockBackgroundColor}" CornerRadius="4">
+            <TextBlock Text="{Binding Comments}" Margin="5,0" FontSize="18" HorizontalAlignment="Right" TextWrapping="Wrap" />
+        </Border>
+
+        <StackPanel Width="240" VerticalAlignment="Top" HorizontalAlignment="Left">
+            <local:DCReportHeaderControl Title="{loc:Localized QzssReportHeaderHypocenter}" />
+
+            <Border Background="{DynamicResource DockTitleBackgroundColor}" CornerRadius="4,4,0,0">
+                <TextBlock Text="{loc:Localized QzssReportHypocenter}" FontWeight="Bold" FontSize="20" Margin="10,0" VerticalAlignment="Center" HorizontalAlignment="Center" />
+            </Border>
+            <Border Background="{DynamicResource DockBackgroundColor}" CornerRadius="0,0,4,4">
+                <StackPanel Margin="10,5">
+                    <TextBlock Text="{loc:Localized QzssReportOccurrenceTime}" FontSize="14" Margin="0,-3,0,-16" />
+                    <StackPanel Orientation="Horizontal" Margin="0,3,0,0" HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding OccurrenceTime, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=QzssDateFormatDay}" Margin="0,0,0,-2" FontSize="18" VerticalAlignment="Bottom" />
+                        <TextBlock Text="{Binding OccurrenceTime, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=QzssDateFormatTime}" Margin="0,0,0,-3" FontSize="23" VerticalAlignment="Bottom" />
+                        <TextBlock Text="{loc:Localized QzssReportOccurrenceApprox}" FontSize="14" VerticalAlignment="Bottom" Margin="0,0,0,-2" />
+                    </StackPanel>
+
+                    <TextBlock Text="{loc:Localized QzssReportEpicenter}" FontSize="14" Margin="0,-3,0,-16" />
+                    <Viewbox Stretch="Fill" StretchDirection="DownOnly" Height="35" MaxWidth="185" HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding Epicenter, Converter={StaticResource DCReportConverter}, ConverterParameter=Epicenter}" FontSize="24" FontWeight="Bold" />
+                    </Viewbox>
+
+                    <Panel Margin="0,-3,0,0">
+                        <TextBlock Text="{loc:Localized QzssReportMagnitude}" FontSize="14" VerticalAlignment="Top" />
+                        <StackPanel
+                            IsVisible="{Binding MagnitudeAltString, Converter={x:Static StringConverters.IsNullOrEmpty}}"
+                            Orientation="Horizontal" HorizontalAlignment="Right">
+                            <TextBlock Text="M" FontSize="22" FontWeight="Bold"
+                                        VerticalAlignment="Bottom" />
+                            <TextBlock Text="{Binding Magnitude, StringFormat={}{0:0.0}}"
+                                        Margin="0,0,0,-2" FontSize="28" FontWeight="Bold"
+                                        VerticalAlignment="Bottom" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding MagnitudeAltString}"
+                                    IsVisible="{Binding MagnitudeAltString, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                    FontSize="18" FontWeight="Bold" VerticalAlignment="Bottom"
+                                    HorizontalAlignment="Right" />
+                    </Panel>
+
+                    <Panel Margin="0,-3,0,0">
+                        <TextBlock Text="{loc:Localized QzssReportHypocenterDepth}" FontSize="14" VerticalAlignment="Top" />
+                        <StackPanel IsVisible="{Binding DepthAltString, Converter={x:Static ObjectConverters.IsNull}}"
+                                    Orientation="Horizontal" HorizontalAlignment="Right">
+                            <TextBlock Margin="0,0,0,-1"
+                                        Text="{Binding RawDepth}" FontSize="22"
+                                        VerticalAlignment="Bottom" />
+                            <TextBlock Text="km" FontSize="18" VerticalAlignment="Bottom" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding DepthAltString}" IsVisible="{Binding DepthAltString, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                    FontSize="21" Margin="0,1,0,0" HorizontalAlignment="Right" />
+                    </Panel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Panel>
+</UserControl>

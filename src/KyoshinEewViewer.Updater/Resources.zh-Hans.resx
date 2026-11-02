@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Close" xml:space="preserve"><value>关闭</value></data>
+  <data name="GettingUpdates" xml:space="preserve"><value>正在检查更新…</value></data>
+  <data name="ApplicationNotFound" xml:space="preserve"><value>找不到 KyoshinEewViewer</value></data>
+  <data name="ConfigurationReadFailed" xml:space="preserve"><value>无法读取 KyoshinEewViewer 配置文件</value></data>
+  <data name="GettingRelease" xml:space="preserve"><value>正在获取可用更新</value></data>
+  <data name="NoUpdates" xml:space="preserve"><value>没有可用更新</value></data>
+  <data name="UpdatingVersion" xml:space="preserve"><value>正在更新到 v{0}</value></data>
+  <data name="UnsupportedPlatform" xml:space="preserve"><value>当前平台不支持自动更新</value></data>
+  <data name="ReleaseFileNotFound" xml:space="preserve"><value>在发布版本中找不到更新文件</value></data>
+  <data name="DownloadingVersion" xml:space="preserve"><value>正在下载 v{0}</value></data>
+  <data name="DownloadSizeUnavailable" xml:space="preserve"><value>无法获取下载文件大小</value></data>
+  <data name="DownloadProgress" xml:space="preserve"><value>下载中：{0:#,0} KB / {1:#,0} KB</value></data>
+  <data name="ExtractingFiles" xml:space="preserve"><value>正在解压文件</value></data>
+  <data name="UpdateComplete" xml:space="preserve"><value>更新完成，正在启动应用</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>更新过程中发生问题</value></data>
+</root>
