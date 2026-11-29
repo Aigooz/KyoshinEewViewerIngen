@@ -156,7 +156,11 @@ public partial class EarthquakeSeries : SeriesBase
 			{
 				SourceString = s;
 				if (Config.Notification.SwitchEqSource)
-					NotificationService?.Notify("地震情報", s + "で地震情報を受信しています。", Notification.NotificationUrgency.Low);
+					NotificationService?.Notify(
+						"地震情報",
+						s + "で地震情報を受信しています。",
+						Notification.NotificationUrgency.Low,
+						Meta.Key);
 				IsLoading = false;
 				if (Service.Earthquakes.Count <= 0)
 				{
@@ -773,7 +777,8 @@ public partial class EarthquakeSeries : SeriesBase
 			if (IsHistoricalDatabase && HistoricalEarthquakes.Contains(_currentEvent))
 			{
 				_currentEvent.IsSelecting = true;
-				_ = ProcessJmaEqdbAsync(_currentEvent.EventId);
+				if (!_currentEvent.HasLocalEewArchive)
+					_ = ProcessJmaEqdbAsync(_currentEvent.EventId);
 				return;
 			}
 			if (!_currentEvent.IsSelecting)
@@ -879,13 +884,14 @@ public partial class EarthquakeSeries : SeriesBase
 		IsHistoricalReplayLoading = true;
 		try
 		{
+			var replayMode = earthquake.HasLocalEewArchive ? HistoricalReplayMode.Standard : SelectedHistoricalReplayMode;
 			await monitorSeries.StartHistoricalReplayAsync(new HistoricalReplayHypocenter(
 				earthquake.Time,
 				earthquake.Place,
 				earthquake.Location,
 				earthquake.Magnitude > 0 ? earthquake.Magnitude : null,
 				earthquake.Depth,
-				earthquake.Intensity), SelectedHistoricalReplayMode);
+				earthquake.Intensity), replayMode);
 		}
 		finally
 		{
@@ -902,6 +908,8 @@ public partial class EarthquakeSeries : SeriesBase
 	[RelayCommand]
 	private async Task ImportHistoricalWaveformsAsync()
 	{
+		const long maximumWaveformCsvFileBytes = 32 * 1024 * 1024;
+		const long maximumWaveformCsvBytes = 500 * 1024 * 1024;
 		if (!CanImportHistoricalWaveforms || CurrentEvent is not { } earthquake ||
 			KyoshinEewViewerApp.TopLevelControl is not { } topLevel)
 			return;
@@ -917,12 +925,69 @@ public partial class EarthquakeSeries : SeriesBase
 
 		IsHistoricalReplayLoading = true;
 		HistoricalWaveformImportStatus = null;
+		var temporaryDirectory = Path.Combine(Path.GetTempPath(), $"kevi-waveforms-{Guid.NewGuid():N}");
 		try
 		{
 			var hypocenter = new HistoricalReplayHypocenter(earthquake.Time, earthquake.Place, earthquake.Location,
 				earthquake.Magnitude > 0 ? earthquake.Magnitude : null, earthquake.Depth, earthquake.Intensity);
+			var paths = new List<string>(files.Count);
+			long totalLength = 0;
+			Directory.CreateDirectory(temporaryDirectory);
+			foreach (var file in files)
+			{
+				var localPath = file.TryGetLocalPath();
+				if (localPath == null)
+				{
+					// JMA waveform CSVs use the station code as their filename stem.
+					// Keep that name intact inside a unique subdirectory instead of
+					// replacing it with a GUID, which would make every SAF import look
+					// like an unknown station.
+					var providerName = string.IsNullOrWhiteSpace(file.Name) ? "waveform.csv" : file.Name;
+					var fileName = Path.GetFileName(providerName.Replace('\\', '/'));
+					if (string.IsNullOrWhiteSpace(fileName))
+						fileName = "waveform.csv";
+					var fileDirectory = Path.Combine(temporaryDirectory, Guid.NewGuid().ToString("N"));
+					Directory.CreateDirectory(fileDirectory);
+					localPath = Path.Combine(fileDirectory, fileName);
+					await using var source = await file.OpenReadAsync();
+					if (source.CanSeek &&
+						(source.Length > maximumWaveformCsvFileBytes ||
+						source.Length > maximumWaveformCsvBytes - totalLength))
+						throw new InvalidDataException(
+							"Selected waveform CSV files exceed the supported per-file or total import limit.");
+					await using var target = new FileStream(
+						localPath,
+						FileMode.CreateNew,
+						FileAccess.Write,
+						FileShare.None,
+						81920,
+						FileOptions.Asynchronous | FileOptions.SequentialScan);
+					var buffer = new byte[81920];
+					while (true)
+					{
+						var read = await source.ReadAsync(buffer);
+						if (read == 0)
+							break;
+						totalLength += read;
+						if (totalLength > maximumWaveformCsvBytes)
+							throw new InvalidDataException(
+								$"Selected waveform CSV files exceed the {maximumWaveformCsvBytes / (1024 * 1024)} MB import limit.");
+						await target.WriteAsync(buffer.AsMemory(0, read));
+					}
+				}
+				else
+				{
+					var length = new FileInfo(localPath).Length;
+					if (length > maximumWaveformCsvFileBytes ||
+						length > maximumWaveformCsvBytes - totalLength)
+						throw new InvalidDataException(
+							"Selected waveform CSV files exceed the supported per-file or total import limit.");
+					totalLength += length;
+				}
+				paths.Add(localPath);
+			}
 			var result = await _localWaveformImporter.ImportLocalCsvFilesAsync(hypocenter,
-				files.Select(file => file.Path.LocalPath).ToArray(), CancellationToken.None);
+				paths.ToArray(), CancellationToken.None);
 			HistoricalWaveformImportStatus = string.Format(CultureInfo.CurrentUICulture,
 				LocalizedExtension.Get("HistoricalWaveformImportResult"), result.Imported, result.Duplicates, result.Rejected);
 			if (result.Imported > 0)
@@ -931,13 +996,25 @@ public partial class EarthquakeSeries : SeriesBase
 				await PlayHistoricalEarthquakeAsync(earthquake);
 			}
 		}
-		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or HttpRequestException)
+		catch (Exception ex)
 		{
 			HistoricalWaveformImportStatus = string.Format(CultureInfo.CurrentUICulture,
 				LocalizedExtension.Get("HistoricalWaveformImportFailed"), ex.Message);
 		}
 		finally
 		{
+			try
+			{
+				Directory.Delete(temporaryDirectory, true);
+			}
+			catch (IOException)
+			{
+				// Temporary waveform files are best-effort cleanup.
+			}
+			catch (UnauthorizedAccessException)
+			{
+				// Temporary waveform files are best-effort cleanup.
+			}
 			IsHistoricalReplayLoading = false;
 		}
 	}
@@ -1062,9 +1139,31 @@ public partial class EarthquakeSeries : SeriesBase
 	internal static bool MatchesHistoricalMagnitude(EarthquakeEvent earthquake, int minimumMagnitude)
 		=> minimumMagnitude <= 0 || (earthquake.Magnitude > 0 && earthquake.Magnitude >= minimumMagnitude);
 
-	private static bool MatchesHistoricalIntensity(EarthquakeEvent earthquake, JmaIntensity minimumIntensity)
+	internal static bool MatchesHistoricalIntensity(EarthquakeEvent earthquake, JmaIntensity minimumIntensity)
 		=> minimumIntensity == JmaIntensity.Unknown ||
 			(earthquake.Intensity != JmaIntensity.Unknown && GetIntensityOrder(earthquake.Intensity) >= GetIntensityOrder(minimumIntensity));
+
+	internal static EarthquakeEvent? CreateLocalEewEarthquake(StoredHistoricalData<JmaEewArchive> stored)
+	{
+		var reports = stored.Data.Reports.OrderBy(report => report.ReceiveTime).ThenBy(report => report.SerialNo).ToArray();
+		var eventId = reports.FirstOrDefault()?.Id;
+		if (reports.Length == 0 || string.IsNullOrWhiteSpace(eventId))
+			return null;
+		var envelope = stored.Earthquake;
+		return new EarthquakeEvent(eventId)
+		{
+			Time = envelope.OccurrenceTime,
+			UpdatedTime = reports[^1].ReceiveTime,
+			Place = envelope.Place,
+			Location = envelope.Location,
+			Magnitude = envelope.Magnitude ?? 0,
+			Depth = envelope.Depth,
+			Intensity = envelope.Intensity,
+			IsHypocenterOnly = true,
+			HasLocalEewArchive = true,
+			Comment = "出典: ローカル緊急地震速報アーカイブ",
+		};
+	}
 
 	internal static string? GetJmaEqdbMinimumIntensityCode(JmaIntensity minimumIntensity)
 		=> minimumIntensity switch
@@ -1124,11 +1223,6 @@ public partial class EarthquakeSeries : SeriesBase
 
 		var latestAvailableDate = DateTimeOffset.Now.Date.AddDays(-2);
 		var queryEndDate = end.Date > latestAvailableDate ? latestAvailableDate : end.Date;
-		if (start.Date > queryEndDate)
-		{
-			HistoricalSearchError = LocalizedExtension.Get("HistoricalDateRangeInvalid");
-			return;
-		}
 
 		IsHistoricalDatabase = true;
 		HistoricalSearchWasCancelled = false;
@@ -1142,28 +1236,37 @@ public partial class EarthquakeSeries : SeriesBase
 		{
 			var results = new List<JsonElement>();
 			var wasCapped = 0;
-			var queryEnd = queryEndDate.AddDays(1).AddMinutes(-1);
 			var minimumIntensityCode = GetJmaEqdbMinimumIntensityCode(HistoricalMinimumIntensity);
-			// Keep requests bounded so broad searches do not wait for an oversized request
-			// to hit the database cap before splitting it.
-			var initialRanges = minimumIntensityCode == null
-				? SplitHistoricalRangeByMonth(start.Date, queryEnd)
-				: SplitHistoricalRangeByMonths(start.Date, queryEnd, 3);
+			Exception? remoteFailure = null;
 			using var requestSemaphore = new SemaphoreSlim(6);
-			await Task.Run(async () =>
-				await Task.WhenAll(initialRanges.Select(range => FetchHistoricalRangeAsync(range.Start, range.End, cancellationToken))), cancellationToken);
-			cancellationToken.ThrowIfCancellationRequested();
-			if (results.Count == 0)
+			if (start.Date <= queryEndDate)
 			{
-				if (append)
+				var queryEnd = queryEndDate.AddDays(1).AddMinutes(-1);
+				// Keep requests bounded so broad searches do not wait for an oversized request
+				// to hit the database cap before splitting it.
+				var initialRanges = minimumIntensityCode == null
+					? SplitHistoricalRangeByMonth(start.Date, queryEnd)
+					: SplitHistoricalRangeByMonths(start.Date, queryEnd, 3);
+				try
 				{
-					if (start.Date == new DateTime(1919, 1, 1))
-						CanLoadOlderHistoricalEarthquakes = false;
-					return;
+					await Task.Run(async () =>
+						await Task.WhenAll(initialRanges.Select(range => FetchHistoricalRangeAsync(range.Start, range.End, cancellationToken))), cancellationToken);
+					cancellationToken.ThrowIfCancellationRequested();
 				}
-				else
-					throw new InvalidOperationException(LocalizedExtension.Get("HistoricalSearchNoResults"));
+				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+				{
+					throw;
+				}
+				catch (Exception ex)
+				{
+					remoteFailure = ex;
+					Logger.LogWarning(ex, "気象庁震度データベースの検索に失敗しました");
+				}
 			}
+			var localArchives = await HistoricalReplayDataStore.Default.ReadRealtimeEewArchivesAsync(
+				start.Date, end.Date.AddDays(1).AddTicks(-1), cancellationToken);
+			if (remoteFailure != null && localArchives.Length == 0 && results.Count == 0)
+				throw remoteFailure;
 
 			var existingIds = append
 				? HistoricalEarthquakes.Select(e => e.EventId).ToHashSet(StringComparer.Ordinal)
@@ -1209,9 +1312,29 @@ public partial class EarthquakeSeries : SeriesBase
 					earthquakes.Add(eq);
 					count++;
 				}
+				foreach (var stored in localArchives)
+				{
+					if ((count & 0xff) == 0)
+						cancellationToken.ThrowIfCancellationRequested();
+					if (CreateLocalEewEarthquake(stored) is not { } earthquake || !existingIds.Add(earthquake.EventId))
+						continue;
+					earthquakes.Add(earthquake);
+					count++;
+				}
+				earthquakes.Sort((left, right) => right.Time.CompareTo(left.Time));
 				return (earthquakes, count);
 			}, cancellationToken);
 			cancellationToken.ThrowIfCancellationRequested();
+			if (addedCount == 0)
+			{
+				if (append)
+				{
+					if (start.Date == new DateTime(1919, 1, 1))
+						CanLoadOlderHistoricalEarthquakes = false;
+					return;
+				}
+				throw new InvalidOperationException(LocalizedExtension.Get("HistoricalSearchNoResults"));
+			}
 			if (!append)
 			{
 				if (CurrentEvent != null && HistoricalEarthquakes.Contains(CurrentEvent))
@@ -1220,7 +1343,7 @@ public partial class EarthquakeSeries : SeriesBase
 				CanLoadOlderHistoricalEarthquakes = true;
 			}
 			HistoricalEarthquakeItems.AddRange(addedEarthquakes);
-			if (addedCount == 0 || (append && wasCapped == 0 && start.Date == new DateTime(1919, 1, 1)))
+			if (append && wasCapped == 0 && start.Date == new DateTime(1919, 1, 1))
 				CanLoadOlderHistoricalEarthquakes = false;
 
 			async Task FetchHistoricalRangeAsync(DateTime rangeStart, DateTime rangeEnd, CancellationToken token)

@@ -12,6 +12,18 @@
         <StackPanel>
             <TextBlock Text="{loc:Localized SettingsFeatures}" FontWeight="Bold" Margin="10,20,10,5" />
             <TextBlock Text="{loc:Localized FeatureSettingsDescription}" Margin="10,0,10,5" />
+            <Border IsVisible="{Binding IsAndroid}"
+                    Background="{DynamicResource DockBackgroundColor}"
+                    CornerRadius="8"
+                    Padding="12"
+                    Margin="10,4,10,8">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{loc:Localized MobileEnabledSeriesRestart}" TextWrapping="Wrap" />
+                    <Button Content="{loc:Localized MobileRestartApplication}"
+                            Command="{Binding RestartApplicationCommand}"
+                            HorizontalAlignment="Right" />
+                </StackPanel>
+            </Border>
             <ItemsControl ItemsSource="{Binding Series}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:SeriesViewModel">

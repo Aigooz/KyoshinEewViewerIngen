@@ -12,13 +12,36 @@ public class KyoshinReplayFileReader(Stream stream) : IDisposable
 {
 	private static ReadOnlySpan<byte> HeaderMagic => "EQRP"u8;
 
-	private readonly Stream stream = stream;
+	private readonly Stream sourceStream = stream;
+	private Stream stream = stream;
+	private bool isBuffered;
+
+	/// <summary>
+	/// MessagePack's stream deserializer reads ahead and can only restore its position on
+	/// seekable streams. SAF-backed streams are often forward-only, so keep the complete
+	/// file in a local buffer before parsing the header and payload.
+	/// </summary>
+	private async Task EnsureSeekableStreamAsync()
+	{
+		if (isBuffered)
+			return;
+		isBuffered = true;
+		if (sourceStream.CanSeek)
+			return;
+
+		var bufferedStream = new MemoryStream();
+		await sourceStream.CopyToAsync(bufferedStream).ConfigureAwait(false);
+		bufferedStream.Position = 0;
+		stream = bufferedStream;
+	}
 
 	public async Task<ReplayFileHeader> ReadHeader()
 	{
-		stream.Seek(0, SeekOrigin.Begin);
+		await EnsureSeekableStreamAsync().ConfigureAwait(false);
+		if (stream.CanSeek && stream.Position != 0)
+			stream.Seek(0, SeekOrigin.Begin);
 		var buffer = new byte[HeaderMagic.Length];
-		if ((await stream.ReadAsync(buffer.AsMemory())) < HeaderMagic.Length || !HeaderMagic.SequenceEqual(buffer))
+		if ((await stream.ReadAsync(buffer.AsMemory()).ConfigureAwait(false)) < HeaderMagic.Length || !HeaderMagic.SequenceEqual(buffer))
 			throw new InvalidDataException("Magic Header の読み込みができませんでした");
 
 		var header = MessagePackSerializer.Deserialize<ReplayFileHeader>(stream);
@@ -29,6 +52,7 @@ public class KyoshinReplayFileReader(Stream stream) : IDisposable
 
 	public async Task<ReplayData[]> ReadData(ReplayFileCompressionMode compressionMode)
 	{
+		await EnsureSeekableStreamAsync().ConfigureAwait(false);
 		var option = MessagePackSerializerOptions.Standard;
 		switch (compressionMode)
 		{
@@ -75,7 +99,9 @@ public class KyoshinReplayFileReader(Stream stream) : IDisposable
 
 	public void Dispose()
 	{
-		stream.Dispose();
+		if (!ReferenceEquals(stream, sourceStream))
+			stream.Dispose();
+		sourceStream.Dispose();
 		GC.SuppressFinalize(this);
 	}
 }
@@ -178,6 +204,8 @@ public class KEViJsonReplayData : ReplayData
 	{
 		Eew = 0,
 		EewWarning = 1,
+		EewCancelled = 2,
+		EewWarningCancelled = 3,
 	}
 }
 

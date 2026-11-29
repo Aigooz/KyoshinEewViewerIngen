@@ -1,0 +1,111 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:KyoshinEewViewer.Android.ViewModels"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             mc:Ignorable="d" d:DesignWidth="390" d:DesignHeight="844"
+             x:Class="KyoshinEewViewer.Android.Controls.MobileVersionView"
+             x:DataType="vm:MobileVersionViewModel"
+             x:CompileBindings="False"
+             Background="{DynamicResource MainBackgroundColor}"
+             Foreground="{DynamicResource MainForegroundColor}">
+    <Grid RowDefinitions="Auto,*"
+          TopLevel.AutoSafeAreaPadding="True">
+        <Border Background="{DynamicResource TitleBackgroundColor}"
+                BorderBrush="{DynamicResource DockTitleBackgroundColor}"
+                BorderThickness="0,0,0,1"
+                Padding="8,6">
+            <Grid ColumnDefinitions="44,*,44">
+                <Button Width="44"
+                        Height="44"
+                        Padding="0"
+                        CornerRadius="22"
+                        Background="Transparent"
+                        Click="Close_Click">
+                    <TextBlock Text="&#xf060;" FontFamily="{DynamicResource IconFont}" FontSize="17" />
+                </Button>
+                <TextBlock Grid.Column="1"
+                           Text="{loc:Localized MobileVersionTitle}"
+                           FontSize="17"
+                           FontWeight="SemiBold"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="1">
+            <StackPanel Margin="14,14,14,28" Spacing="12">
+                <Border Background="{DynamicResource DockBackgroundColor}"
+                        CornerRadius="8"
+                        Padding="14">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="KEVi" FontSize="12" Foreground="{DynamicResource SubForegroundColor}" />
+                        <TextBlock Text="{Binding AppVersion}"
+                                   FontSize="28"
+                                   FontWeight="Bold" />
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="{Binding AndroidVersion}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource SubForegroundColor}" />
+                            <TextBlock Text="{Binding AndroidDevice}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource SubForegroundColor}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="{DynamicResource DockBackgroundColor}"
+                        CornerRadius="8"
+                        Padding="12">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="{loc:Localized CheckUpdates}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding UpdateDescription}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource SubForegroundColor}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding InstallationDescription}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource SubForegroundColor}"
+                                   TextWrapping="Wrap" />
+                        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3" />
+                        <TextBlock Text="{Binding CheckStatus}"
+                                   IsVisible="{Binding CheckStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource EmphasisForegroundColor}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Button Content="{loc:Localized MobileVersionCheck}"
+                        Classes="accent"
+                        Command="{Binding CheckForUpdatesCommand}"
+                        IsEnabled="{Binding !IsBusy}"
+                        HorizontalAlignment="Stretch" />
+                <Button Content="{loc:Localized MobileVersionOpenReleases}"
+                        Command="{Binding OpenReleasesCommand}"
+                        HorizontalAlignment="Stretch" />
+                <Button Content="{loc:Localized MobileVersionCopy}"
+                        Command="{Binding CopyVersionCommand}"
+                        HorizontalAlignment="Stretch" />
+
+                <Border Background="{DynamicResource DockBackgroundColor}"
+                        CornerRadius="8"
+                        Padding="12">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{loc:Localized MobileVersionInstallationTitle}" FontWeight="SemiBold" />
+                        <TextBlock Text="{loc:Localized MobileVersionInstallationDescription}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource SubForegroundColor}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding ReleasesUrlText}"
+                                   FontSize="10"
+                                   Foreground="{DynamicResource SubForegroundColor}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

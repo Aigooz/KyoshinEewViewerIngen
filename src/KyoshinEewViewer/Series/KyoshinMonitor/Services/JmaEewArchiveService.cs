@@ -37,6 +37,8 @@ internal sealed class JmaEewArchiveService(HttpClient client, Uri? archiveRoot =
 		{
 			if (await _dataStore.ReadEventAsync<JmaEewArchive>(earthquake, "eew-v1.json.gz", cancellationToken) is { Reports.Length: > 0 } local)
 				return local;
+			if (await _dataStore.ReadRealtimeEewArchiveAsync(earthquake, cancellationToken) is { Reports.Length: > 0 } realtime)
+				return realtime;
 			var candidates = new List<JmaEewArchiveCandidate>();
 			Exception? failure = null;
 			var successfulIndexes = 0;
@@ -288,7 +290,12 @@ internal sealed class JmaEewArchiveService(HttpClient client, Uri? archiveRoot =
 	}
 
 	internal static Models.Eew[] GetSnapshot(IEnumerable<Models.Eew> reports, DateTime time)
-		=> reports.Where(r => r.ReceiveTime <= time).GroupBy(r => r.Id)
-			.Select(g => g.OrderBy(r => r.ReceiveTime).ThenBy(r => r.SerialNo).Last())
+		=> reports.Where(r => r.ReceiveTime <= time).GroupBy(r => (r.Id, r.IsWarningTelegram))
+			.Select(g => g
+				.OrderBy(r => r.ReceiveTime)
+				.ThenBy(r => r.SerialNo)
+				.ThenBy(r => r.IsCancelled)
+				.ThenBy(r => r.IsTrueCancelled)
+				.Last())
 			.Where(r => time - r.ReceiveTime < TimeSpan.FromMinutes(3)).ToArray();
 }

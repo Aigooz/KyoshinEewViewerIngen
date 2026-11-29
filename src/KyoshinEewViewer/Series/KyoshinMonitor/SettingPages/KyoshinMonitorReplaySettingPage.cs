@@ -29,6 +29,9 @@ public partial class KyoshinMonitorReplaySettingPage : ObservableObject, ISettin
 #if DEBUG
 		= true;
 #endif
+	// Android has no desktop settings window, so keep the safe replay-file import workflow
+	// available there without exposing the rest of the debug-only desktop surfaces.
+	public bool IsReplayFileImportVisible => IsDebug || OperatingSystem.IsAndroid();
 
 	public KyoshinMonitorSeries Series { get; }
 	public KyoshinEewViewerConfiguration Config { get; }
@@ -125,10 +128,18 @@ public partial class KyoshinMonitorReplaySettingPage : ObservableObject, ISettin
 				FileTypeFilter = [FilePickerFileTypes.All],
 				AllowMultiple = false,
 			});
-			if (files is not { Count: > 0 } || files[0].TryGetLocalPath() is not { } localPath)
+			if (files is not { Count: > 0 })
 				return;
 
-			await Series.ReplayFileInformationHost.LoadAsync(localPath);
+			if (files[0].TryGetLocalPath() is { } localPath)
+			{
+				await Series.ReplayFileInformationHost.LoadAsync(localPath);
+				return;
+			}
+
+			// SAF-backed content:// files do not expose a filesystem path.
+			await using var stream = await files[0].OpenReadAsync();
+			await Series.ReplayFileInformationHost.LoadAsync(stream);
 		}
 		catch (Exception ex)
 		{
@@ -146,7 +157,10 @@ public partial class KyoshinMonitorReplaySettingPage : ObservableObject, ISettin
 			CloseButtonText = "OK"
 		};
 
-		await dialog.ShowAsync(SubWindowService?.SettingWindow);
+		if (SubWindowService?.SettingWindow is { } settingWindow)
+			await dialog.ShowAsync(settingWindow);
+		else
+			await dialog.ShowAsync();
 	}
 
 	private async Task ShowInfoDialog(string title, string message)

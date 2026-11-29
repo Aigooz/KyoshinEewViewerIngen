@@ -96,7 +96,7 @@
                 </StackPanel>
             </Expander>
             
-            <Expander IsExpanded="True" Margin="10,3,10,0" IsVisible="{Binding IsDebug}">
+            <Expander IsExpanded="True" Margin="10,3,10,0" IsVisible="{Binding IsReplayFileImportVisible}">
                 <Expander.Header>
                     <Grid ColumnDefinitions="40,*" RowDefinitions="*,auto" Margin="0,15">
                         <ui:FAFontIcon Glyph="&#xf15b;" FontFamily="{StaticResource IconFont}" FontSize="20" HorizontalAlignment="Left" Grid.RowSpan="2" />

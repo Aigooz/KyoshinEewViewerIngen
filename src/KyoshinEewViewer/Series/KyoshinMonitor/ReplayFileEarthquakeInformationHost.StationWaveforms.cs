@@ -119,7 +119,11 @@ public partial class ReplayFileEarthquakeInformationHost
 		})).ToArray();
 		_historicalArchive = await reportsTask;
 		_historicalTsunamiArchive = await tsunamiArchiveTask;
-		_historicalReplayReports = _historicalArchive?.Reports ?? [];
+		_historicalReplayReports = (_historicalArchive?.Reports ?? [])
+			.OrderBy(report => report.ReceiveTime)
+			.ThenBy(report => report.SerialNo)
+			.DistinctBy(report => (report.Id, report.SerialNo, report.IsWarningTelegram, report.IsCancelled, report.IsTrueCancelled))
+			.ToArray();
 		HistoricalReplayReportCount = _historicalReplayReports.Length;
 
 		var start = new[] { archive.StartTime, hypocenter.OccurrenceTime.AddSeconds(-10),
@@ -134,7 +138,11 @@ public partial class ReplayFileEarthquakeInformationHost
 			}
 			.Concat(_historicalReplayReports.Select(report => (ReplayData)new KEViJsonReplayData
 			{
-				Time = report.ReceiveTime, Type = KEViJsonReplayData.JsonType.Eew, Json = JsonSerializer.Serialize(report),
+				Time = report.ReceiveTime,
+				Type = report.IsWarningTelegram
+					? report.IsCancelled ? KEViJsonReplayData.JsonType.EewWarningCancelled : KEViJsonReplayData.JsonType.EewWarning
+					: report.IsCancelled ? KEViJsonReplayData.JsonType.EewCancelled : KEViJsonReplayData.JsonType.Eew,
+				Json = JsonSerializer.Serialize(report),
 			}))
 			.Concat(Services.HistoricalTsunamiTimeline.GetPublicationTimes(_historicalTsunamiArchive?.Updates ?? [])
 				.Select(time => (ReplayData)new SNPLogEntryReplayData { Time = time, Message = "Historical tsunami update" }))

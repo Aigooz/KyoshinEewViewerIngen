@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             x:Class="KyoshinEewViewer.Android.Controls.MobileStartupView"
+             ClipToBounds="True"
+             Background="{DynamicResource TitleBackgroundColor}"
+             Foreground="{DynamicResource MainForegroundColor}">
+    <Grid TopLevel.AutoSafeAreaPadding="True">
+        <StackPanel HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="14">
+            <Border Width="88"
+                    Height="88"
+                    CornerRadius="20"
+                    Background="{DynamicResource EmphasisBackgroundColor}"
+                    BorderBrush="{DynamicResource EmphasisForegroundColor}"
+                    BorderThickness="2">
+                <TextBlock Text="!"
+                           FontSize="48"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource EmphasisForegroundColor}" />
+            </Border>
+            <TextBlock Text="KEVi"
+                       FontSize="28"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center" />
+            <TextBlock x:Name="StatusText"
+                       Text="Starting monitoring engine"
+                       FontSize="12"
+                       HorizontalAlignment="Center"
+                       Foreground="{DynamicResource SubForegroundColor}" />
+            <ProgressBar x:Name="StartupProgress"
+                         Width="180"
+                         Height="3"
+                         IsIndeterminate="True" />
+            <Button x:Name="RestartButton"
+                    Content="{loc:Localized MobileStartupRestart}"
+                    IsVisible="False"
+                    HorizontalAlignment="Center"
+                    Click="Restart_Click" />
+        </StackPanel>
+    </Grid>
+</UserControl>

@@ -16,6 +16,7 @@ using KyoshinEewViewer.Series.ShakeDetectionVerifier;
 using KyoshinEewViewer.Series.Tsunami;
 using KyoshinEewViewer.Series.Typhoon;
 using KyoshinEewViewer.Services;
+using KyoshinEewViewer.Services.Audio;
 using KyoshinEewViewer.Services.ExternalPublishers.Axis;
 using KyoshinEewViewer.Services.Feedback;
 using KyoshinEewViewer.Services.TelegramPublishers.Dmdata;
@@ -25,6 +26,7 @@ using KyoshinEewViewer.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Reflection;
 
 namespace KyoshinEewViewer;
 
@@ -33,6 +35,19 @@ public static class KyoshinEewViewerApp
 	public static Application? Application { get; set; }
 	public static TopLevel? TopLevelControl { get; set; }
 	public static ThemeSelector? Selector { get; set; }
+
+	public static void RestartApplicationIfSupported()
+	{
+		if (Application is null)
+			return;
+		var restartMethod = Application.GetType().GetMethod(
+			"RestartApplication",
+			BindingFlags.Instance | BindingFlags.Public,
+			binder: null,
+			types: Type.EmptyTypes,
+			modifiers: null);
+		restartMethod?.Invoke(Application, null);
+	}
 
 	/// <summary>
 	/// 全プラットフォーム共通のサービスを DI コンテナへ登録する。
@@ -52,6 +67,7 @@ public static class KyoshinEewViewerApp
 		services.AddSingleton<TimerService>();
 		services.AddSingleton<InformationCacheService>();
 		services.AddSingleton<NotificationService>();
+		services.AddSingleton<IAudioBackend>(_ => NullAudioBackend.Instance);
 		services.AddSingleton<SoundPlayerService>();
 		services.AddSingleton<UpdateCheckService>();
 		services.AddSingleton<VoicevoxService>();

@@ -26,6 +26,7 @@ public partial class QzssSettingPage : ObservableObject, ISettingPage
 	public string? Icon => "\xf7bf";
 
 	public string Title => LocalizedExtension.Get("QzssTitle");
+	public bool IsAndroid { get; } = OperatingSystem.IsAndroid();
 
 	public Control DisplayControl => new QzssPage() { DataContext = this };
 
@@ -39,12 +40,16 @@ public partial class QzssSettingPage : ObservableObject, ISettingPage
 		{ QzssConnectionType.Serial, LocalizedExtension.GetValue("QzssSerial") },
 		{ QzssConnectionType.Tcp, LocalizedExtension.GetValue("QzssTcp") },
 	};
+	public Dictionary<QzssConnectionType, LocalizedValue> ConnectionTypeNamesForPlatform { get; } =
+		OperatingSystem.IsAndroid()
+			? new() { { QzssConnectionType.Tcp, LocalizedExtension.GetValue("QzssTcp") } }
+			: ConnectionTypeNames;
 
-	public bool IsSerialConnection => Config.Qzss.ConnectionType == QzssConnectionType.Serial;
+	public bool IsSerialConnection => !IsAndroid && Config.Qzss.ConnectionType == QzssConnectionType.Serial;
 	public bool IsTcpConnection => Config.Qzss.ConnectionType == QzssConnectionType.Tcp;
 
 	[ObservableProperty]
-	public partial string[] SerialPorts { get; set; } = SerialPort.GetPortNames();
+	public partial string[] SerialPorts { get; set; } = OperatingSystem.IsAndroid() ? [] : SerialPort.GetPortNames();
 	public int[] SerialBaudRates { get; } = [4800, 9600, 19200, 38400, 57600, 115200, 230400, 460800, 921600];
 
 	// 更新レート(ms): 100ms=10Hz, 200ms=5Hz, 500ms=2Hz, 1000ms=1Hz
@@ -119,6 +124,11 @@ public partial class QzssSettingPage : ObservableObject, ISettingPage
 		Config = config;
 		Connector = connector;
 		Connector.ObservePropertyChanged(x => x.IsConnected).Subscribe(_ => OnPropertyChanged(nameof(CanRunSetup)));
+		if (IsAndroid && Config.Qzss.ConnectionType == QzssConnectionType.Serial)
+		{
+			Config.Qzss.Connect = false;
+			Config.Qzss.ConnectionType = QzssConnectionType.Tcp;
+		}
 		Config.Qzss.ObservePropertyChanged(x => x.ConnectionType).Subscribe(_ =>
 		{
 			OnPropertyChanged(nameof(IsSerialConnection));
@@ -142,7 +152,11 @@ public partial class QzssSettingPage : ObservableObject, ISettingPage
 			step.RefreshName();
 	}
 
-	public void UpdateSerialPorts() => SerialPorts = SerialPort.GetPortNames();
+	public void UpdateSerialPorts()
+	{
+		if (!IsAndroid)
+			SerialPorts = SerialPort.GetPortNames();
+	}
 
 	/// <summary>
 	/// ボーレート自動検出を実行する。検出中に再度呼ばれた場合はキャンセル要求として扱う。

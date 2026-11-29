@@ -33,6 +33,7 @@ public static class FixedObjectRenderer
 	private static float BorderMultiply { get; set; } = 0.125f;
 
 	public static bool PaintCacheInitialized { get; private set; }
+	public static event EventHandler? PaintCacheUpdated;
 
 	public static void UpdateIntensityPaintCache(IResourceHost control)
 	{
@@ -43,9 +44,18 @@ public static class FixedObjectRenderer
 	private static void UpdateIntensityPaintCacheCore(IResourceHost control)
 	{
 		SKColor FindColorResource(string name)
-			=> ((Color)(control.FindResource(name) ?? throw new Exception($"震度リソース {name} が見つかりませんでした"))).ToSKColor();
+			=> control.FindResource(name) switch
+			{
+				Color color => color.ToSKColor(),
+				_ => throw new InvalidOperationException($"震度リソース {name} が色ではありません: {control.FindResource(name)?.GetType().FullName ?? "null"}"),
+			};
 		float FindFloatResource(string name)
-			=> (float)(control.FindResource(name) ?? throw new Exception($"リソース {name} が見つかりませんでした"));
+			=> control.FindResource(name) switch
+			{
+				float value => value,
+				double value => (float)value,
+				_ => throw new InvalidOperationException($"リソース {name} が数値ではありません: {control.FindResource(name)?.GetType().FullName ?? "null"}"),
+			};
 
 		BorderMultiply = FindFloatResource("BorderWidthMultiply");
 
@@ -122,6 +132,7 @@ public static class FixedObjectRenderer
 			});
 		}
 		PaintCacheInitialized = true;
+		PaintCacheUpdated?.Invoke(null, EventArgs.Empty);
 	}
 
 	/// <summary>

@@ -264,6 +264,13 @@ public partial class EarthquakeEvent : ObservableObject
 	public partial bool IsDetailIntensityApplied { get; set; }
 
 	/// <summary>
+	/// ローカルにEEWの回放資料があるか<br/>
+	/// 震度データベースの取得可否とは独立して扱う
+	/// </summary>
+	[ObservableProperty]
+	public partial bool HasLocalEewArchive { get; set; }
+
+	/// <summary>
 	/// 属しているすべての電文(=該当イベントID)がキャンセル扱いになっている
 	/// </summary>
 	[ObservableProperty]

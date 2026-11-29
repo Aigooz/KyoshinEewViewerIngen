@@ -25,6 +25,97 @@
   <data name="SettingsMap" xml:space="preserve"><value>地图</value></data>
   <data name="SettingsAbout" xml:space="preserve"><value>关于本应用</value></data>
   <data name="SettingsLicenses" xml:space="preserve"><value>许可证</value></data>
+  <data name="MobileFeatures" xml:space="preserve"><value>功能</value></data>
+  <data name="MobileMap" xml:space="preserve"><value>地图</value></data>
+  <data name="MobileSound" xml:space="preserve"><value>声音</value></data>
+  <data name="MobileSettings" xml:space="preserve"><value>设置</value></data>
+  <data name="MobileMapToggle" xml:space="preserve"><value>切换地图显示</value></data>
+  <data name="MobileHomePosition" xml:space="preserve"><value>默认位置</value></data>
+  <data name="MobileZoomIn" xml:space="preserve"><value>放大地图</value></data>
+  <data name="MobileZoomOut" xml:space="preserve"><value>缩小地图</value></data>
+  <data name="MobileSaveMapPosition" xml:space="preserve"><value>保存当前位置</value></data>
+  <data name="MobileShowMap" xml:space="preserve"><value>显示地图</value></data>
+  <data name="MobileShow" xml:space="preserve"><value>显示</value></data>
+  <data name="MobileSelectSeries" xml:space="preserve"><value>选择要监视的信息</value></data>
+  <data name="MobileSettingsDescription" xml:space="preserve"><value>调整防灾信息的接收、通知和显示。</value></data>
+  <data name="MobileNotificationSettings" xml:space="preserve"><value>系统通知设置</value></data>
+  <data name="MobileAboutTitle" xml:space="preserve"><value>关于手机版</value></data>
+  <data name="MobileAboutDescription" xml:space="preserve"><value>地震、海啸、强震监测、雨云雷达和灾害危险通报由共享引擎驱动。系统的省电设置可能会限制后台接收。</value></data>
+  <data name="MobileBatterySettings" xml:space="preserve"><value>电池优化</value></data>
+  <data name="MobileBatteryOptimized" xml:space="preserve"><value>已设为不受限制</value></data>
+  <data name="MobileBatteryRestricted" xml:space="preserve"><value>受系统限制 · 点击修改</value></data>
+  <data name="MobileMonitoringStatus" xml:space="preserve"><value>后台监测</value></data>
+  <data name="MobileMonitoringRunning" xml:space="preserve"><value>监测服务正在运行</value></data>
+  <data name="MobileMonitoringStarting" xml:space="preserve"><value>监测服务正在启动…</value></data>
+  <data name="MobileMonitoringStopped" xml:space="preserve"><value>监测服务已停止</value></data>
+  <data name="MobileMonitoringStartFailed" xml:space="preserve"><value>无法启动后台监测。请保持应用在前台后再试一次。</value></data>
+  <data name="MobileMonitoringForegroundDescription" xml:space="preserve"><value>停止后台监测不会关闭应用内的实时接收；打开 KEVi 时仍会继续显示最新信息。</value></data>
+  <data name="MobileNotificationPermissionMissing" xml:space="preserve"><value>通知权限已关闭，后台告警无法显示。</value></data>
+  <data name="MobileNotificationChannelMissing" xml:space="preserve"><value>通知渠道被关闭，请重新启用“地震・津波信息”和“紧急警报”。</value></data>
+  <data name="MobileRestartMonitoring" xml:space="preserve"><value>重新启动</value></data>
+  <data name="MobileStartMonitoring" xml:space="preserve"><value>开始监测</value></data>
+  <data name="MobileStopMonitoring" xml:space="preserve"><value>停止后台监测</value></data>
+  <data name="MobileStopMonitoringTooltip" xml:space="preserve"><value>应用内的实时接收会继续运行</value></data>
+  <data name="MobileBackgroundMonitoringTitle" xml:space="preserve"><value>后台监测</value></data>
+  <data name="MobileBackgroundMonitoringDescription" xml:space="preserve"><value>通知或省电设置不完整时，Android 可能会暂停后台接收。</value></data>
+  <data name="MobileNotificationPermissionGranted" xml:space="preserve"><value>通知已启用</value></data>
+  <data name="MobileNotificationPermissionNotGranted" xml:space="preserve"><value>通知已关闭 · 点击修改</value></data>
+  <data name="MobileDndAccessGranted" xml:space="preserve"><value>紧急通知可穿透勿扰模式</value></data>
+  <data name="MobileDndAccessNotGranted" xml:space="preserve"><value>请允许应用访问勿扰模式</value></data>
+  <data name="MobileDndSettings" xml:space="preserve"><value>勿扰模式访问</value></data>
+  <data name="MobileDndSettingsDescription" xml:space="preserve"><value>要让紧急警报穿透勿扰模式，请在系统的“勿扰模式访问权限”中允许 KEVi。</value></data>
+  <data name="MobileRestartOnBoot" xml:space="preserve"><value>重启后提醒恢复监测</value></data>
+  <data name="MobileRestartOnBootDescription" xml:space="preserve"><value>设备重启后显示通知，引导你打开应用并恢复后台监测。</value></data>
+  <data name="MobileBootRecoveryNotificationTitle" xml:space="preserve"><value>设备已重新启动</value></data>
+  <data name="MobileBootRecoveryNotificationMessage" xml:space="preserve"><value>点击打开 KEVi，并恢复地震与海啸的后台监测。</value></data>
+  <data name="MobileEnabledSeriesRestart" xml:space="preserve"><value>功能启用或关闭后需重启应用才会生效。请重启以重新加载监测服务和页面。</value></data>
+  <data name="MobileRestartApplication" xml:space="preserve"><value>重启应用</value></data>
+  <data name="MobileActivationNotificationDescription" xml:space="preserve"><value>点击后显示</value></data>
+  <data name="MobileWizardWelcomeTitle" xml:space="preserve"><value>欢迎使用 KEVi</value></data>
+  <data name="MobileWizardSeriesTitle" xml:space="preserve"><value>选择要显示的信息</value></data>
+  <data name="MobileWizardThemeTitle" xml:space="preserve"><value>选择主题</value></data>
+  <data name="MobileWizardReadyTitle" xml:space="preserve"><value>准备开始</value></data>
+  <data name="MobileWizardWelcomeHeadline" xml:space="preserve"><value>地震、海啸、强震监测，随身接收。</value></data>
+  <data name="MobileWizardWelcomeDescription" xml:space="preserve"><value>KEVi 会复用电脑端的监测引擎，在后台接收紧急地震速报、地震、海啸、雨云雷达和 QZSS 灾害通报。</value></data>
+  <data name="MobileWizardWelcomeSetupLabel" xml:space="preserve"><value>接下来会设置：</value></data>
+  <data name="MobileWizardWelcomeSetupSeries" xml:space="preserve"><value>• 要启用的监视功能</value></data>
+  <data name="MobileWizardWelcomeSetupTheme" xml:space="preserve"><value>• 界面与震度配色</value></data>
+  <data name="MobileWizardWelcomeSetupNotifications" xml:space="preserve"><value>• 通知和后台运行提示</value></data>
+  <data name="MobileWizardSeriesDescription" xml:space="preserve"><value>关闭不需要的功能可以减少后台连接和耗电。修改后需要重启应用生效。</value></data>
+  <data name="MobileWizardSeriesKyoshin" xml:space="preserve"><value>强震监测 / 紧急地震速报</value></data>
+  <data name="MobileWizardSeriesEarthquake" xml:space="preserve"><value>地震信息</value></data>
+  <data name="MobileWizardSeriesTsunami" xml:space="preserve"><value>海啸信息</value></data>
+  <data name="MobileWizardSeriesRadar" xml:space="preserve"><value>雨云雷达</value></data>
+  <data name="MobileWizardSeriesQzss" xml:space="preserve"><value>QZSS 灾害与危机通报</value></data>
+  <data name="MobileWizardThemeDescription" xml:space="preserve"><value>主题可以稍后在设置中更改。</value></data>
+  <data name="MobileWizardWindowTheme" xml:space="preserve"><value>窗口主题</value></data>
+  <data name="MobileWizardIntensityTheme" xml:space="preserve"><value>震度配色</value></data>
+  <data name="MobileWizardReadyDescription" xml:space="preserve"><value>KEVi 即将开始运行。为了让告警可靠送达，请在系统提示时允许通知，并允许 KEVi 不受电池优化限制。</value></data>
+  <data name="MobileWizardReadyImportant" xml:space="preserve"><value>重要</value></data>
+  <data name="MobileWizardReadyImportantDescription" xml:space="preserve"><value>Android 的省电策略或厂商后台限制仍可能中断接收。建议把 KEVi 加入电池优化白名单，并保持通知开启。</value></data>
+  <data name="MobileWizardReadySettingsTitle" xml:space="preserve"><value>之后可以在“设置”中查看：</value></data>
+  <data name="MobileWizardReadySettingsDescription" xml:space="preserve"><value>通知状态、勿扰访问、电池优化和后台监测状态。</value></data>
+  <data name="MobileWizardBack" xml:space="preserve"><value>上一步</value></data>
+  <data name="MobileWizardNext" xml:space="preserve"><value>下一步</value></data>
+  <data name="MobileWizardStart" xml:space="preserve"><value>开始使用</value></data>
+  <data name="MobileWizardSkip" xml:space="preserve"><value>跳过并使用默认设置</value></data>
+  <data name="MobileNotificationNormalChannelName" xml:space="preserve"><value>地震与海啸信息</value></data>
+  <data name="MobileNotificationNormalChannelDescription" xml:space="preserve"><value>紧急地震速报、地震信息、海啸信息等通知</value></data>
+  <data name="MobileNotificationCriticalChannelName" xml:space="preserve"><value>紧急警报</value></data>
+  <data name="MobileNotificationCriticalChannelDescription" xml:space="preserve"><value>优先显示重大紧急地震速报与海啸警报</value></data>
+  <data name="MobileNotificationMonitoringChannelName" xml:space="preserve"><value>后台监测</value></data>
+  <data name="MobileNotificationMonitoringChannelDescription" xml:space="preserve"><value>显示应用正在后台接收防灾信息</value></data>
+  <data name="MobileNotificationNormalChannelEnabled" xml:space="preserve"><value>地震与海啸信息：已启用</value></data>
+  <data name="MobileNotificationNormalChannelDisabled" xml:space="preserve"><value>地震与海啸信息：已关闭</value></data>
+  <data name="MobileNotificationCriticalChannelEnabled" xml:space="preserve"><value>紧急警报：已启用</value></data>
+  <data name="MobileNotificationCriticalChannelDisabled" xml:space="preserve"><value>紧急警报：已关闭</value></data>
+  <data name="MobileMonitoringPreparing" xml:space="preserve"><value>正在准备监测引擎</value></data>
+  <data name="MobileMonitoringPreparingDescription" xml:space="preserve"><value>即将开始接收防灾信息</value></data>
+  <data name="MobileMonitoringNeedsApp" xml:space="preserve"><value>请打开应用以开始监测</value></data>
+  <data name="MobileMonitoringNeedsAppDescription" xml:space="preserve"><value>应用内的监测引擎尚未启动，目前不会接收防灾信息</value></data>
+  <data name="MobileShareMap" xml:space="preserve"><value>分享地图图片</value></data>
+  <data name="MobileMapShareFailed" xml:space="preserve"><value>无法分享地图图片</value></data>
+  <data name="MobileVoicevoxAddressDescription" xml:space="preserve"><value>在 Android 上，localhost 指手机自身。若电脑上运行 VOICEVOX，请填写同一局域网内电脑的 IP 地址。</value></data>
   <data name="Series_kyoshin-monitor" xml:space="preserve"><value>强震监测</value></data>
   <data name="Series_earthquake" xml:space="preserve"><value>地震信息</value></data>
   <data name="Series_tsunami" xml:space="preserve"><value>海啸信息</value></data>
@@ -54,6 +145,9 @@
   <data name="HttpFallback" xml:space="preserve"><value>NTP 不可用时尝试使用 HTTP</value></data>
   <data name="HttpFallbackDescription" xml:space="preserve"><value>目前无法选择 HTTP 的连接地址。</value></data>
   <data name="OtherSettings" xml:space="preserve"><value>其他</value></data>
+  <data name="StartWithWindows" xml:space="preserve"><value>登录 Windows 时启动</value></data>
+  <data name="StartWithWindowsDescription" xml:space="preserve"><value>在当前用户登录后自动启动本应用。</value></data>
+  <data name="StartupRegistrationFailed" xml:space="preserve"><value>无法更新 Windows 启动项，请检查当前用户的注册表权限。</value></data>
   <data name="HighProcessPriority" xml:space="preserve"><value>以高进程优先级启动</value></data>
   <data name="HighProcessPriorityDescription" xml:space="preserve"><value>避免其他应用抢占处理资源，导致信息无法显示。</value></data>
   <data name="FocusExistingInstance" xml:space="preserve"><value>重复启动时显示已有窗口</value></data>
@@ -2039,4 +2133,52 @@ KyoshinEewViewer for ingen 可通过工作流动作，将触发器内容转换�
   <data name="DebugTsunamiAreaClear" xml:space="preserve"><value>解除所选地区</value></data>
   <data name="DebugTsunamiCurrentInstruction" xml:space="preserve"><value>选择预报区后发布、升级、降级或解除该区。多个地区可分别设置不同等级。</value></data>
   <data name="DebugPreviewArrival" xml:space="preserve"><value>预计到达</value></data>
+  <data name="MobileStartupRetry" xml:space="preserve"><value>重试</value></data>
+  <data name="MobileStartupRestart" xml:space="preserve"><value>重新启动应用</value></data>
+  <data name="MobileStartupPreparing" xml:space="preserve"><value>正在准备监测引擎</value></data>
+  <data name="MobileStartupPreparingShell" xml:space="preserve"><value>正在准备应用界面</value></data>
+  <data name="MobileStartupLoadingSeries" xml:space="preserve"><value>正在准备{0}</value></data>
+  <data name="MobileStartupPreparingServices" xml:space="preserve"><value>正在准备通知与后台服务</value></data>
+  <data name="MobileFeedbackCopied" xml:space="preserve"><value>已复制反馈内容</value></data>
+  <data name="MobileFeedbackCopy" xml:space="preserve"><value>复制反馈内容</value></data>
+  <data name="MobileFeedbackDiagnosticDescription" xml:space="preserve"><value>诊断 ZIP 包含反馈内容、设备信息，并可附带配置和最近日志。</value></data>
+  <data name="MobileFeedbackFailed" xml:space="preserve"><value>生成诊断信息失败：{0}</value></data>
+  <data name="MobileFeedbackIncludeAndroidInfo" xml:space="preserve"><value>包含 Android 与设备信息</value></data>
+  <data name="MobileFeedbackIncludeConfiguration" xml:space="preserve"><value>包含配置文件（可能含有敏感信息）</value></data>
+  <data name="MobileFeedbackOpenIssues" xml:space="preserve"><value>打开 GitHub Issues</value></data>
+  <data name="MobileFeedbackPreparing" xml:space="preserve"><value>正在生成诊断信息...</value></data>
+  <data name="MobileFeedbackPrivacyDescription" xml:space="preserve"><value>请在分享前检查内容。配置文件可能包含 Token 等敏感信息。</value></data>
+  <data name="MobileFeedbackReady" xml:space="preserve"><value>请选择分享目标。</value></data>
+  <data name="MobileFeedbackRequiredFields" xml:space="preserve"><value>请填写标题和内容。</value></data>
+  <data name="MobileFeedbackSettingsDescription" xml:space="preserve"><value>附带设备信息与日志，并可打开 GitHub Issues</value></data>
+  <data name="MobileFeedbackShareDiagnostics" xml:space="preserve"><value>分享诊断 ZIP</value></data>
+  <data name="MobileFeedbackShareTitle" xml:space="preserve"><value>KEVi 反馈</value></data>
+  <data name="MobileFeedbackTitle" xml:space="preserve"><value>反馈</value></data>
+  <data name="MobileThemeClose" xml:space="preserve"><value>关闭</value></data>
+  <data name="MobileThemeColorInvalid" xml:space="preserve"><value>颜色代码无效</value></data>
+  <data name="MobileThemeDiscardSwitchMessage" xml:space="preserve"><value>要放弃未保存的更改并打开其他主题吗？</value></data>
+  <data name="MobileThemeDiscardSwitchTitle" xml:space="preserve"><value>放弃主题更改</value></data>
+  <data name="MobileThemeFields" xml:space="preserve"><value>编辑项</value></data>
+  <data name="MobileThemeFixInvalidColors" xml:space="preserve"><value>请先修正无效的颜色代码再保存。</value></data>
+  <data name="MobileThemeLivePreview" xml:space="preserve"><value>修改会实时预览</value></data>
+  <data name="MobileThemeReset" xml:space="preserve"><value>重置</value></data>
+  <data name="MobileThemeSave" xml:space="preserve"><value>保存</value></data>
+  <data name="MobileThemeSaved" xml:space="preserve"><value>主题已保存</value></data>
+  <data name="MobileThemeSearch" xml:space="preserve"><value>搜索名称、颜色或分组</value></data>
+  <data name="MobileThemeSelect" xml:space="preserve"><value>选择要编辑的主题</value></data>
+  <data name="MobileThemeToggleEnabled" xml:space="preserve"><value>启用</value></data>
+  <data name="MobileThemeUnsaved" xml:space="preserve"><value>有未保存的更改</value></data>
+  <data name="MobileVersionAvailable" xml:space="preserve"><value>发现新版本：{0}</value></data>
+  <data name="MobileVersionCheck" xml:space="preserve"><value>检查更新</value></data>
+  <data name="MobileVersionCheckFailed" xml:space="preserve"><value>无法检查更新。请打开 Releases 查看最新版本。</value></data>
+  <data name="MobileVersionChecking" xml:space="preserve"><value>正在检查更新...</value></data>
+  <data name="MobileVersionCopied" xml:space="preserve"><value>已复制版本信息</value></data>
+  <data name="MobileVersionCopy" xml:space="preserve"><value>复制版本信息</value></data>
+  <data name="MobileVersionInstallationDescription" xml:space="preserve"><value>请从官方 Releases 获取 APK，并通过 Android 安装器更新。应用不提供内置自动更新。</value></data>
+  <data name="MobileVersionInstallationTitle" xml:space="preserve"><value>安装与更新</value></data>
+  <data name="MobileVersionLatest" xml:space="preserve"><value>已是最新版本</value></data>
+  <data name="MobileVersionOpenReleases" xml:space="preserve"><value>打开 GitHub Releases</value></data>
+  <data name="MobileVersionSettingsDescription" xml:space="preserve"><value>检查版本、复制设备信息并打开官方 Releases</value></data>
+  <data name="MobileVersionTitle" xml:space="preserve"><value>版本信息</value></data>
+  <data name="MobileVersionUpdateDescription" xml:space="preserve"><value>检查是否有更新，并可打开正式发布页面。</value></data>
 </root>

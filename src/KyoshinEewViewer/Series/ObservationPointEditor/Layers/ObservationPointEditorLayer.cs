@@ -321,7 +321,7 @@ public class ObservationPointEditorLayer : MapLayer
 
 	private async void ShowCandidateMenu(List<CommonObservationPoint> candidates, PointD screenPosition)
 	{
-		if (KyoshinEewViewerApp.TopLevelControl is not Window window)
+		if (KyoshinEewViewerApp.TopLevelControl is not { } topLevel)
 			return;
 
 		var dialog = new FAContentDialog
@@ -333,7 +333,7 @@ public class ObservationPointEditorLayer : MapLayer
 			DefaultButton = FAContentDialogButton.Primary
 		};
 
-		var result = await dialog.ShowAsync(window);
+		var result = await dialog.ShowAsync(topLevel);
 
 		if (result == FAContentDialogResult.Primary && dialog.Content is ListBox listBox && listBox.SelectedItem is CommonObservationPoint selectedPoint)
 		{

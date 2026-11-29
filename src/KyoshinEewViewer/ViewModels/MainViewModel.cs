@@ -25,6 +25,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Reactive.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using KyoshinEewViewer.Series.ObservationPointEditor;
 using KyoshinEewViewer.Localization;
@@ -107,6 +108,8 @@ public partial class MainViewModel : ViewModelBase
 	}
 
 	private readonly object _switchSelectLocker = new();
+	private readonly bool _deferSeriesDisplayControlCreation = OperatingSystem.IsAndroid();
+	private readonly HashSet<SeriesBase> _createdDisplayControls = [];
 	private SeriesBase? _selectedSeries;
 	public SeriesBase? SelectedSeries
 	{
@@ -138,9 +141,22 @@ public partial class MainViewModel : ViewModelBase
 					MapDisplayParameterListener = _selectedSeries.ObservePropertyChanged(x => x.MapDisplayParameter).Subscribe(x => MapDisplayParameter = x);
 					MapNavigationRequestListener = _selectedSeries.ObservePropertyChanged(x => x.MapNavigationRequest).Subscribe(OnMapNavigationRequested);
 				}
-				DisplayControl = _selectedSeries?.DisplayControl;
+				DisplayControl = _selectedSeries != null &&
+					(!_deferSeriesDisplayControlCreation || _createdDisplayControls.Contains(_selectedSeries))
+					? _selectedSeries.DisplayControl
+					: null;
 			}
 		}
+	}
+
+	public void EnsureSelectedSeriesDisplayControl()
+	{
+		if (_selectedSeries == null || _createdDisplayControls.Contains(_selectedSeries))
+			return;
+
+		_selectedSeries.RecreateDisplayControl();
+		_createdDisplayControls.Add(_selectedSeries);
+		DisplayControl = _selectedSeries.DisplayControl;
 	}
 
 	[ObservableProperty]
@@ -159,9 +175,16 @@ public partial class MainViewModel : ViewModelBase
 
 	private NotificationService NotificationService { get; }
 	private TelegramProvideService TelegramProvideService { get; }
+	private WorkflowService WorkflowService { get; }
+	private VoicevoxService VoicevoxService { get; }
 	private ISubWindowsService? SubWindowsService { get; }
 
 	private readonly HashSet<string> _separatedSeriesKeys = [];
+	private readonly SemaphoreSlim _initializationLock = new(1, 1);
+	private bool _initializationStarted;
+	private bool _isInitialized;
+	private Exception? _initializationException;
+	public bool IsInitialized => _isInitialized;
 
 	private FrameRenderMetrics? _latestMetrics;
 	public FrameRenderMetrics? LatestMetrics
@@ -199,7 +222,8 @@ public partial class MainViewModel : ViewModelBase
 		TelegramProvideService telegramProvideService,
 		WorkflowService workflowService,
 		VoicevoxService voicevoxService,
-		ISubWindowsService? subWindowsService = null)
+		ISubWindowsService? subWindowsService = null,
+		bool deferHeavyInitialization = false)
 	{
 		Config = config;
 		LocalizationCulture.LanguageChanged += OnLanguageChanged;
@@ -209,6 +233,8 @@ public partial class MainViewModel : ViewModelBase
 
 		NotificationService = notifyService;
 		TelegramProvideService = telegramProvideService;
+		WorkflowService = workflowService;
+		VoicevoxService = voicevoxService;
 		SubWindowsService = subWindowsService;
 
 		if (Design.IsDesignMode)
@@ -216,8 +242,6 @@ public partial class MainViewModel : ViewModelBase
 			UpdateAvailable = true;
 			return;
 		}
-		NotificationService.Initialize();
-
 		Config.ObservePropertyChanged(x => x.WindowScale).Subscribe(x => Scale = x);
 
 		Config.Map.ObservePropertyChanged(x => x.MaxNavigateZoom).Subscribe(x => MaxMapNavigateZoom = x);
@@ -290,6 +314,55 @@ public partial class MainViewModel : ViewModelBase
 				.Subscribe(_ => SubWindowsService.CloseAllSeriesWindows());
 		}
 
+		MapDisplayParameter = new();
+		UpdateMapLayers();
+
+		if (!deferHeavyInitialization)
+			InitializeCoreAsync(null, CancellationToken.None, allowYields: false)
+				.GetAwaiter()
+				.GetResult();
+	}
+
+	public async Task InitializeAsync(
+		IProgress<string>? progress = null,
+		CancellationToken cancellationToken = default)
+	{
+		if (_isInitialized)
+			return;
+		if (_initializationException is { } failed)
+			throw new InvalidOperationException("Application initialization previously failed.", failed);
+
+		await _initializationLock.WaitAsync(cancellationToken);
+		try
+		{
+			if (_isInitialized)
+				return;
+			await InitializeCoreAsync(progress, cancellationToken, allowYields: true);
+		}
+		catch (Exception ex)
+		{
+			_initializationException = ex;
+			throw;
+		}
+		finally
+		{
+			_initializationLock.Release();
+		}
+	}
+
+	private async Task InitializeCoreAsync(
+		IProgress<string>? progress,
+		CancellationToken cancellationToken,
+		bool allowYields)
+	{
+		if (_initializationStarted)
+			return;
+		_initializationStarted = true;
+
+		ReportInitializationProgress(progress, LocalizedExtension.Get("MobileStartupPreparing"));
+		NotificationService.Initialize();
+		await YieldStartupTurnAsync(allowYields, cancellationToken);
+
 		SeriesController.RegisterSeries(KyoshinMonitorSeries.MetaData);
 		SeriesController.RegisterSeries(EarthquakeSeries.MetaData);
 		SeriesController.RegisterSeries(TsunamiSeries.MetaData);
@@ -314,50 +387,108 @@ public partial class MainViewModel : ViewModelBase
 		}
 		else
 		{
-			SeriesController.InitializeSeries(Config);
+			var enabledSeries = SeriesController.AllSeries
+				.Where(s => Config.SeriesEnable.TryGetValue(s.Key, out var enabled) ? enabled : s.IsDefaultEnabled)
+				.ToArray();
+			foreach (var meta in enabledSeries)
+			{
+				cancellationToken.ThrowIfCancellationRequested();
+				ReportInitializationProgress(
+					progress,
+					string.Format(LocalizedExtension.Get("MobileStartupLoadingSeries"), meta.LocalizedName));
+				await YieldStartupTurnAsync(allowYields, cancellationToken);
+
+				var series = await ResolveSeriesAsync(meta, allowYields, cancellationToken).ConfigureAwait(true);
+				series.Initialize();
+				if (!_deferSeriesDisplayControlCreation)
+					series.RecreateDisplayControl();
+				SeriesController.EnabledSeries.Add(series);
+			}
 
 			if (Config.SelectedTabName != null &&
-				SeriesController.EnabledSeries.FirstOrDefault(s => s.Meta.Key == Config.SelectedTabName) is { } ss)
-				SelectedSeries = ss;
+				SeriesController.EnabledSeries.FirstOrDefault(s => s.Meta.Key == Config.SelectedTabName) is { } selectedByConfig)
+				SelectedSeries = selectedByConfig;
 			else
 				SelectedSeries = SeriesController.EnabledSeries.FirstOrDefault();
 
-			StrongReferenceMessenger.Default.Register<ActiveRequest>(this, (_, s) =>
+			StrongReferenceMessenger.Default.Register<ActiveRequest>(this, (_, request) =>
 			{
-				if (s.Series == SelectedSeries)
+				if (request.Series == SelectedSeries)
 					return;
 
-				if (_separatedSeriesKeys.Contains(s.Series.Meta.Key))
+				if (_separatedSeriesKeys.Contains(request.Series.Meta.Key))
 				{
 					if (Config.MultiWindow.FocusSubWindowOnActiveRequest)
-						Dispatcher.UIThread.Post(() => SubWindowsService?.ShowSeriesWindow(s.Series));
+						Dispatcher.UIThread.Post(() => SubWindowsService?.ShowSeriesWindow(request.Series));
 					return;
 				}
 
-				Dispatcher.UIThread.Post(() => SelectedSeries = s.Series);
+				Dispatcher.UIThread.Post(() => SelectedSeries = request.Series);
 			});
 		}
 
-		Task.Run(async () =>
+		ReportInitializationProgress(progress, LocalizedExtension.Get("MobileStartupPreparingServices"));
+		WorkflowService.LoadWorkflows();
+		_ = TelegramProvideService.StartAsync();
+		if (Config.Voicevox.Enabled)
+			_ = VoicevoxService.GetSpeakers();
+
+		_isInitialized = true;
+		_ = InitializeMapAndStartupWorkflowAsync();
+		await YieldStartupTurnAsync(allowYields, cancellationToken);
+	}
+
+	private static void ReportInitializationProgress(IProgress<string>? progress, string message)
+		=> progress?.Report(message);
+
+	private static Task YieldStartupTurnAsync(bool allowYields, CancellationToken cancellationToken)
+		=> allowYields
+			? Task.Delay(20, cancellationToken)
+			: Task.CompletedTask;
+
+	private static Task<SeriesBase> ResolveSeriesAsync(
+		SeriesMeta meta,
+		bool allowYields,
+		CancellationToken cancellationToken)
+	{
+		if (!allowYields)
+			return Task.FromResult(
+				ServiceLocator.Current.GetService(meta.Type) as SeriesBase
+				?? throw new InvalidOperationException($"{meta.Key} の初期化に失敗しました"));
+
+		// Series constructors are deliberately kept off the Android UI thread. Control
+		// creation remains deferred to EnsureSelectedSeriesDisplayControl on the dispatcher.
+		return Task.Run(() =>
 		{
-			var mapData = MapData.LoadDefaultMap();
-			LandBorderLayer.Map = LandLayer.Map = mapData;
-			StrongReferenceMessenger.Default.Send(new MapLoaded(mapData));
-			UpdateMapLayers();
+			cancellationToken.ThrowIfCancellationRequested();
+			return ServiceLocator.Current.GetService(meta.Type) as SeriesBase
+				?? throw new InvalidOperationException($"{meta.Key} の初期化に失敗しました");
+		}, cancellationToken);
+	}
+
+	private async Task InitializeMapAndStartupWorkflowAsync()
+	{
+		try
+		{
+			var mapData = await Task.Run(MapData.LoadDefaultMap);
+			await Dispatcher.UIThread.InvokeAsync(() =>
+			{
+				LandBorderLayer.Map = LandLayer.Map = mapData;
+				StrongReferenceMessenger.Default.Send(new MapLoaded(mapData));
+				UpdateMapLayers();
+			});
 			await Task.Delay(500);
-			OnMapNavigationRequested(SelectedSeries?.MapNavigationRequest ?? new MapNavigationRequest(null));
-			workflowService.PublishEvent(new ApplicationStartupEvent());
-
-			// 分離されたSeriesウィンドウを復元
-			RestoreSeparatedSeriesWindows();
-		});
-
-		TelegramProvideService.StartAsync().ConfigureAwait(false);
-
-		workflowService.LoadWorkflows();
-
-		if (config.Voicevox.Enabled)
-			voicevoxService.GetSpeakers().ConfigureAwait(false);
+			await Dispatcher.UIThread.InvokeAsync(() =>
+			{
+				OnMapNavigationRequested(SelectedSeries?.MapNavigationRequest ?? new MapNavigationRequest(null));
+				RestoreSeparatedSeriesWindows();
+			});
+			WorkflowService.PublishEvent(new ApplicationStartupEvent());
+		}
+		catch (Exception ex)
+		{
+			Debug.WriteLine($"Map and startup workflow initialization failed: {ex}");
+		}
 	}
 
 	private void OnLanguageChanged(object? sender, EventArgs e)

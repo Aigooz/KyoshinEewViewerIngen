@@ -2,8 +2,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using KyoshinEewViewer.Core;
 using KyoshinEewViewer.Localization;
 using KyoshinEewViewer.Core.Models;
+using KyoshinEewViewer.Services.Audio;
 using KyoshinEewViewer.Services.Voicevox;
-using ManagedBass;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -43,10 +43,6 @@ public partial class VoicevoxService : ObservableObject, IDisposable
 	private readonly ConditionalWeakTable<object, CancellationTokenSource> _ownerCts = new();
 	private readonly Lock _ownerCtsLock = new();
 
-	// BASS 中断時のフェードアウト時間 (ms)
-	private const int FadeOutDurationMs = 40;
-
-
 	public VoicevoxService(KyoshinEewViewerConfiguration config, ILogger<VoicevoxService> logger, SoundPlayerService soundPlayerService)
 	{
 		Config = config;
@@ -66,7 +62,7 @@ public partial class VoicevoxService : ObservableObject, IDisposable
 		{
 			SpeakersLoading = true;
 
-			using var response = await HttpClient.GetAsync(Config.Voicevox.Address + "speakers");
+			using var response = await HttpClient.GetAsync(NormalizeVoicevoxAddress(Config.Voicevox.Address) + "speakers");
 			var body = await response.Content.ReadAsStringAsync();
 			Speakers = JsonSerializer.Deserialize<Voicevox.Model.Speaker[]>(body)?.Select<Voicevox.Model.Speaker, Speaker>(s
 				=> s.Styles?.Length == 1 ?
@@ -128,7 +124,8 @@ public partial class VoicevoxService : ObservableObject, IDisposable
 			c.Add("text", text);
 			c.Add("speaker", Config.Voicevox.SpeakerId.ToString());
 
-			using var response = await HttpClient.PostAsync(Config.Voicevox.Address + $"audio_query?{c}", null);
+			var address = NormalizeVoicevoxAddress(Config.Voicevox.Address);
+			using var response = await HttpClient.PostAsync(address + $"audio_query?{c}", null);
 			if (!response.IsSuccessStatusCode)
 			{
 				Logger.LogWarning("audio query の作成に失敗しています。 StatusCode:{StatusCode}", response.StatusCode);
@@ -149,7 +146,7 @@ public partial class VoicevoxService : ObservableObject, IDisposable
 
 			using (var file = File.OpenWrite(filename))
 			{
-				using var audioResponse = await HttpClient.PostAsync(Config.Voicevox.Address + $"synthesis?speaker=" + Config.Voicevox.SpeakerId.ToString(), new StringContent(JsonSerializer.Serialize(querybody), Encoding.UTF8, "application/json"));
+				using var audioResponse = await HttpClient.PostAsync(address + $"synthesis?speaker=" + Config.Voicevox.SpeakerId.ToString(), new StringContent(JsonSerializer.Serialize(querybody), Encoding.UTF8, "application/json"));
 				if (!audioResponse.IsSuccessStatusCode)
 				{
 					Logger.LogWarning("音声合成に失敗しています。 StatusCode:{StatusCode}", audioResponse.StatusCode);
@@ -305,32 +302,26 @@ public partial class VoicevoxService : ObservableObject, IDisposable
 
 		try
 		{
-			var ch = Bass.CreateStream(cachedFilePath);
-			if (ch == 0)
+			var playback = SoundPlayerService.Backend.Create(cachedFilePath);
+			if (playback == null)
 			{
-				Logger.LogWarning("CreateStream に失敗しています。 LastError:{LastError}", Bass.LastError);
-				return;
-			}
-			Bass.ChannelSetAttribute(ch, ChannelAttribute.Volume, (float)volume);
-
-			// 自然終了通知用 TCS。BASS の End sync で完了する
-			var endTcs = new TaskCompletionSource();
-			Bass.ChannelSetSync(ch, SyncFlags.Onetime | SyncFlags.End, 0, (handle, channel, data, user) => endTcs.TrySetResult());
-
-			if (!Bass.ChannelPlay(ch))
-			{
-				Logger.LogWarning("ChannelPlay に失敗しています。 LastError:{LastError}", Bass.LastError);
-				Bass.StreamFree(ch);
+				Logger.LogWarning("音声ストリームの作成に失敗しました: {Path}", cachedFilePath);
 				return;
 			}
 
-			// 自然終了かキャンセルのどちらか早い方で BASS リソースを解放する。
-			// waitToEnd=false でも PlayInternalAsync 終了後に走り続ける必要があるため
-			// バックグラウンドタスクとして起動する。
-			var lifetimeTask = ManageBassLifetimeAsync(ch, endTcs.Task, cancellationToken);
+			if (!playback.Play(Math.Clamp(volume, 0, 1) * SoundPlayerService.EffectiveVolume))
+			{
+				Logger.LogWarning("音声の再生開始に失敗しました: {Path}", cachedFilePath);
+				playback.Dispose();
+				return;
+			}
 
+			// The backend owns the native player. Cancellation stops it; completion releases it.
+			var lifetimeTask = ManagePlaybackLifetimeAsync(playback, cancellationToken);
 			if (waitToEnd)
 				await lifetimeTask;
+			else
+				_ = lifetimeTask;
 		}
 		catch (Exception ex)
 		{
@@ -338,24 +329,20 @@ public partial class VoicevoxService : ObservableObject, IDisposable
 		}
 	}
 
-	private static async Task ManageBassLifetimeAsync(int ch, Task endTask, CancellationToken cancellationToken)
+	private static async Task ManagePlaybackLifetimeAsync(IAudioPlayback playback, CancellationToken cancellationToken)
 	{
 		try
 		{
-			await endTask.WaitAsync(cancellationToken);
-			// 自然終了：そのまま解放
+			await playback.WaitForEndAsync(cancellationToken);
 		}
 		catch (OperationCanceledException)
 		{
-			// キャンセル：フェードアウトを開始し、完了想定時刻まで待ってから解放
-			Bass.ChannelSlideAttribute(ch, ChannelAttribute.Volume, 0, FadeOutDurationMs);
-			try
-			{
-				await Task.Delay(FadeOutDurationMs + 20, CancellationToken.None);
-			}
-			catch { /* 念のため */ }
+			playback.Stop();
 		}
-		Bass.StreamFree(ch);
+		finally
+		{
+			playback.Dispose();
+		}
 	}
 
 	public void ClearCache()
@@ -409,6 +396,16 @@ public partial class VoicevoxService : ObservableObject, IDisposable
 
 	public Task PlayTest()
 		=> PlayAsync($"これは読み上げのテストです。現在の時刻は、{DateTime.Now:H時m分s秒}です", 1, false);
+
+	private static string NormalizeVoicevoxAddress(string address)
+	{
+		var normalized = string.IsNullOrWhiteSpace(address)
+			? "http://127.0.0.1:50021/"
+			: address.Trim();
+		if (!normalized.Contains("://", StringComparison.Ordinal))
+			normalized = "http://" + normalized;
+		return normalized.EndsWith('/') ? normalized : normalized + "/";
+	}
 
 	public void Dispose()
 	{

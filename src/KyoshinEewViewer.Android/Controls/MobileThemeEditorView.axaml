@@ -1,0 +1,217 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:KyoshinEewViewer.Android.ViewModels"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             mc:Ignorable="d" d:DesignWidth="390" d:DesignHeight="844"
+             x:Class="KyoshinEewViewer.Android.Controls.MobileThemeEditorView"
+             x:DataType="vm:MobileThemeEditorViewModel"
+             x:CompileBindings="True"
+             Background="{DynamicResource MainBackgroundColor}"
+             Foreground="{DynamicResource MainForegroundColor}">
+    <Grid RowDefinitions="Auto,Auto,*,Auto"
+          TopLevel.AutoSafeAreaPadding="True">
+        <Border Background="{DynamicResource TitleBackgroundColor}"
+                BorderBrush="{DynamicResource DockTitleBackgroundColor}"
+                BorderThickness="0,0,0,1"
+                Padding="8,6">
+            <Grid ColumnDefinitions="44,*,44">
+                <Button Width="44"
+                        Height="44"
+                        Padding="0"
+                        CornerRadius="22"
+                        Background="Transparent"
+                        Click="Close_Click"
+                        ToolTip.Tip="{loc:Localized MobileThemeClose}">
+                    <TextBlock Text="&#xf060;"
+                               FontFamily="{DynamicResource IconFont}"
+                               FontSize="17" />
+                </Button>
+                <StackPanel Grid.Column="1"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center">
+                    <TextBlock Text="{Binding EditorTitle}"
+                               FontSize="17"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding EditorSubtitle}"
+                               FontSize="10"
+                               Foreground="{DynamicResource SubForegroundColor}"
+                               HorizontalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1"
+                Background="{DynamicResource TitleBackgroundColor}"
+                BorderBrush="{DynamicResource DockTitleBackgroundColor}"
+                BorderThickness="0,0,0,1"
+                Padding="12,8">
+            <StackPanel Spacing="7">
+                <TextBlock Text="{loc:Localized MobileThemeSelect}"
+                           FontSize="11"
+                           Foreground="{DynamicResource SubForegroundColor}" />
+                <ComboBox ItemsSource="{Binding WindowThemes}"
+                          SelectedItem="{Binding SelectedWindowTheme, Mode=TwoWay}"
+                          IsVisible="{Binding IsWindowTheme}"
+                          HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:MobileThemeOption">
+                            <StackPanel Spacing="1">
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Detail}"
+                                           FontSize="10"
+                                           Foreground="{DynamicResource SubForegroundColor}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <ComboBox ItemsSource="{Binding IntensityThemes}"
+                          SelectedItem="{Binding SelectedIntensityTheme, Mode=TwoWay}"
+                          IsVisible="{Binding IsIntensityTheme}"
+                          HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:MobileThemeOption">
+                            <StackPanel Spacing="1">
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Detail}"
+                                           FontSize="10"
+                                           Foreground="{DynamicResource SubForegroundColor}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBox Text="{Binding SearchText, Mode=TwoWay}"
+                         PlaceholderText="{loc:Localized MobileThemeSearch}" />
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="2" RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="*,Auto" Margin="14,10,14,4">
+                <TextBlock Text="{loc:Localized MobileThemeFields}"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1"
+                           Text="{loc:Localized MobileThemeLivePreview}"
+                           FontSize="10"
+                           Foreground="{DynamicResource SubForegroundColor}"
+                           VerticalAlignment="Center" />
+            </Grid>
+            <ScrollViewer Grid.Row="1"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding VisibleFields}"
+                              Margin="10,0,10,12">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:MobileThemeField">
+                            <Border Background="{DynamicResource DockBackgroundColor}"
+                                    BorderBrush="{DynamicResource DockTitleBackgroundColor}"
+                                    BorderThickness="0,0,0,1"
+                                    Padding="10,9">
+                                <StackPanel Spacing="5">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Spacing="1">
+                                            <TextBlock Text="{Binding DisplayName}"
+                                                       FontSize="13"
+                                                       FontWeight="SemiBold"
+                                                       TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Group}"
+                                                       FontSize="10"
+                                                       Foreground="{DynamicResource SubForegroundColor}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{loc:Localized MobileThemeColorInvalid}"
+                                                   IsVisible="{Binding ShowsColorValidation}"
+                                                   FontSize="10"
+                                                   Foreground="{DynamicResource WarningForegroundColor}"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+
+                                    <TextBox Text="{Binding TextValue, Mode=TwoWay}"
+                                             IsVisible="{Binding IsText}"
+                                             AcceptsReturn="False" />
+
+                                    <Grid ColumnDefinitions="*,84"
+                                          ColumnSpacing="8"
+                                          IsVisible="{Binding IsColor}">
+                                        <TextBox Text="{Binding TextValue, Mode=TwoWay}"
+                                                 AcceptsReturn="False"
+                                                 FontFamily="Consolas,monospace" />
+                                        <ColorPicker Grid.Column="1"
+                                                     Height="34"
+                                                     Color="{Binding ColorValue, Mode=TwoWay}"
+                                                     IsAlphaEnabled="True"
+                                                     IsAlphaVisible="True" />
+                                    </Grid>
+
+                                    <Grid ColumnDefinitions="*,Auto"
+                                          IsVisible="{Binding IsToggle}">
+                                        <TextBlock Text="{loc:Localized MobileThemeToggleEnabled}"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource SubForegroundColor}"
+                                                   VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1"
+                                                      IsChecked="{Binding BooleanValue, Mode=TwoWay}" />
+                                    </Grid>
+
+                                    <Grid ColumnDefinitions="*,58"
+                                          ColumnSpacing="8"
+                                          IsVisible="{Binding IsNumber}">
+                                        <Slider Minimum="{Binding NumberMinimum}"
+                                                Maximum="{Binding NumberMaximum}"
+                                                TickFrequency="{Binding NumberIncrement}"
+                                                IsSnapToTickEnabled="True"
+                                                Value="{Binding NumberValue, Mode=TwoWay}" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding NumberValue, StringFormat={}{0:0.###}}"
+                                                   FontSize="12"
+                                                   TextAlignment="Right"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+
+        <Border Grid.Row="3"
+                Background="{DynamicResource TitleBackgroundColor}"
+                BorderBrush="{DynamicResource DockTitleBackgroundColor}"
+                BorderThickness="0,1,0,0"
+                Padding="10,8">
+            <StackPanel Spacing="7">
+                <TextBlock Text="{loc:Localized MobileThemeUnsaved}"
+                           IsVisible="{Binding HasChanges}"
+                           FontSize="11"
+                           Foreground="{DynamicResource WarningForegroundColor}"
+                           TextWrapping="Wrap" />
+                <TextBlock Text="{Binding StatusMessage}"
+                           IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                           FontSize="11"
+                           Foreground="{DynamicResource EmphasisForegroundColor}"
+                           TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                    <Button Content="{loc:Localized MobileThemeReset}"
+                            Command="{Binding ResetCommand}"
+                            HorizontalAlignment="Stretch" />
+                    <Button Grid.Column="1"
+                            Content="{loc:Localized MobileThemeClose}"
+                            Click="Close_Click"
+                            HorizontalAlignment="Stretch" />
+                    <Button Grid.Column="2"
+                            Content="{loc:Localized MobileThemeSave}"
+                            Classes="accent"
+                            Command="{Binding SaveCommand}"
+                            IsEnabled="{Binding !IsSaving}"
+                            HorizontalAlignment="Stretch" />
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

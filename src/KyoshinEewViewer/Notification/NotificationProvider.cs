@@ -21,7 +21,12 @@ public enum NotificationUrgency
 /// <param name="Title">タイトル</param>
 /// <param name="Message">本文</param>
 /// <param name="Urgency">緊急度</param>
-public record NotificationRequest(string Title, string Message, NotificationUrgency Urgency = NotificationUrgency.Normal);
+/// <param name="SeriesKey">通知を開いたときに選択するシリーズ (Android などで利用)</param>
+public record NotificationRequest(
+	string Title,
+	string Message,
+	NotificationUrgency Urgency = NotificationUrgency.Normal,
+	string? SeriesKey = null);
 
 public abstract class NotificationProvider : IDisposable
 {

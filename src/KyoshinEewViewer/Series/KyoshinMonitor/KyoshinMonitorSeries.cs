@@ -86,6 +86,7 @@ public partial class KyoshinMonitorSeries : SeriesBase, IKyoshinMonitorDisplay
 	public HistoricalReplaySeries? HistoricalReplay { get; private set; }
 	private readonly ISubWindowsService? _subWindowService;
 	private readonly Func<KyoshinEewViewerConfiguration, ReplayFileEarthquakeInformationHost> _createHistoricalReplayHost;
+	private readonly Services.RealtimeEewArchiveRecorder _realtimeEewArchiveRecorder;
 	private readonly ILogger _logger;
 	public string ReplayExitTooltip => LocalizedExtension.Get("ReturnToRealtime");
 	public string ReplayExitIcon => "\xf021";
@@ -177,7 +178,7 @@ public partial class KyoshinMonitorSeries : SeriesBase, IKyoshinMonitorDisplay
 	{
 		try
 		{
-			if (!Config.KyoshinMonitor.KeepReceiveDuringReplay)
+			if (!Config.KyoshinMonitor.KeepReceiveDuringReplay && !OperatingSystem.IsAndroid())
 				RealtimeInformationHost.Stop();
 			TimeshiftInformationHost.Start(ReplaySettingPage.TimeshiftSeconds);
 			CurrentInformationHost = TimeshiftInformationHost;
@@ -190,7 +191,7 @@ public partial class KyoshinMonitorSeries : SeriesBase, IKyoshinMonitorDisplay
 	{
 		try
 		{
-			if (!Config.KyoshinMonitor.KeepReceiveDuringReplay)
+			if (!Config.KyoshinMonitor.KeepReceiveDuringReplay && !OperatingSystem.IsAndroid())
 				RealtimeInformationHost.Stop();
 			await ReplayFileInformationHost.StartAsync();
 			CurrentInformationHost = ReplayFileInformationHost;
@@ -309,6 +310,8 @@ public partial class KyoshinMonitorSeries : SeriesBase, IKyoshinMonitorDisplay
 		ReplaySettingPage = new KyoshinMonitorReplaySettingPage(Config, this, timerService, subWindowService);
 
 		var eewController = new Services.Eew.EewController(AppLog.Create<Services.Eew.EewController>(), this, config, soundPlayer, workflowService);
+		_realtimeEewArchiveRecorder = new(AppLog.Create<Services.RealtimeEewArchiveRecorder>());
+		_realtimeEewArchiveRecorder.Attach(eewController);
 		PointForecastController = new(AppLog.Create<Services.Eew.EewPointForecastController>(), config, eewController, timerService);
 		CurrentInformationHost = RealtimeInformationHost = new(AppLog.Create<RealtimeEarthquakeInformationHost>(), config, eewController, timerService, telegramProvideService, axis, observationPointsUpdateService);
 		RegisterSystemWorkflows();
@@ -368,8 +371,24 @@ public partial class KyoshinMonitorSeries : SeriesBase, IKyoshinMonitorDisplay
 			RealtimeInformationHost.MapData = TimeshiftInformationHost.MapData = ReplayFileInformationHost.MapData = x.Data;
 			RefreshDisplayMode();
 		});
-		try { RealtimeInformationHost.Start(); }
+		try
+		{
+			RealtimeInformationHost.Start();
+		}
 		finally { UpdateSocketPoolState(); }
+	}
+
+	public override void Dispose()
+	{
+		try
+		{
+			_realtimeEewArchiveRecorder.DisposeAsync().AsTask().GetAwaiter().GetResult();
+		}
+		catch (Exception ex)
+		{
+			_logger.LogWarning(ex, "Failed to flush the realtime EEW archive while disposing.");
+		}
+		base.Dispose();
 	}
 
 	public override void RecreateDisplayControl()

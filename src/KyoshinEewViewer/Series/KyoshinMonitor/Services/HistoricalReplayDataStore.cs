@@ -1,6 +1,7 @@
 using KyoshinEewViewer.Core;
 using KyoshinEewViewer.Series.KyoshinMonitor.Models;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.IO.Compression;
@@ -19,6 +20,7 @@ internal sealed record StoredHistoricalData<T>(HistoricalReplayHypocenter Earthq
 internal sealed class HistoricalReplayDataStore
 {
 	internal const string TohokuEventId = "20110311144618";
+	internal const string RealtimeEewDirectory = "realtime-eew";
 	public static HistoricalReplayDataStore Default { get; } = new();
 	internal static HistoricalReplayDataStore Disabled { get; } = new(enabled: false);
 	private static readonly JsonSerializerOptions JsonOptions = new()
@@ -39,8 +41,10 @@ internal sealed class HistoricalReplayDataStore
 
 	internal static string EventDirectory(DateTime time) => time.Year == 2011 && time.Month == 3 && time.Day == 11 && time.Hour == 14 && time.Minute == 46
 		? "20110311-tohoku" : time.ToString("yyyyMMdd-HHmm", CultureInfo.InvariantCulture);
+	internal static bool TryParseEventId(string eventId, out DateTime time)
+		=> DateTime.TryParseExact(eventId, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out time);
 	internal static string EarthquakePath(string eventId)
-		=> DateTime.TryParseExact(eventId, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time)
+		=> TryParseEventId(eventId, out var time)
 			? $"{EventDirectory(time)}/earthquake-{eventId}.json.gz" : throw new ArgumentException("Invalid earthquake ID.", nameof(eventId));
 	internal static string ImagePath(HistoricalReplayHypocenter earthquake, Uri source)
 		=> $"{EventDirectory(earthquake.OccurrenceTime)}/tsunami-images/{Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(source.AbsoluteUri)))}.png";
@@ -54,6 +58,64 @@ internal sealed class HistoricalReplayDataStore
 
 	public Task<bool> WriteEventAsync<T>(HistoricalReplayHypocenter earthquake, string filename, T data, CancellationToken token)
 		=> WriteAsync($"{EventDirectory(earthquake.OccurrenceTime)}/{filename}", new StoredHistoricalData<T>(earthquake, data), token);
+
+	internal Task<bool> WriteRealtimeEewArchiveAsync(HistoricalReplayHypocenter earthquake, JmaEewArchive archive, CancellationToken token)
+		=> WriteAsync($"{RealtimeEewDirectory}/{RealtimeEewArchiveRecorder.ArchiveFilename(archive.Reports[0].Id)}",
+			new StoredHistoricalData<JmaEewArchive>(earthquake, archive), token);
+
+	internal async Task<JmaEewArchive?> ReadRealtimeEewArchiveAsync(string eventId, CancellationToken token)
+	{
+		if (string.IsNullOrWhiteSpace(eventId))
+			return null;
+		var stored = await ReadAsync<StoredHistoricalData<JmaEewArchive>>(
+			$"{RealtimeEewDirectory}/{RealtimeEewArchiveRecorder.ArchiveFilename(eventId)}", token);
+		return stored?.Data is { Reports.Length: > 0 } archive &&
+			archive.Reports.Any(report => string.Equals(report.Id, eventId, StringComparison.Ordinal))
+			? archive : null;
+	}
+
+	internal async Task<JmaEewArchive?> ReadRealtimeEewArchiveAsync(HistoricalReplayHypocenter earthquake, CancellationToken token)
+	{
+		foreach (var stored in await ReadRealtimeEewArchivesAsync(DateTime.MinValue, DateTime.MaxValue, token))
+			if (Matches(stored.Earthquake, earthquake))
+				return stored.Data;
+		return null;
+	}
+
+	internal async Task<StoredHistoricalData<JmaEewArchive>[]> ReadRealtimeEewArchivesAsync(DateTime start, DateTime end, CancellationToken token)
+	{
+		token.ThrowIfCancellationRequested();
+		var filenames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		foreach (var root in _roots)
+		{
+			try
+			{
+				var directory = Path.Combine(root, RealtimeEewDirectory);
+				if (!Directory.Exists(directory))
+					continue;
+				foreach (var path in Directory.EnumerateFiles(directory, "eew-realtime-*.json.gz", SearchOption.TopDirectoryOnly))
+					filenames.Add(Path.GetFileName(path));
+			}
+			catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+		}
+
+		var archives = new List<StoredHistoricalData<JmaEewArchive>>();
+		foreach (var filename in filenames)
+		{
+			token.ThrowIfCancellationRequested();
+			if (await ReadAsync<StoredHistoricalData<JmaEewArchive>>($"{RealtimeEewDirectory}/{filename}", token) is not
+				{ Data.Reports.Length: > 0 } stored)
+				continue;
+			if (stored.Earthquake.OccurrenceTime < start || stored.Earthquake.OccurrenceTime > end)
+				continue;
+			archives.Add(stored);
+		}
+		return archives
+			.GroupBy(stored => stored.Data.Reports[0].Id, StringComparer.Ordinal)
+			.Select(group => group.OrderByDescending(stored => stored.Data.Reports.Length).First())
+			.OrderByDescending(stored => stored.Earthquake.OccurrenceTime)
+			.ToArray();
+	}
 
 	public async Task<T?> ReadAsync<T>(string relativePath, CancellationToken token)
 	{

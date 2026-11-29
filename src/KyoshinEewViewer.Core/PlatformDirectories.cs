@@ -9,6 +9,8 @@ namespace KyoshinEewViewer.Core;
 /// </summary>
 public static class PlatformDirectories
 {
+	private static string? _applicationDataOverride;
+
 	/// <summary>
 	/// アプリケーション名
 	/// </summary>
@@ -18,6 +20,13 @@ public static class PlatformDirectories
 	/// 旧バージョンのディレクトリ名
 	/// </summary>
 	private static readonly string[] LegacyDirectoryNames = [".kevi"];
+
+	/// <summary>
+	/// ホスト環境が管理するアプリ専用ディレクトリを設定します。
+	/// Android など、デスクトップのユーザーディレクトリ規約を使わない環境から呼び出します。
+	/// </summary>
+	public static void SetApplicationDataPath(string? path)
+		=> _applicationDataOverride = string.IsNullOrWhiteSpace(path) ? null : Path.GetFullPath(path);
 
 	/// <summary>
 	/// アプリケーションデータディレクトリのパスを取得します
@@ -31,6 +40,9 @@ public static class PlatformDirectories
 	{
 		get
 		{
+			if (_applicationDataOverride is { } applicationDataOverride)
+				return applicationDataOverride;
+
 			if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
 			{
 				return Path.Combine(

@@ -8,6 +8,7 @@ using FluentAvalonia.UI.Controls;
 using KyoshinEewViewer.Core;
 using KyoshinEewViewer.Core.Models;
 using KyoshinEewViewer.Core.Models.Events;
+using KyoshinEewViewer.Services.Audio;
 using KyoshinEewViewer.CustomControl;
 using KyoshinEewViewer.Desktop.Services;
 using KyoshinEewViewer.Desktop.Views;
@@ -62,6 +63,17 @@ public class App : Application
 			desktop.ShutdownMode = ShutdownMode.OnLastWindowClose;
 			var config = ServiceLocator.Current.RequireService<KyoshinEewViewerConfiguration>();
 			LocalizationCulture.SetLanguage(config.Language);
+			if (OperatingSystem.IsWindows() && ServiceLocator.Current.GetService<IStartupRegistrationService>() is { IsEnabled: true } startupRegistrationService)
+			{
+				try
+				{
+					startupRegistrationService.SetEnabled(true);
+				}
+				catch (Exception ex)
+				{
+					Trace.TraceError($"Failed to repair Windows startup registration: {ex}");
+				}
+			}
 			if (NativeMenu.GetMenu(this)?.Items.FirstOrDefault() is NativeMenuItem settingsMenuItem)
 			{
 				settingsMenuItem.Header = LocalizedExtension.Get("SettingsGeneral");
@@ -309,8 +321,11 @@ public class App : Application
 		var config = services.SetupConfigurationAndLogging();
 		LocalizationCulture.SetLanguage(config.Language);
 		services.AddKyoshinEewViewer();
+		services.AddSingleton<IAudioBackend, BassAudioBackend>();
 
 		services.AddSingleton<ISubWindowsService, SubWindowsService>();
+		if (OperatingSystem.IsWindows())
+			services.AddSingleton<IStartupRegistrationService, WindowsStartupRegistrationService>();
 
 		// プラットフォーム依存の通知プロバイダを登録する。
 		// 解決時 (NotificationService.Initialize) に生成し、AUMID 登録等が起動直後に走らないよう遅延させる。

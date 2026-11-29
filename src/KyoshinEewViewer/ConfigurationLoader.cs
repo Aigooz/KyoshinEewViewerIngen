@@ -58,8 +58,8 @@ public static class ConfigurationLoader
 
 		try
 		{
-			// カレントディレクトリを優先して読み込み、次にアプリケーションデータディレクトリ
-			if (LoadPrivate(out config, false))
+			// Android は APK 配布物内の作業ディレクトリに依存せず、アプリ専用領域だけを使う。
+			if (!OperatingSystem.IsAndroid() && LoadPrivate(out config, false))
 				_configLoadedFromApplicationData = false;
 			else if (LoadPrivate(out config, true))
 				_configLoadedFromApplicationData = true;
@@ -201,8 +201,7 @@ public static class ConfigurationLoader
 		Workflow[]? config;
 		try
 		{
-			// カレントディレクトリを優先して読み込み、次にアプリケーションデータディレクトリ
-			if (LoadWorkflowsPrivate(out config, false))
+			if (!OperatingSystem.IsAndroid() && LoadWorkflowsPrivate(out config, false))
 				_workflowsLoadedFromApplicationData = false;
 			else if (LoadWorkflowsPrivate(out config, true))
 				_workflowsLoadedFromApplicationData = true;

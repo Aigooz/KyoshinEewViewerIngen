@@ -1,5 +1,7 @@
 using KyoshinEewViewer.Series.Earthquake;
 using KyoshinEewViewer.Series.Earthquake.Models;
+using KyoshinEewViewer.Series.KyoshinMonitor.Models;
+using KyoshinEewViewer.Series.KyoshinMonitor.Services;
 using KyoshinMonitorLib;
 
 namespace KyoshinEewViewer.Tests.Earthquake;
@@ -131,6 +133,45 @@ public class HistoricalEarthquakeTests
 		Assert.DoesNotContain(743, intensities.Keys);
 		Assert.DoesNotContain(744, intensities.Keys);
 		Assert.DoesNotContain(0, intensities.Keys);
+	}
+
+	[Fact]
+	public void LocalRealtimeEewUsesStoredEnvelopeForReplayMatching()
+	{
+		var origin = new DateTime(2026, 11, 28, 1, 5, 6);
+		var envelope = new HistoricalReplayHypocenter(
+			origin, "茨城県南部", new Location(36.1f, 139.9f), 4.8f, 50, JmaIntensity.Int3);
+		var report = new Eew
+		{
+			Id = "20261128010506",
+			Source = EewSource.Dmdata,
+			DisplaySource = "test",
+			ReceiveTime = origin.AddSeconds(10),
+			SerialNo = 3,
+			IsFinal = true,
+			IsWarning = false,
+			Hypocenter = new()
+			{
+				OccurrenceTime = origin,
+				Place = envelope.Place,
+				Location = envelope.Location,
+				Magnitude = envelope.Magnitude,
+				Depth = envelope.Depth,
+				IsTemporary = false,
+			},
+		};
+
+		var earthquake = EarthquakeSeries.CreateLocalEewEarthquake(
+			new StoredHistoricalData<JmaEewArchive>(envelope, new(new("app://realtime-eew/test"), [report])))!;
+
+		Assert.Equal(report.Id, earthquake.EventId);
+		Assert.Equal(envelope.OccurrenceTime, earthquake.Time);
+		Assert.Equal(envelope.Place, earthquake.Place);
+		Assert.Equal(envelope.Magnitude, earthquake.Magnitude);
+		Assert.Equal(envelope.Depth, earthquake.Depth);
+		Assert.Equal(envelope.Intensity, earthquake.Intensity);
+		Assert.True(earthquake.HasLocalEewArchive);
+		Assert.True(EarthquakeSeries.MatchesHistoricalFilters(earthquake, JmaIntensity.Int3, 4));
 	}
 
 	[Fact]

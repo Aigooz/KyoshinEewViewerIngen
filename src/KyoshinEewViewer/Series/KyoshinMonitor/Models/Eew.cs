@@ -82,6 +82,12 @@ public record Eew
 	public required bool IsWarning { get; init; }
 
 	/// <summary>
+	/// 警報電文として受信したか<br/>
+	/// 予報電文の警報状態とは区別する
+	/// </summary>
+	public bool IsWarningTelegram { get; init; }
+
+	/// <summary>
 	/// 外部アプリから提供された地点予測
 	/// 表示直前に合成されるもので、EEW の統合処理では扱わない
 	/// </summary>

@@ -29,7 +29,7 @@ public class SeriesController
 		Series.Add(series);
 	}
 
-	public void InitializeSeries(KyoshinEewViewerConfiguration config)
+	public void InitializeSeries(KyoshinEewViewerConfiguration config, bool createDisplayControls = true)
 	{
 		if (EnabledSeries.Any())
 			throw new InvalidOperationException("すでに初期化されています");
@@ -38,7 +38,8 @@ public class SeriesController
 		{
 			var series = ServiceLocator.Current.GetService(meta.Type) as SeriesBase ?? throw new InvalidOperationException($"{meta.Key} の初期化に失敗しました");
 			series.Initialize();
-			series.RecreateDisplayControl();
+			if (createDisplayControls)
+				series.RecreateDisplayControl();
 			EnabledSeries.Add(series);
 		}
 	}

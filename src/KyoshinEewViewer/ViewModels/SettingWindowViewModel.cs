@@ -111,6 +111,38 @@ public partial class SettingWindowViewModel : ViewModelBase
 	public ISubWindowsService? SubWindowService { get; }
 
 	private ILogger Logger { get; }
+	private readonly IStartupRegistrationService? _startupRegistrationService;
+	private bool _startWithWindows;
+	private string? _startupRegistrationError;
+
+	public bool StartWithWindows
+	{
+		get => _startWithWindows;
+		set
+		{
+			if (!SetProperty(ref _startWithWindows, value))
+				return;
+
+			try
+			{
+				_startupRegistrationService?.SetEnabled(value);
+				StartupRegistrationError = null;
+			}
+			catch (Exception ex)
+			{
+				Logger.LogError(ex, "Failed to update Windows startup registration");
+				_startWithWindows = _startupRegistrationService?.IsEnabled ?? false;
+				OnPropertyChanged(nameof(StartWithWindows));
+				StartupRegistrationError = LocalizedExtension.Get("StartupRegistrationFailed");
+			}
+		}
+	}
+
+	public string? StartupRegistrationError
+	{
+		get => _startupRegistrationError;
+		private set => SetProperty(ref _startupRegistrationError, value);
+	}
 
 	[RelayCommand]
 	private void OpenEarthquakeSimulation()
@@ -144,7 +176,8 @@ public partial class SettingWindowViewModel : ViewModelBase
 		DmdataSettingPage dmdataPage,
 		AxisSettingPage axisPage,
 		FeedbackSettingPage feedbackPage,
-		ISubWindowsService? subWindowService = null)
+		ISubWindowsService? subWindowService = null,
+		IStartupRegistrationService? startupRegistrationService = null)
 	{
 		Config = config;
 		LocalizationCulture.LanguageChanged += OnLanguageChanged;
@@ -154,8 +187,23 @@ public partial class SettingWindowViewModel : ViewModelBase
 		WorkflowService = workflowService;
 		VoicevoxService = voicevoxService;
 		SubWindowService = subWindowService;
+		_startupRegistrationService = startupRegistrationService;
+		_startWithWindows = startupRegistrationService?.IsEnabled ?? false;
 
 		Logger = logger;
+		if (_startWithWindows)
+		{
+			try
+			{
+				_startupRegistrationService?.SetEnabled(true);
+			}
+			catch (Exception ex)
+			{
+				Logger.LogWarning(ex, "Failed to refresh Windows startup registration");
+				_startWithWindows = false;
+				StartupRegistrationError = LocalizedExtension.Get("StartupRegistrationFailed");
+			}
+		}
 
 		Series = SeriesController.AllSeries.Select(s => new SeriesViewModel(s, Config)).ToArray();
 		RefreshDebugObservationPoints();
@@ -163,22 +211,8 @@ public partial class SettingWindowViewModel : ViewModelBase
 		RegisteredSounds = SoundPlayerService.RegisteredSounds.Select(s => new SoundConfigViewModel(s.Key, s.Value)).ToArray();
 		OpenSoundFile = new AsyncRelayCommand<KyoshinEewViewerConfiguration.SoundConfig>(async config =>
 		{
-			if (KyoshinEewViewerApp.TopLevelControl == null)
-				return;
-			var files = await KyoshinEewViewerApp.TopLevelControl.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions()
-			{
-				Title = LocalizedExtension.Get("SoundFilePickerTitle"),
-				FileTypeFilter = new List<FilePickerFileType>()
-				{
-					FilePickerFileTypes.All,
-				},
-				AllowMultiple = false,
-			});
-			if (files is not { Count: > 0 } || files[0].TryGetLocalPath() is not { } localPath)
-				return;
-
-			config.FilePath = localPath;
-			return;
+			if (await SoundFilePicker.PickAsync() is { } localPath)
+				config.FilePath = localPath;
 		});
 
 		ResetMapPosition = new RelayCommand(() =>
@@ -363,18 +397,7 @@ public partial class SettingWindowViewModel : ViewModelBase
 	{
 		if (parameter is not PlaySoundAction action)
 			return;
-		if (KyoshinEewViewerApp.TopLevelControl == null)
-			return;
-		var files = await KyoshinEewViewerApp.TopLevelControl.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions()
-		{
-			Title = LocalizedExtension.Get("SoundFilePickerTitle"),
-			FileTypeFilter = [FilePickerFileTypes.All],
-			AllowMultiple = false,
-		});
-		if (files is not { Count: > 0 } || files[0].TryGetLocalPath() is not { } localPath)
-			return;
-
-		action.FilePath = localPath;
+		await action.SelectFileAsync();
 	}
 	public void OpenWorkflowPage()
 		=> UrlOpener.OpenUrl("https://github.com/ingen084/KyoshinEewViewerIngen/blob/develop/workflow-guide.md");
@@ -492,13 +515,18 @@ public partial class SettingWindowViewModel : ViewModelBase
 		await SubWindowService.ShowDialogIntensityThemeEditWindow(KyoshinEewViewerApp.Selector.SelectedIntensityTheme);
 	}
 
+	[RelayCommand]
+	private void RestartApplication()
+		=> KyoshinEewViewerApp.RestartApplicationIfSupported();
+
 	public bool IsLinux { get; } = RuntimeInformation.IsOSPlatform(OSPlatform.Linux);
 	public bool IsWindows { get; } = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
 	public bool IsMacOs { get; } = RuntimeInformation.IsOSPlatform(OSPlatform.OSX);
+	public bool IsAndroid { get; } = OperatingSystem.IsAndroid();
 	// トレイアイコンはデスクトップ (Windows/macOS/Linux) で利用できる
 	public bool IsDesktop { get; } = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) || RuntimeInformation.IsOSPlatform(OSPlatform.OSX) || RuntimeInformation.IsOSPlatform(OSPlatform.Linux);
 	public bool IsLogDirectoryCustomizable { get; } = PlatformDirectories.IsLogDirectoryCustomizable;
-	public bool IsUseCurrentDirectoryOptionAvailable { get; } = !RuntimeInformation.IsOSPlatform(OSPlatform.OSX);
+	public bool IsUseCurrentDirectoryOptionAvailable { get; } = !RuntimeInformation.IsOSPlatform(OSPlatform.OSX) && !OperatingSystem.IsAndroid();
 
 	public void OpenLogDirectory()
 	{

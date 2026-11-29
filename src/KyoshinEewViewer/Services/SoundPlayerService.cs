@@ -1,13 +1,12 @@
 using KyoshinEewViewer.Core;
 using KyoshinEewViewer.Core.Models;
-using ManagedBass;
+using KyoshinEewViewer.Services.Audio;
 using R3;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using KyoshinEewViewer.Localization;
@@ -29,46 +28,25 @@ public class SoundPlayerService
 	public Sound TestSound { get; }
 #endif
 	internal ILogger Logger { get; }
+	internal IAudioBackend Backend { get; }
+	private readonly IDisposable _audioSettingSubscription;
 
-	public SoundPlayerService(KyoshinEewViewerConfiguration config, ILogger<SoundPlayerService> logger)
+	public SoundPlayerService(
+		KyoshinEewViewerConfiguration config,
+		ILogger<SoundPlayerService> logger,
+		IAudioBackend? backend = null)
 	{
 		Config = config;
 		Logger = logger;
+		Backend = backend ?? NullAudioBackend.Instance;
 		if (JQuakeSoundPreset.Apply(config, AppContext.BaseDirectory))
 			ConfigurationLoader.Save(config);
 
-		// とりあえず初期化を試みる
-		try
-		{
-			//デバイス選べるようにしたい
-			//for (var i = 0; i < Bass.DeviceCount; i++)
-			//{
-			//	var info = Bass.GetDeviceInfo(i);
-			//	Logger.LogDebug("デバイス{I}: {Name}", i, info.Name);
-			//}
-
-			if (IsAvailable = Bass.Init())
-			{
-				void UpdateVolume()
-				{
-					var volume = Config.Audio.IsMuted ? 0 : Config.Audio.GlobalVolume;
-					Bass.GlobalStreamVolume = (int)(Math.Clamp(volume, 0, 1) * 10000);
-				}
-
-				Config.Audio.ObservePropertyChanged(x => x.GlobalVolume)
-					.Subscribe(_ => UpdateVolume());
-				Config.Audio.ObservePropertyChanged(x => x.IsMuted)
-					.Subscribe(_ => UpdateVolume());
-				UpdateVolume();
-			}
-			else
-				Logger.LogWarning("Bass の初期化に失敗しました。 LastError:{LastError}", Bass.LastError);
-		}
-		catch (Exception ex)
-		{
-			Logger.LogError(ex, "Bass の初期化に失敗しました");
-			IsAvailable = false;
-		}
+		IsAvailable = Backend.IsAvailable;
+		_audioSettingSubscription = Observable.Merge(
+			Config.Audio.ObservePropertyChanged(x => x.GlobalVolume).AsUnitObservable(),
+			Config.Audio.ObservePropertyChanged(x => x.IsMuted).AsUnitObservable())
+			.Subscribe(_ => ApplyGlobalVolume());
 #if DEBUG
 		TestSound = RegisterSound(
 			new SoundCategory("Test", "テスト"),
@@ -86,38 +64,46 @@ public class SoundPlayerService
 	~SoundPlayerService()
 	{
 		DisposeItems();
-		if (IsAvailable)
-			Bass.Free();
+		_audioSettingSubscription.Dispose();
+		Backend.Dispose();
 	}
 
 	private Dictionary<SoundCategory, List<Sound>> Sounds { get; } = [];
 	internal object PlaybackLock { get; } = new();
-	private readonly Dictionary<string, (int Channel, string Path, int Priority)> _exclusivePlayback = [];
+	private readonly Dictionary<string, (IAudioPlayback Playback, string Path, int Priority)> _exclusivePlayback = [];
+
+	internal double EffectiveVolume => Config.Audio.IsMuted ? 0 : Math.Clamp(Config.Audio.GlobalVolume, 0, 1);
+
+	private void ApplyGlobalVolume()
+	{
+		foreach (var sound in Sounds.Values.SelectMany(s => s))
+			sound.ApplyGlobalVolume();
+	}
 
 	internal bool SuppressGroupedPlayback(string group, string path, int priority)
 	{
 		if (string.IsNullOrEmpty(group) || !_exclusivePlayback.TryGetValue(group, out var active)
-			|| Bass.ChannelIsActive(active.Channel) == PlaybackState.Stopped)
+			|| !active.Playback.IsActive)
 			return false;
 		return SoundPlaybackPolicy.Suppress(active.Path, active.Priority, path, priority);
 	}
 
-	internal bool TryRestartGroupedPlayback(string group, string path, int priority)
+	internal bool TryRestartGroupedPlayback(string group, string path, int priority, double volume)
 	{
 		if (string.IsNullOrEmpty(group) || !_exclusivePlayback.TryGetValue(group, out var active)
-			|| Bass.ChannelIsActive(active.Channel) == PlaybackState.Stopped
+			|| !active.Playback.IsActive
 			|| !SoundPlaybackPolicy.Restart(active.Path, active.Priority, path, priority))
 			return false;
-		return Bass.ChannelSetPosition(active.Channel, 0);
+		return active.Playback.Restart(Math.Clamp(volume, 0, 1) * EffectiveVolume);
 	}
 
-	internal void BeginGroupedPlayback(string group, string path, int priority, int channel)
+	internal void BeginGroupedPlayback(string group, string path, int priority, IAudioPlayback playback)
 	{
 		if (string.IsNullOrEmpty(group))
 			return;
-		if (_exclusivePlayback.TryGetValue(group, out var active) && active.Channel != channel)
-			Bass.ChannelStop(active.Channel);
-		_exclusivePlayback[group] = (channel, path, priority);
+		if (_exclusivePlayback.TryGetValue(group, out var active) && active.Playback != playback)
+			active.Playback.Stop();
+		_exclusivePlayback[group] = (playback, path, priority);
 	}
 	public IReadOnlyDictionary<SoundCategory, List<Sound>> RegisteredSounds => Sounds;
 
@@ -125,33 +111,51 @@ public class SoundPlayerService
 	{
 		if (!IsAvailable)
 		{
-			Logger.LogWarning("音声を再生できません。Bass が利用できません。 Path:{Path}", path);
+			Logger.LogWarning("音声を再生できません。オーディオバックエンドが利用できません。 Path:{Path}", path);
 			return false;
 		}
 
-		var ch = Bass.CreateStream(path);
-		if (ch == 0)
+		var playback = Backend.Create(path);
+		if (playback == null)
 		{
-			Logger.LogWarning("音声ストリームの作成に失敗しました。 LastError:{LastError} Exists:{Exists} Path:{Path}", Bass.LastError, File.Exists(path), path);
+			Logger.LogWarning("音声ストリームの作成に失敗しました。 Exists:{Exists} Path:{Path}", File.Exists(path), path);
 			return false;
 		}
-		Bass.ChannelSetAttribute(ch, ChannelAttribute.Volume, Math.Clamp(volume, 0, 1));
 
-		var mre = new ManualResetEventSlim(false);
-		Bass.ChannelSetSync(ch, SyncFlags.Onetime | SyncFlags.End, 0, (handle, channel, data, user) =>
+		if (!playback.Play(Math.Clamp(volume, 0, 1) * EffectiveVolume))
 		{
-			Bass.StreamFree(ch);
-			mre.Set();
-		});
-		if (Bass.ChannelPlay(ch))
+			Logger.LogWarning("音声の再生開始に失敗しました。 Path:{Path}", path);
+			playback.Dispose();
+			return false;
+		}
+		if (waitToEnd)
 		{
-			if (waitToEnd)
-				await Task.Run(mre.Wait);
+			try
+			{
+				await playback.WaitForEndAsync();
+			}
+			finally
+			{
+				playback.Dispose();
+			}
 			return true;
 		}
-		Logger.LogWarning("音声の再生開始に失敗しました。 LastError:{LastError} Path:{Path}", Bass.LastError, path);
-		Bass.StreamFree(ch);
-		return false;
+		_ = Task.Run(async () =>
+		{
+			try
+			{
+				await playback.WaitForEndAsync();
+			}
+			catch
+			{
+				// The player owns its native error state.
+			}
+			finally
+			{
+				playback.Dispose();
+			}
+		});
+		return true;
 	}
 
 	public Sound RegisterSound(SoundCategory category, string name, string displayName, string? description = null, Dictionary<string, string>? exampleParameter = null)
@@ -291,7 +295,7 @@ public class Sound : IDisposable
 	}
 
 	private string? LoadedFilePath { get; set; }
-	private int? Channel { get; set; }
+	private IAudioPlayback? Playback { get; set; }
 
 	private bool IsDisposed { get; set; }
 
@@ -350,7 +354,7 @@ public class Sound : IDisposable
 
 		if (!Service.IsAvailable)
 		{
-			Service.Logger.LogWarning("音声を再生できません。Bass が利用できません。 Sound:{Name}/{Name2} Path:{FilePath}", ParentCategory.Name, Name, filePath);
+			Service.Logger.LogWarning("音声を再生できません。オーディオバックエンドが利用できません。 Sound:{Name}/{Name2} Path:{FilePath}", ParentCategory.Name, Name, filePath);
 			return false;
 		}
 
@@ -363,7 +367,7 @@ public class Sound : IDisposable
 		var priority = config.PlaybackPriority;
 		if (parameters?.GetValueOrDefault("mode") == "replay")
 			priority -= 1000;
-		if (restartIfActive && !config.AllowMultiPlay && Service.TryRestartGroupedPlayback(config.ExclusiveGroup, filePath, priority))
+		if (restartIfActive && !config.AllowMultiPlay && Service.TryRestartGroupedPlayback(config.ExclusiveGroup, filePath, priority, config.Volume))
 			return true;
 		if (!config.AllowMultiPlay && Service.SuppressGroupedPlayback(config.ExclusiveGroup, filePath, priority))
 			return true;
@@ -372,70 +376,89 @@ public class Sound : IDisposable
 		// 再生ごとにファイルの読み込み･再生完了時に開放を行う
 		if (config.AllowMultiPlay)
 		{
-			if (Channel is { } cachedChannel)
+			Playback?.Dispose();
+			Playback = null;
+			LoadedFilePath = null;
+
+			var temporaryPlayback = Service.Backend.Create(filePath);
+			if (temporaryPlayback == null)
 			{
-				Bass.StreamFree(cachedChannel);
-				Channel = null;
-				LoadedFilePath = null;
-			}
-			var ch = Bass.CreateStream(filePath);
-			if (ch == 0)
-			{
-				Service.Logger.LogWarning("音声ストリームの作成に失敗しました。 LastError:{LastError} Exists:{Exists} Sound:{Name}/{Name2} Path:{FilePath}", Bass.LastError, File.Exists(filePath), ParentCategory.Name, Name, filePath);
+				Service.Logger.LogWarning("音声ストリームの作成に失敗しました。 Exists:{Exists} Sound:{Name}/{Name2} Path:{FilePath}", File.Exists(filePath), ParentCategory.Name, Name, filePath);
 				return false;
 			}
-			Bass.ChannelSetAttribute(ch, ChannelAttribute.Volume, Math.Clamp(config.Volume, 0, 1));
-			Bass.ChannelSetSync(ch, SyncFlags.Onetime | SyncFlags.End, 0, (handle, channel, data, user) => Bass.StreamFree(ch));
-
-			if (Bass.ChannelPlay(ch))
+			if (temporaryPlayback.Play(Math.Clamp(config.Volume, 0, 1) * Service.EffectiveVolume))
+			{
+				_ = DisposeWhenFinishedAsync(temporaryPlayback);
 				return true;
-			Service.Logger.LogWarning("音声の再生開始に失敗しました。 LastError:{LastError} Sound:{Name}/{Name2} Path:{FilePath}", Bass.LastError, ParentCategory.Name, Name, filePath);
-			Bass.StreamFree(ch);
+			}
+			Service.Logger.LogWarning("音声の再生開始に失敗しました。 Sound:{Name}/{Name2} Path:{FilePath}", ParentCategory.Name, Name, filePath);
+			temporaryPlayback.Dispose();
 			return false;
 		}
 
-		if (Channel is null or 0 || LoadedFilePath != filePath)
+		if (Playback == null || LoadedFilePath != filePath)
 		{
 			LoadedFilePath = null;
-			if (Channel is { } cachedChannel)
-				Bass.StreamFree(cachedChannel);
-			Channel = Bass.CreateStream(filePath);
-			if (Channel == 0)
+			Playback?.Dispose();
+			Playback = Service.Backend.Create(filePath);
+			if (Playback == null)
 			{
-				Service.Logger.LogWarning("音声ストリームの作成に失敗しました。 LastError:{LastError} Exists:{Exists} Sound:{Name}/{Name2} Path:{FilePath}", Bass.LastError, File.Exists(filePath), ParentCategory.Name, Name, filePath);
+				Service.Logger.LogWarning("音声ストリームの作成に失敗しました。 Exists:{Exists} Sound:{Name}/{Name2} Path:{FilePath}", File.Exists(filePath), ParentCategory.Name, Name, filePath);
 				return false;
 			}
 			LoadedFilePath = filePath;
 		}
 
-		if (Channel is { } c and not 0)
+		if (Playback is { } playback)
 		{
-			Bass.ChannelSetAttribute(c, ChannelAttribute.Volume, Math.Clamp(config.Volume, 0, 1));
-			if (Bass.ChannelIsActive(c) != PlaybackState.Stopped)
+			var volume = Math.Clamp(config.Volume, 0, 1) * Service.EffectiveVolume;
+			playback.SetVolume(volume);
+			if (playback.IsActive)
 			{
 				if (restartIfActive)
-					Bass.ChannelSetPosition(c, 0);
-				Service.BeginGroupedPlayback(config.ExclusiveGroup, filePath, priority, c);
+					playback.Restart(volume);
+				Service.BeginGroupedPlayback(config.ExclusiveGroup, filePath, priority, playback);
 				return true;
 			}
-			Bass.ChannelSetPosition(c, 0);
-			Service.BeginGroupedPlayback(config.ExclusiveGroup, filePath, priority, c);
-			if (Bass.ChannelPlay(c))
+			Service.BeginGroupedPlayback(config.ExclusiveGroup, filePath, priority, playback);
+			if (playback.Play(volume))
 				return true;
-			Service.Logger.LogWarning("音声の再生開始に失敗しました。 LastError:{LastError} Sound:{Name}/{Name2} Path:{FilePath}", Bass.LastError, ParentCategory.Name, Name, filePath);
+			Service.Logger.LogWarning("音声の再生開始に失敗しました。 Sound:{Name}/{Name2} Path:{FilePath}", ParentCategory.Name, Name, filePath);
 			return false;
 		}
 		return false;
 	}
 
+	internal void ApplyGlobalVolume()
+	{
+		var playback = Playback;
+		if (playback == null)
+			return;
+		var volume = Math.Clamp(Config.Volume, 0, 1) * Service.EffectiveVolume;
+		playback.SetVolume(volume);
+	}
+
+	private static async Task DisposeWhenFinishedAsync(IAudioPlayback playback)
+	{
+		try
+		{
+			await playback.WaitForEndAsync();
+		}
+		catch
+		{
+			// The player owns its native error state.
+		}
+		finally
+		{
+			playback.Dispose();
+		}
+	}
+
 	public void Dispose()
 	{
-		if (Channel is { } i)
-		{
-			Bass.StreamFree(i);
-			Channel = null;
-			LoadedFilePath = null;
-		}
+		Playback?.Dispose();
+		Playback = null;
+		LoadedFilePath = null;
 		IsDisposed = true;
 		GC.SuppressFinalize(this);
 	}

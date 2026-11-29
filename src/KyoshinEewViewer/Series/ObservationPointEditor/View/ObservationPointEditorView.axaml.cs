@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia;
 using KyoshinEewViewer.Series.ObservationPointEditor.Controls;
 using KyoshinMonitorLib.UrlGenerator;
 using System;
@@ -7,10 +8,83 @@ namespace KyoshinEewViewer.Series.ObservationPointEditor.View;
 
 public partial class ObservationPointEditorView : UserControl
 {
+	private const double NarrowLayoutThreshold = 900;
+	private bool? _isNarrowLayout;
+
 	public ObservationPointEditorView()
 	{
 		InitializeComponent();
 		InitializeControls();
+		SizeChanged += (_, e) => UpdateResponsiveLayout(e.NewSize.Width);
+	}
+
+	protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+	{
+		base.OnAttachedToVisualTree(e);
+		UpdateResponsiveLayout(Bounds.Width);
+	}
+
+	private void UpdateResponsiveLayout(double width)
+	{
+		if (width <= 0)
+			return;
+
+		var useNarrowLayout = width < NarrowLayoutThreshold;
+		if (_isNarrowLayout == useNarrowLayout)
+			return;
+		_isNarrowLayout = useNarrowLayout;
+
+		if (useNarrowLayout)
+		{
+			EditorLayoutGrid.ColumnDefinitions = new ColumnDefinitions("*");
+			EditorLayoutGrid.RowDefinitions = new RowDefinitions("*,5,*,5,300");
+
+			Grid.SetRow(EditorMapPanel, 0);
+			Grid.SetColumn(EditorMapPanel, 0);
+			Grid.SetColumnSpan(EditorMapPanel, 1);
+
+			Grid.SetRow(EditorControlPanel, 2);
+			Grid.SetColumn(EditorControlPanel, 0);
+			Grid.SetColumnSpan(EditorControlPanel, 1);
+
+			Grid.SetRow(EditorHorizontalSplitter, 1);
+			Grid.SetColumn(EditorHorizontalSplitter, 0);
+			Grid.SetColumnSpan(EditorHorizontalSplitter, 1);
+
+			Grid.SetRow(EditorPointListSplitter, 3);
+			Grid.SetColumn(EditorPointListSplitter, 0);
+			Grid.SetColumnSpan(EditorPointListSplitter, 1);
+
+			Grid.SetRow(EditorPointListPanel, 4);
+			Grid.SetColumn(EditorPointListPanel, 0);
+			Grid.SetColumnSpan(EditorPointListPanel, 1);
+
+			EditorVerticalSplitter.IsVisible = false;
+			EditorPointListSplitter.IsVisible = true;
+			return;
+		}
+
+		EditorLayoutGrid.ColumnDefinitions = new ColumnDefinitions("400,5,*");
+		EditorLayoutGrid.RowDefinitions = new RowDefinitions("*,5,300");
+
+		Grid.SetRow(EditorMapPanel, 0);
+		Grid.SetColumn(EditorMapPanel, 0);
+		Grid.SetColumnSpan(EditorMapPanel, 1);
+
+		Grid.SetRow(EditorControlPanel, 2);
+		Grid.SetColumn(EditorControlPanel, 0);
+		Grid.SetColumnSpan(EditorControlPanel, 1);
+
+		Grid.SetRow(EditorHorizontalSplitter, 1);
+		Grid.SetColumn(EditorHorizontalSplitter, 0);
+		Grid.SetColumnSpan(EditorHorizontalSplitter, 3);
+
+		Grid.SetRow(EditorPointListPanel, 2);
+		Grid.SetColumn(EditorPointListPanel, 2);
+		Grid.SetColumnSpan(EditorPointListPanel, 1);
+
+		EditorVerticalSplitter.IsVisible = true;
+		EditorPointListSplitter.IsVisible = false;
 	}
 
 	private void InitializeControls()

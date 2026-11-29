@@ -29,7 +29,11 @@ public static class DialogHelper
 			DefaultButton = FAContentDialogButton.Secondary
 		};
 
-		var result = await dialog.ShowAsync(windowService.SettingWindow);
+		// Android has no desktop SettingWindow. A top-level fallback keeps confirmation
+		// workflows usable in the single-view shell.
+		var result = windowService.SettingWindow is { } settingWindow
+			? await dialog.ShowAsync(settingWindow)
+			: await dialog.ShowAsync();
 		return result == FAContentDialogResult.Primary;
 	}
 }

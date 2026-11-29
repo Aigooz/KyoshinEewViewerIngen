@@ -1,7 +1,10 @@
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using KyoshinEewViewer.Core;
+using Microsoft.Extensions.Logging;
 using Scriban;
+using System;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
@@ -27,6 +30,20 @@ public partial class PlaySoundAction : WorkflowAction
 		var file = (await template.RenderAsync(content, m => m.Name)).Trim().Replace("\n", "");
 		await ServiceLocator.Current.RequireService<SoundPlayerService>()
 			.PlayAsync(file, Volume, WaitToEnd);
+	}
+
+	[RelayCommand]
+	public async Task SelectFileAsync()
+	{
+		try
+		{
+			if (await SoundFilePicker.PickAsync() is { } filePath)
+				FilePath = filePath;
+		}
+		catch (Exception ex)
+		{
+			AppLog.Default.LogWarning(ex, "The workflow sound file could not be selected");
+		}
 	}
 
 	public void Play()

@@ -43,6 +43,9 @@
                 </ui:FASettingsExpanderItem>
                 <TextBlock TextWrapping="WrapWithOverflow"
                     Text="{loc:Localized VoicevoxBaseUrlDescription}" FontSize="12" />
+                <TextBlock TextWrapping="WrapWithOverflow"
+                    Text="{loc:Localized MobileVoicevoxAddressDescription}" FontSize="12"
+                    IsVisible="{Binding IsAndroid}" />
             </ui:FASettingsExpander>
             <ui:FASettingsExpander Header="{loc:Localized VoicevoxSpeakerSelection}" Grid.Row="2" IsExpanded="True">
                 <ui:FASettingsExpander.IconSource>

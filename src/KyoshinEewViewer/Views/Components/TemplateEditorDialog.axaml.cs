@@ -61,11 +61,20 @@ public partial class TemplateEditorDialog : Window
         dialog.Editor.TextChanged += (_, _) => viewModel.TemplateText = dialog.Editor.Text;
 
         if (parent != null)
+        {
             await dialog.ShowDialog(parent);
-        else
-            dialog.Show();
+            return dialog._isResultOk ? (true, viewModel.TemplateText) : (false, null);
+        }
 
-        return dialog._isResultOk ? (true, viewModel.TemplateText) : (false, null);
+        var completion = new TaskCompletionSource<(bool success, string? templateText)>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        dialog.Closed += (_, _) =>
+            completion.TrySetResult(dialog._isResultOk
+                ? (true, viewModel.TemplateText)
+                : (false, null));
+        dialog.Show();
+
+        return await completion.Task;
     }
 
     private void InitializeEditor()

@@ -245,6 +245,70 @@ public class EewControllerTests
 		Assert.Empty(updatedEews.Last());
 	}
 
+	[Fact(DisplayName = "シーク時には予報と警報電文を同じイベントとして復元する")]
+	public void シーク時には予報と警報電文を同じイベントとして復元する()
+	{
+		var controller = CreateController(isReplay: true);
+		var updatedEews = new List<Eew[]>();
+		controller.EewUpdated += (_, eews) => updatedEews.Add(eews);
+		var baseTime = new DateTime(2026, 6, 18, 12, 0, 0);
+		var forecast = CreateEew(baseTime) with
+		{
+			IsWarning = true,
+			WarningAreas = new EewWarningAreas
+			{
+				DisplaySource = "予報電文",
+				SerialNo = 1,
+				Codes = [100],
+				Names = ["予報地域"],
+			},
+		};
+		var warning = CreateWarningEew(baseTime.AddSeconds(1)) with
+		{
+			IsWarningTelegram = true,
+			WarningAreas = new EewWarningAreas
+			{
+				DisplaySource = "警報電文",
+				SerialNo = 1,
+				Codes = [200],
+				Names = ["警報地域"],
+				IsWarningTelegram = true,
+			},
+		};
+
+		controller.RestoreReplaySnapshot([forecast, warning], warning.ReceiveTime);
+
+		var restored = Assert.Single(updatedEews.Last());
+		Assert.Equal(forecast.Id, restored.Id);
+		Assert.Equal(forecast.Hypocenter?.Place, restored.Hypocenter?.Place);
+		Assert.NotNull(restored.WarningAreas);
+		Assert.True(restored.WarningAreas.IsWarningTelegram);
+		Assert.Equal([200], restored.WarningAreas.Codes);
+	}
+
+	[Fact(DisplayName = "シーク時には取消済みの警報電文状態を復元する")]
+	public void シーク時には取消済みの警報電文状態を復元する()
+	{
+		var controller = CreateController(isReplay: true);
+		var updatedEews = new List<Eew[]>();
+		controller.EewUpdated += (_, eews) => updatedEews.Add(eews);
+		var baseTime = new DateTime(2026, 6, 18, 12, 0, 0);
+		var warning = CreateWarningEew(baseTime) with
+		{
+			IsWarningTelegram = true,
+			IsCancelled = true,
+			IsTrueCancelled = true,
+		};
+
+		controller.RestoreReplaySnapshot([warning], warning.ReceiveTime);
+
+		var restored = Assert.Single(updatedEews.Last());
+		Assert.True(restored.IsCancelled);
+		Assert.True(restored.IsTrueCancelled);
+		Assert.NotNull(restored.WarningAreas);
+		Assert.True(restored.WarningAreas.IsWarningTelegram);
+	}
+
 	private static Eew CreateWarningEew(DateTime receiveTime)
 		=> CreateEew(receiveTime) with
 		{
@@ -266,13 +330,20 @@ public class EewControllerTests
 		return CreateController(config, new SoundPlayerService(config, NullLogger<SoundPlayerService>.Instance));
 	}
 
-	private static EewController CreateController(KyoshinEewViewerConfiguration config, SoundPlayerService soundPlayer)
+	private static EewController CreateController(KyoshinEewViewerConfiguration config, SoundPlayerService soundPlayer, bool isReplay = false)
 		=> new(
 			NullLogger<EewController>.Instance,
 			null!,
 			config,
 			soundPlayer,
-			new WorkflowService(NullLogger<WorkflowService>.Instance));
+			new WorkflowService(NullLogger<WorkflowService>.Instance),
+			isReplay);
+
+	private static EewController CreateController(bool isReplay)
+	{
+		var config = new KyoshinEewViewerConfiguration();
+		return CreateController(config, new SoundPlayerService(config, NullLogger<SoundPlayerService>.Instance), isReplay);
+	}
 
 	private static Eew CreateEew(DateTime receiveTime)
 		=> EewMock.NORMAL with

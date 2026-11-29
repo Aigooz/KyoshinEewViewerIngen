@@ -347,7 +347,12 @@ public partial class ReplayFileEarthquakeInformationHost : EarthquakeInformation
 
 	public async Task LoadAsync(string path)
 	{
-		using var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+		await using var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+		await LoadAsync(stream);
+	}
+
+	public async Task LoadAsync(Stream stream)
+	{
 		var reader = new KyoshinReplayFileReader(stream);
 		LoadedHeader = await reader.ReadHeader();
 		LoadedData = await reader.ReadData(LoadedHeader.CompressionMode);
@@ -441,8 +446,16 @@ public partial class ReplayFileEarthquakeInformationHost : EarthquakeInformation
 				mode = HistoricalReplayMode.StationWaveform;
 			if (mode == HistoricalReplayMode.StationWaveform)
 			{
-				await StartStationWaveformReplayAsync(hypocenter, FetchArchiveAsync, tsunamiArchiveTask, cancellation.Token);
-				return;
+				try
+				{
+					if (await StartStationWaveformReplayAsync(hypocenter, FetchArchiveAsync, tsunamiArchiveTask, cancellation.Token))
+						return;
+				}
+				catch (Exception ex) when (ex is HttpRequestException or IOException or FormatException || ex is OperationCanceledException && !cancellation.IsCancellationRequested)
+				{
+					Logger.LogWarning(ex, "Historical waveform replay unavailable; falling back to standard replay");
+				}
+				ClearStationWaveforms();
 			}
 
 			var start = new DateTime(eventTime.AddSeconds(-10).Ticks / TimeSpan.TicksPerSecond * TimeSpan.TicksPerSecond, eventTime.Kind);
@@ -491,7 +504,9 @@ public partial class ReplayFileEarthquakeInformationHost : EarthquakeInformation
 			cancellation.Token.ThrowIfCancellationRequested();
 			HistoricalReplayAvailableFrames = frames.Length;
 			_historicalReplayReports = _historicalArchive?.Reports ?? fetchedReports.Values
-				.OrderBy(report => report.ReceiveTime).DistinctBy(report => (report.Id, report.SerialNo)).ToArray();
+				.OrderBy(report => report.ReceiveTime).ThenBy(report => report.SerialNo)
+				.DistinctBy(report => (report.Id, report.SerialNo, report.IsWarningTelegram, report.IsCancelled, report.IsTrueCancelled))
+				.ToArray();
 			HistoricalReplayReportCount = _historicalReplayReports.Length;
 			LoadedHeader = null;
 			LoadedData = null;
@@ -508,7 +523,11 @@ public partial class ReplayFileEarthquakeInformationHost : EarthquakeInformation
 			if (_historicalReplayReports.Length > 0)
 				timeline.AddRange(_historicalReplayReports.Select(report => new KEViJsonReplayData
 				{
-					Time = report.ReceiveTime, Type = KEViJsonReplayData.JsonType.Eew, Json = JsonSerializer.Serialize(report),
+					Time = report.ReceiveTime,
+					Type = report.IsWarningTelegram
+						? report.IsCancelled ? KEViJsonReplayData.JsonType.EewWarningCancelled : KEViJsonReplayData.JsonType.EewWarning
+						: report.IsCancelled ? KEViJsonReplayData.JsonType.EewCancelled : KEViJsonReplayData.JsonType.Eew,
+					Json = JsonSerializer.Serialize(report),
 				}));
 			frames = timeline.OrderBy(frame => frame.Time).ToArray();
 			CurrentHeader = new ReplayFileHeader
@@ -744,6 +763,16 @@ public partial class ReplayFileEarthquakeInformationHost : EarthquakeInformation
 							var eewWarning = JsonSerializer.Deserialize<Eew>(kevi.Json);
 							if (eewWarning != null)
 								EewController.UpdateWarning(eewWarning, time);
+							break;
+						case KEViJsonReplayData.JsonType.EewCancelled:
+							var eewCancelled = JsonSerializer.Deserialize<Eew>(kevi.Json);
+							if (eewCancelled != null)
+								EewController.Cancelled(eewCancelled.Id, time);
+							break;
+						case KEViJsonReplayData.JsonType.EewWarningCancelled:
+							var eewWarningCancelled = JsonSerializer.Deserialize<Eew>(kevi.Json);
+							if (eewWarningCancelled != null)
+								EewController.WarningCancelled(eewWarningCancelled.Id, time);
 							break;
 					}
 					break;

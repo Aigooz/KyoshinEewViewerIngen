@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using FluentAvalonia.UI.Controls;
 using Avalonia;
+using Avalonia.Platform.Storage;
 using KyoshinEewViewer.Core;
 using KyoshinEewViewer.Core.Models;
 using KyoshinEewViewer.Core.Models.KyoshinMonitorObservationPoint;
@@ -255,9 +256,10 @@ public class ObservationPointEditorSeries : SeriesBase
 	{
 		try
 		{
-			if (KyoshinEewViewerApp.TopLevelControl == null) return;
+			if (KyoshinEewViewerApp.TopLevelControl is not { } topLevel)
+				throw new InvalidOperationException("No active window is available.");
 
-			var files = await KyoshinEewViewerApp.TopLevelControl.StorageProvider.OpenFilePickerAsync(new Avalonia.Platform.Storage.FilePickerOpenOptions()
+			var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions()
 			{
 				Title = LocalizedExtension.Get("ObservationEditorFileOpenTitle"),
 				FileTypeFilter = [
@@ -268,10 +270,7 @@ public class ObservationPointEditorSeries : SeriesBase
 			});
 
 			if (files?.Count > 0)
-			{
-				var filePath = files[0].Path.LocalPath;
-				await LoadFromFile(filePath);
-			}
+				await LoadFromFile(files[0]);
 		}
 		catch (Exception ex)
 		{
@@ -283,9 +282,10 @@ public class ObservationPointEditorSeries : SeriesBase
 	{
 		try
 		{
-			if (KyoshinEewViewerApp.TopLevelControl is not Window window) return;
+			if (KyoshinEewViewerApp.TopLevelControl is not { } topLevel)
+				throw new InvalidOperationException("No active window is available.");
 
-			var file = await window.StorageProvider.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions()
+			var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions()
 			{
 				Title = LocalizedExtension.Get("ObservationEditorKmopSaveTitle"),
 				FileTypeChoices = [
@@ -306,13 +306,17 @@ public class ObservationPointEditorSeries : SeriesBase
 				DefaultButton = FAContentDialogButton.Primary
 			};
 
-			var result = await dialog.ShowAsync(window);
+			var result = await ShowDialogAsync(dialog, topLevel);
 
 			if (result != FAContentDialogResult.Primary || dialog.Content is not TextBox textBox)
 				return;
 
-			using var writer = new ObservationPointsFileReader(File.OpenWrite(file.Path.LocalPath));
+			await using var outputStream = await file.OpenWriteAsync();
 
+			// KMOP writing seeks back to the beginning for its header. Buffer the file
+			// so Android SAF providers that return a non-seekable stream still work.
+			using var buffer = new MemoryStream();
+			var writer = new ObservationPointsFileReader(buffer);
 			await writer.WriteHeader(new ObservationPointsFileHeader()
 			{
 				Version = 0,
@@ -323,6 +327,9 @@ public class ObservationPointEditorSeries : SeriesBase
 			});
 			await writer.WriteData(Model.ObservationPoints.Select(p => p.ToV2()).ToArray(),
 				ObservationPointsCompressionMode.MessagePackCSharpLz4BlockArray);
+			buffer.Position = 0;
+			await buffer.CopyToAsync(outputStream);
+			await outputStream.FlushAsync();
 		}
 		catch (Exception ex)
 		{
@@ -337,9 +344,10 @@ public class ObservationPointEditorSeries : SeriesBase
 	{
 		try
 		{
-			if (KyoshinEewViewerApp.TopLevelControl is not Window window) return;
+			if (KyoshinEewViewerApp.TopLevelControl is not { } topLevel)
+				throw new InvalidOperationException("No active window is available.");
 
-			var file = await window.StorageProvider.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions()
+			var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions()
 			{
 				Title = LocalizedExtension.Get("ObservationEditorFileSaveTitle"),
 				FileTypeChoices = [
@@ -350,8 +358,7 @@ public class ObservationPointEditorSeries : SeriesBase
 			if (file == null)
 				return;
 
-			var filePath = file.Path.LocalPath;
-			await SaveToFile(filePath);
+			await SaveToFile(file);
 		}
 		catch (Exception ex)
 		{
@@ -362,56 +369,60 @@ public class ObservationPointEditorSeries : SeriesBase
 	/// <summary>
 	/// JSONファイルから観測点データを読み込む
 	/// </summary>
-	private async Task LoadFromFile(string filePath)
+	private async Task LoadFromFile(IStorageFile file)
 	{
-		try
-		{
-			// CommonObservationPointとしてJSONを読み込む
-			var commonPoints = await JsonSerializer.DeserializeAsync<CommonObservationPoint[]>(File.OpenRead(filePath), JsonOptions)
-				?? throw new InvalidOperationException(LocalizedExtension.Get("ObservationEditorJsonLoadError"));
+		// CommonObservationPointとしてJSONを読み込む
+		await using var stream = await file.OpenReadAsync();
+		var commonPoints = await JsonSerializer.DeserializeAsync<CommonObservationPoint[]>(stream, JsonOptions)
+			?? throw new InvalidOperationException(LocalizedExtension.Get("ObservationEditorJsonLoadError"));
 
-			Model.SetObservationPoints(commonPoints);
-			Model.CurrentFilePath = filePath;
-		}
-		catch (Exception ex)
-		{
-			await ShowErrorDialog(LocalizedExtension.Get("ObservationEditorFileLoadErrorTitle"), string.Format(LocalizedExtension.Get("ObservationEditorFileLoadDuringError"), ex.Message));
-		}
+		Model.SetObservationPoints(commonPoints);
+		Model.CurrentFilePath = file.TryGetLocalPath() ?? file.Name;
 	}
 
 	/// <summary>
 	/// 観測点データをJSONファイルに保存する
 	/// </summary>
-	private async Task SaveToFile(string filePath)
+	private async Task SaveToFile(IStorageFile file)
 	{
-		try
-		{
-			// JSONとして保存
-			var json = JsonSerializer.Serialize(Model.ObservationPoints.ToArray(), JsonOptions);
-			await File.WriteAllTextAsync(filePath, json, Encoding.UTF8);
+		// JSONとして保存
+		var json = JsonSerializer.Serialize(Model.ObservationPoints.ToArray(), JsonOptions);
+		await using var stream = await file.OpenWriteAsync();
+		if (stream.CanSeek)
+			stream.SetLength(0);
+		var bytes = Encoding.UTF8.GetBytes(json);
+		await stream.WriteAsync(bytes);
+		await stream.FlushAsync();
 
-			Model.CurrentFilePath = filePath;
-			Model.IsModified = false;
-		}
-		catch (Exception ex)
-		{
-			await ShowErrorDialog(LocalizedExtension.Get("ObservationEditorFileSaveErrorTitle"), string.Format(LocalizedExtension.Get("ObservationEditorFileSaveDuringError"), ex.Message));
-		}
+		Model.CurrentFilePath = file.TryGetLocalPath() ?? file.Name;
+		Model.IsModified = false;
 	}
 
 	/// <summary>
 	/// エラーダイアログを表示する
 	/// </summary>
-	private static async Task ShowErrorDialog(string title, string message)
+	private async Task ShowErrorDialog(string title, string message)
 	{
-		if (KyoshinEewViewerApp.TopLevelControl is not Window tlc) return;
-
-		await new FAContentDialog
+		var dialog = new FAContentDialog
 		{
 			Title = title,
 			Content = message,
 			CloseButtonText = LocalizedExtension.Get("DialogOk")
-		}.ShowAsync(tlc);
+		};
+		if (KyoshinEewViewerApp.TopLevelControl is not { } topLevel)
+		{
+			Logger.LogWarning("Could not display observation-point-editor dialog because no TopLevel is available: {Message}", message);
+			return;
+		}
+		await ShowDialogAsync(dialog, topLevel);
+	}
+
+	private static async Task<FAContentDialogResult> ShowDialogAsync(
+		FAContentDialog dialog,
+		TopLevel? topLevel = null)
+	{
+		topLevel ??= KyoshinEewViewerApp.TopLevelControl;
+		return topLevel is null ? await dialog.ShowAsync() : await dialog.ShowAsync(topLevel);
 	}
 
 	#endregion
@@ -440,17 +451,19 @@ public class ObservationPointEditorSeries : SeriesBase
 	{
 		try
 		{
-			if (KyoshinEewViewerApp.TopLevelControl is not Window tlc) return;
+			if (KyoshinEewViewerApp.TopLevelControl is not { } tlc)
+				throw new InvalidOperationException("No active window is available.");
 
 			// 確認ダイアログを表示
-			var confirmResult = await new FAContentDialog
+			var dialog = new FAContentDialog
 			{
 				Title = LocalizedExtension.Get("ObservationEditorDuplicateTitle"),
 				Content = LocalizedExtension.Get("ObservationEditorDuplicateConfirm"),
 				PrimaryButtonText = LocalizedExtension.Get("ObservationEditorMerge"),
 				SecondaryButtonText = LocalizedExtension.Get("ObservationEditorCancel"),
 				DefaultButton = FAContentDialogButton.Secondary
-			}.ShowAsync(tlc);
+			};
+			var confirmResult = await ShowDialogAsync(dialog, tlc);
 
 			if (confirmResult != FAContentDialogResult.Primary)
 				return;
@@ -470,7 +483,7 @@ public class ObservationPointEditorSeries : SeriesBase
 	/// <summary>
 	/// 統合結果ダイアログを表示する
 	/// </summary>
-	private static async Task ShowConsolidationResultDialog(Window parentWindow, DuplicateConsolidationResult result)
+	private static async Task ShowConsolidationResultDialog(TopLevel parentWindow, DuplicateConsolidationResult result)
 	{
 		string content;
 		string title;
@@ -495,12 +508,12 @@ public class ObservationPointEditorSeries : SeriesBase
 			content = summary + details;
 		}
 
-		await new FAContentDialog
+		await ShowDialogAsync(new FAContentDialog
 		{
 			Title = title,
 			Content = content,
 			CloseButtonText = LocalizedExtension.Get("DialogOk")
-		}.ShowAsync(parentWindow);
+		}, parentWindow);
 	}
 
 	#endregion
@@ -514,7 +527,8 @@ public class ObservationPointEditorSeries : SeriesBase
 	{
 		try
 		{
-			if (KyoshinEewViewerApp.TopLevelControl is not Window tlc) return;
+			if (KyoshinEewViewerApp.TopLevelControl is not { } tlc)
+				throw new InvalidOperationException("No active window is available.");
 
 			// 確認ダイアログを表示
 			if (!await NiedDataImporter.ShowImportConfirmationDialog(tlc))
@@ -551,7 +565,8 @@ public class ObservationPointEditorSeries : SeriesBase
 	{
 		try
 		{
-			if (KyoshinEewViewerApp.TopLevelControl is not Window tlc) return;
+			if (KyoshinEewViewerApp.TopLevelControl is not { } tlc)
+				throw new InvalidOperationException("No active window is available.");
 
 			// 強震モニタ画像が読み込まれているか確認
 			if (MapViewModel.KyoshinImage == null)
@@ -643,7 +658,7 @@ public class ObservationPointEditorSeries : SeriesBase
 	/// <summary>
 	/// 未割当ピクセル検出結果ダイアログを表示する
 	/// </summary>
-	private static async Task ShowUnassignedPixelsResultDialog(Window parentWindow, int pixelCount, CommonObservationPoint? nearestPoint)
+	private static async Task ShowUnassignedPixelsResultDialog(TopLevel parentWindow, int pixelCount, CommonObservationPoint? nearestPoint)
 	{
 		string title = LocalizedExtension.Get("ObservationEditorUnassignedResultTitle");
 		string content;
@@ -666,12 +681,12 @@ public class ObservationPointEditorSeries : SeriesBase
 			}
 		}
 
-		await new FAContentDialog
+		await ShowDialogAsync(new FAContentDialog
 		{
 			Title = title,
 			Content = content,
 			CloseButtonText = LocalizedExtension.Get("DialogOk")
-		}.ShowAsync(parentWindow);
+		}, parentWindow);
 	}
 
 	#endregion
@@ -685,7 +700,8 @@ public class ObservationPointEditorSeries : SeriesBase
 	{
 		try
 		{
-			if (KyoshinEewViewerApp.TopLevelControl is not Window tlc) return;
+			if (KyoshinEewViewerApp.TopLevelControl is not { } tlc)
+				throw new InvalidOperationException("No active window is available.");
 
 			if (MapViewModel.KyoshinImage == null)
 			{
@@ -756,7 +772,7 @@ public class ObservationPointEditorSeries : SeriesBase
 	/// 透明ピクセル観測点の検出結果ダイアログを表示する
 	/// </summary>
 	private static async Task ShowTransparentPixelResultDialog(
-		Window parentWindow,
+		TopLevel parentWindow,
 		List<(CommonObservationPoint Point, int TransparentCount)> results)
 	{
 		string title = LocalizedExtension.Get("ObservationEditorTransparentResultTitle");
@@ -778,12 +794,12 @@ public class ObservationPointEditorSeries : SeriesBase
 				content += string.Format(LocalizedExtension.Get("ObservationEditorOtherTransparentCountFormat"), results.Count - 15);
 		}
 
-		await new FAContentDialog
+		await ShowDialogAsync(new FAContentDialog
 		{
 			Title = title,
 			Content = content,
 			CloseButtonText = LocalizedExtension.Get("DialogOk")
-		}.ShowAsync(parentWindow);
+		}, parentWindow);
 	}
 
 	#endregion

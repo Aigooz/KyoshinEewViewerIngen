@@ -4,6 +4,7 @@ using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
+using Avalonia.Threading;
 using KyoshinEewViewer.Core;
 using System;
 
@@ -97,6 +98,26 @@ public class LpgmIntensityIcon : Control
 
 		if (!FixedObjectRenderer.PaintCacheInitialized)
 			FixedObjectRenderer.UpdateIntensityPaintCache(this);
+	}
+
+	protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+	{
+		base.OnAttachedToVisualTree(e);
+		FixedObjectRenderer.PaintCacheUpdated += OnPaintCacheUpdated;
+	}
+
+	protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+	{
+		FixedObjectRenderer.PaintCacheUpdated -= OnPaintCacheUpdated;
+		base.OnDetachedFromVisualTree(e);
+	}
+
+	private void OnPaintCacheUpdated(object? sender, EventArgs e)
+	{
+		if (Dispatcher.UIThread.CheckAccess())
+			InvalidateVisual();
+		else
+			Dispatcher.UIThread.Post(InvalidateVisual);
 	}
 
 	public override void Render(DrawingContext context) => context.Custom(RenderOperation);

@@ -1,5 +1,7 @@
 using KyoshinEewViewer.Core;
 using KyoshinEewViewer.Services.Workflows;
+using KyoshinEewViewer.Services.Workflows.BuiltinActions;
+using KyoshinEewViewer.Services.Workflows.BuiltinTriggers;
 using Scriban.Syntax;
 using System;
 using System.Collections.Generic;
@@ -19,14 +21,40 @@ public class WorkflowService
 	public static IReadOnlyList<WorkflowActionInfo> AllActions => _allActions;
 
 	public static void RegisterTrigger<T>(string displayName) where T : WorkflowTrigger, new()
-		=> _allTriggers.Add(new WorkflowTriggerInfo(typeof(T), displayName, () => new T()));
+	{
+		if (IsTriggerTypeSupportedOnCurrentPlatform(typeof(T)))
+			_allTriggers.Add(new WorkflowTriggerInfo(typeof(T), displayName, () => new T()));
+	}
 	public static void RegisterAction<T>(string displayName) where T : WorkflowAction, new()
-		=> _allActions.Add(new WorkflowActionInfo(typeof(T), displayName, () => new T()));
+	{
+		if (IsActionTypeSupportedOnCurrentPlatform(typeof(T)))
+			_allActions.Add(new WorkflowActionInfo(typeof(T), displayName, () => new T()));
+	}
 
 	public static void RegisterLocalizedTrigger<T>(string resourceKey) where T : WorkflowTrigger, new()
-		=> _allTriggers.Add(new WorkflowTriggerInfo(typeof(T), resourceKey, () => new T(), localized: true));
+	{
+		if (IsTriggerTypeSupportedOnCurrentPlatform(typeof(T)))
+			_allTriggers.Add(new WorkflowTriggerInfo(typeof(T), resourceKey, () => new T(), localized: true));
+	}
 	public static void RegisterLocalizedAction<T>(string resourceKey) where T : WorkflowAction, new()
-		=> _allActions.Add(new WorkflowActionInfo(typeof(T), resourceKey, () => new T(), localized: true));
+	{
+		if (IsActionTypeSupportedOnCurrentPlatform(typeof(T)))
+			_allActions.Add(new WorkflowActionInfo(typeof(T), resourceKey, () => new T(), localized: true));
+	}
+
+	public static bool IsActionSupportedOnCurrentPlatform(WorkflowAction action)
+		=> IsActionTypeSupportedOnCurrentPlatform(action.GetType());
+
+	public static bool IsTriggerSupportedOnCurrentPlatform(WorkflowTrigger trigger)
+		=> IsTriggerTypeSupportedOnCurrentPlatform(trigger.GetType());
+
+	private static bool IsActionTypeSupportedOnCurrentPlatform(Type type)
+		=> !OperatingSystem.IsAndroid() ||
+			!type.IsAssignableTo(typeof(ExecuteFileAction));
+
+	private static bool IsTriggerTypeSupportedOnCurrentPlatform(Type type)
+		=> !OperatingSystem.IsAndroid() ||
+			type != typeof(UpdateAvailableTrigger);
 
 	private ILogger Logger { get; }
 
@@ -54,7 +82,11 @@ public class WorkflowService
 	{
 		Logger.LogDebug("イベント {EventType}/{EventId} がトリガーされました", e.EventType, e.EventId);
 		
-		var triggeredUserWorkflows = UserWorkflows.Where(w => w.Enabled && (w.Trigger?.CheckTrigger(e) ?? false)).ToArray();
+		var triggeredUserWorkflows = UserWorkflows.Where(w =>
+			w.Enabled &&
+			w.Trigger is { } trigger &&
+			IsTriggerSupportedOnCurrentPlatform(trigger) &&
+			trigger.CheckTrigger(e)).ToArray();
 		// ユーザーワークフローの実行
 		var userWorkflowTasks = triggeredUserWorkflows.Select(async w =>
 		{
@@ -75,7 +107,11 @@ public class WorkflowService
 			}
 		});
 
-		var triggeredSystemWorkflows = SystemWorkflows.Where(w => w.Enabled && (w.Trigger?.CheckTrigger(e) ?? false)).ToArray();
+		var triggeredSystemWorkflows = SystemWorkflows.Where(w =>
+			w.Enabled &&
+			w.Trigger is { } trigger &&
+			IsTriggerSupportedOnCurrentPlatform(trigger) &&
+			trigger.CheckTrigger(e)).ToArray();
 		// システムワークフローの実行
 		var systemWorkflowTasks = triggeredSystemWorkflows.Select(async w =>
 		{

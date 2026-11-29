@@ -18,6 +18,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using System.Buffers;
 
 namespace KyoshinEewViewer.Services.Feedback;
 
@@ -31,6 +32,7 @@ public partial class FeedbackSettingPage : ObservableObject, ISettingPage
 		("other", "FeedbackCategoryOther"),
 	];
 	private const long AttachmentMaxTotalSize = 20 * 1024 * 1024; // 合計20MB
+	private const string TemporaryAttachmentDirectoryName = "kevi-feedback";
 
 	public bool IsVisible => true;
 	public string? Icon => "\xf0e0";
@@ -106,6 +108,7 @@ public partial class FeedbackSettingPage : ObservableObject, ISettingPage
 		Config = config;
 		SubWindowService = subWindowService;
 		Logger = logger;
+		CleanupStaleTemporaryAttachments();
 
 		IncludeLogs = _categoryId == "bug";
 
@@ -185,27 +188,41 @@ public partial class FeedbackSettingPage : ObservableObject, ISettingPage
 		var failed = new List<string>();
 		foreach (var file in files)
 		{
-			if (file.TryGetLocalPath() is not { } localPath)
+			var fileName = string.IsNullOrWhiteSpace(file.Name) ? "attachment" : Path.GetFileName(file.Name);
+			var localPath = file.TryGetLocalPath();
+			var sourceId = localPath == null ? file.Path.AbsoluteUri : Path.GetFullPath(localPath);
+			if (Attachments.Any(a => string.Equals(a.SourceId, sourceId, StringComparison.Ordinal)))
 				continue;
 			try
 			{
-				var info = new FileInfo(localPath);
-				if (!info.Exists)
-					continue;
-				if (Attachments.Any(a => a.FilePath == localPath))
-					continue;
-				if (currentTotal + info.Length > AttachmentMaxTotalSize)
+				if (localPath != null)
 				{
-					rejectedOversize.Add(info.Name);
+					var info = new FileInfo(localPath);
+					if (!info.Exists)
+						continue;
+					if (currentTotal + info.Length > AttachmentMaxTotalSize)
+					{
+						rejectedOversize.Add(info.Name);
+						continue;
+					}
+					Attachments.Add(new FeedbackAttachment(localPath, info.Name, info.Length, sourceId));
+					currentTotal += info.Length;
 					continue;
 				}
-				Attachments.Add(new FeedbackAttachment(localPath, info.Name, info.Length));
-				currentTotal += info.Length;
+
+				var copied = await CopyStorageFileToTempAsync(file, sourceId, fileName, AttachmentMaxTotalSize - currentTotal);
+				if (copied is not { } attachment)
+				{
+					rejectedOversize.Add(fileName);
+					continue;
+				}
+				Attachments.Add(attachment);
+				currentTotal += attachment.Size;
 			}
 			catch (Exception ex)
 			{
-				Logger.LogWarning(ex, "Failed to read attachment candidate: {LocalPath}", localPath);
-				failed.Add(Path.GetFileName(localPath));
+				Logger.LogWarning(ex, "Failed to read attachment candidate: {SourceId}", sourceId);
+				failed.Add(fileName);
 			}
 		}
 
@@ -237,7 +254,109 @@ public partial class FeedbackSettingPage : ObservableObject, ISettingPage
 	}
 
 	private void RemoveAttachment(FeedbackAttachment attachment)
-		=> Attachments.Remove(attachment);
+	{
+		Attachments.Remove(attachment);
+		DeleteTemporaryAttachment(attachment);
+	}
+
+	private async Task<FeedbackAttachment?> CopyStorageFileToTempAsync(
+		IStorageFile file,
+		string sourceId,
+		string fileName,
+		long remainingSize)
+	{
+		var directory = Path.Combine(Path.GetTempPath(), TemporaryAttachmentDirectoryName);
+		Directory.CreateDirectory(directory);
+		var destination = Path.Combine(directory, $"{Guid.NewGuid():N}{Path.GetExtension(fileName)}");
+		try
+		{
+			await using var source = await file.OpenReadAsync();
+			await using var target = new FileStream(
+				destination,
+				FileMode.CreateNew,
+				FileAccess.Write,
+				FileShare.None,
+				81920,
+				FileOptions.Asynchronous | FileOptions.SequentialScan);
+			var buffer = ArrayPool<byte>.Shared.Rent(81920);
+			try
+			{
+				long total = 0;
+				while (true)
+				{
+					var read = await source.ReadAsync(buffer.AsMemory());
+					if (read == 0)
+						break;
+					total += read;
+					if (total > remainingSize)
+					{
+						await target.DisposeAsync();
+						TryDeleteFile(destination);
+						return null;
+					}
+					await target.WriteAsync(buffer.AsMemory(0, read));
+				}
+				return new FeedbackAttachment(destination, fileName, total, sourceId, IsTemporary: true);
+			}
+			finally
+			{
+				ArrayPool<byte>.Shared.Return(buffer);
+			}
+		}
+		catch
+		{
+			TryDeleteFile(destination);
+			throw;
+		}
+	}
+
+	private void CleanupTemporaryAttachments(IEnumerable<FeedbackAttachment> attachments)
+	{
+		foreach (var attachment in attachments)
+			DeleteTemporaryAttachment(attachment);
+	}
+
+	private void DeleteTemporaryAttachment(FeedbackAttachment attachment)
+	{
+		if (!attachment.IsTemporary)
+			return;
+		try
+		{
+			File.Delete(attachment.FilePath);
+		}
+		catch (Exception ex)
+		{
+			Logger.LogDebug(ex, "Failed to delete temporary feedback attachment: {FilePath}", attachment.FilePath);
+		}
+	}
+
+	private void CleanupStaleTemporaryAttachments()
+	{
+		var directory = Path.Combine(Path.GetTempPath(), TemporaryAttachmentDirectoryName);
+		if (!Directory.Exists(directory))
+			return;
+		try
+		{
+			foreach (var file in Directory.EnumerateFiles(directory))
+				TryDeleteFile(file);
+		}
+		catch (Exception ex)
+		{
+			Logger.LogDebug(ex, "Failed to clean stale feedback attachments");
+		}
+	}
+
+	private static void TryDeleteFile(string path)
+	{
+		try
+		{
+			File.Delete(path);
+		}
+		catch
+		{
+			// Best-effort cleanup. A later app start retries the temporary directory.
+		}
+	}
 
 	private async Task Send()
 	{
@@ -329,6 +448,7 @@ public partial class FeedbackSettingPage : ObservableObject, ISettingPage
 			Subject = "";
 			Body = "";
 			Email = "";
+			CleanupTemporaryAttachments(Attachments);
 			Attachments.Clear();
 			SetResultMessage(null);
 
@@ -369,7 +489,12 @@ public partial class FeedbackSettingPage : ObservableObject, ISettingPage
 	}
 }
 
-public record class FeedbackAttachment(string FilePath, string FileName, long Size)
+public record class FeedbackAttachment(
+	string FilePath,
+	string FileName,
+	long Size,
+	string SourceId,
+	bool IsTemporary = false)
 {
 	public string SizeText => Size switch
 	{

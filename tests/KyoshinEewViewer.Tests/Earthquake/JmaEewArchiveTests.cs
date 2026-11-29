@@ -121,6 +121,40 @@ public sealed class JmaEewArchiveTests
 		Assert.Equal(1, Assert.Single(JmaEewArchiveService.GetSnapshot(reports, Origin)).SerialNo);
 	}
 
+	[Fact(DisplayName = "シーク時には予報と警報電文を別々に復元し取消報を優先する")]
+	public void SeekSnapshotsKeepForecastAndWarningTracksSeparately()
+	{
+		var forecast = JmaEewArchiveService.ParseReports(Summary + Reports, "20240101161010", Earthquake)[0];
+		var warning = forecast with
+		{
+			ReceiveTime = forecast.ReceiveTime.AddSeconds(10),
+			SerialNo = 1,
+			IsWarning = true,
+			IsWarningTelegram = true,
+			WarningAreas = new()
+			{
+				DisplaySource = "warning",
+				SerialNo = 1,
+				Codes = [200],
+				Names = ["warning"],
+				IsWarningTelegram = true,
+			},
+		};
+		var cancelledWarning = warning with
+		{
+			ReceiveTime = warning.ReceiveTime.AddSeconds(10),
+			IsCancelled = true,
+			IsTrueCancelled = true,
+		};
+
+		var snapshot = JmaEewArchiveService.GetSnapshot([forecast, warning, cancelledWarning], cancelledWarning.ReceiveTime);
+		Assert.Equal(2, snapshot.Length);
+		Assert.Contains(snapshot, report => !report.IsWarningTelegram && !report.IsCancelled);
+		var restoredWarning = Assert.Single(snapshot, report => report.IsWarningTelegram);
+		Assert.True(restoredWarning.IsCancelled);
+		Assert.True(restoredWarning.IsTrueCancelled);
+	}
+
 	[Fact(DisplayName = "強震モニタの時系列EEWを復元し未来・期限切れ・訓練データを除外する")]
 	public void ParsesHistoricalMonitorReportsWithoutAcceptingStaleOrFutureData()
 	{
@@ -192,6 +226,41 @@ public sealed class JmaEewArchiveTests
 			? new(HttpStatusCode.ServiceUnavailable) : Html("<table></table>")));
 		service = new JmaEewArchiveService(partiallyAvailable, new Uri("https://examplecom/"));
 		await Assert.ThrowsAsync<HttpRequestException>(() => service.FindAsync(Earthquake, CancellationToken.None));
+	}
+
+	[Fact(DisplayName = "实时接收的EEW档案无需网络即可回放")]
+	public async Task ProviderUsesRealtimeArchiveWithoutHttp()
+	{
+		var directory = Path.Combine(Path.GetTempPath(), "kevi-eew-realtime-" + Guid.NewGuid().ToString("N"));
+		try
+		{
+			var dataStore = new HistoricalReplayDataStore(directory);
+			var report = new Eew
+			{
+				Id = "20240101161022", Source = EewSource.Dmdata, DisplaySource = "realtime",
+				ReceiveTime = Earthquake.OccurrenceTime.AddSeconds(10), SerialNo = 1, IsFinal = false, IsWarning = false,
+				Hypocenter = new()
+				{
+					OccurrenceTime = Earthquake.OccurrenceTime,
+					Place = Earthquake.Place,
+					Location = Earthquake.Location,
+					Magnitude = Earthquake.Magnitude,
+					Depth = Earthquake.Depth,
+					IsTemporary = false,
+				},
+			};
+			Assert.True(await dataStore.WriteRealtimeEewArchiveAsync(Earthquake, new JmaEewArchive(new("app://realtime-eew/test"), [report]), CancellationToken.None));
+			using var client = new HttpClient(new FixtureHandler(_ => throw new InvalidOperationException("HTTP is forbidden.")));
+
+			var archive = await new JmaEewArchiveService(client, dataStore: dataStore).FindAsync(Earthquake, CancellationToken.None);
+
+			Assert.Equal(report.Id, Assert.Single(archive!.Reports).Id);
+		}
+		finally
+		{
+			if (Directory.Exists(directory))
+				Directory.Delete(directory, recursive: true);
+		}
 	}
 
 	private static HttpResponseMessage Html(string html) => new(HttpStatusCode.OK) { Content = new StringContent(html) };

@@ -1,0 +1,989 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:cc="clr-namespace:KyoshinEewViewer.CustomControl;assembly=KyoshinEewViewer.CustomControl"
+             xmlns:controls="using:KyoshinEewViewer.Android.Controls"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:vm="using:KyoshinEewViewer.Android.ViewModels"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             mc:Ignorable="d" d:DesignWidth="390" d:DesignHeight="844"
+             x:Class="KyoshinEewViewer.Android.Controls.MobileMainView"
+             x:DataType="vm:MobileMainViewModel"
+             x:CompileBindings="False"
+             ClipToBounds="True"
+             Background="{DynamicResource TitleBackgroundColor}"
+             Foreground="{DynamicResource MainForegroundColor}">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.icon">
+            <Setter Property="FontFamily" Value="{DynamicResource IconFont}" />
+        </Style>
+        <Style Selector="Button.mobileToolButton">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.bottomNav">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="4,5" />
+            <Setter Property="Margin" Value="4,3,4,2" />
+            <Setter Property="MinHeight" Value="54" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
+        <Style Selector="Button.bottomNav:pointerover">
+            <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
+        </Style>
+        <Style Selector="Button.bottomNav:pressed">
+            <Setter Property="Background" Value="{DynamicResource EmphasisForegroundColor}" />
+            <Setter Property="Opacity" Value="0.82" />
+        </Style>
+        <Style Selector="Button.bottomNav.active">
+            <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
+            <Setter Property="Foreground" Value="{DynamicResource EmphasisForegroundColor}" />
+        </Style>
+        <Style Selector="Button.seriesItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="MinHeight" Value="66" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button.seriesItem:pointerover">
+            <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
+        </Style>
+        <Style Selector="Button.seriesItem.selected">
+            <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto"
+          ClipToBounds="True"
+          TopLevel.AutoSafeAreaPadding="True">
+        <!-- Compact application header -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource TitleBackgroundColor}"
+                BorderBrush="{DynamicResource DockTitleBackgroundColor}"
+                BorderThickness="0,0,0,1"
+                Padding="8,6">
+            <Grid ColumnDefinitions="*,Auto,*">
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="7"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                    <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource EmphasisForegroundColor}" />
+                    <TextBlock Text="{Binding MobileTitle}"
+                               FontSize="17"
+                               FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis"
+                               MaxWidth="220" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right">
+                    <Button Classes="mobileToolButton"
+                            Command="{Binding ToggleSettingsCommand}"
+                            ToolTip.Tip="{loc:Localized MobileSettings}">
+                        <TextBlock Classes="icon" Text="&#xf013;" FontSize="18" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- The MapControl stays owned by the shared desktop ViewModel and backs the mobile shell -->
+        <Panel Grid.Row="1" Background="{DynamicResource MainBackgroundColor}">
+            <Grid>
+                <cc:MapControl Name="Map"
+                               MinZoom="3"
+                               MaxNavigateZoom="{Binding Main.MaxMapNavigateZoom}"
+                               Layers="{Binding Main.MapLayers}"
+                               IsInertiaEnabled="{Binding Config.Map.IsInertiaEnabled}"
+                               IsDisableManualControl="{Binding IsMainMapInteractionDisabled}"
+                               IsVisible="{Binding IsMapVisible}" />
+
+                <Border IsVisible="{Binding !IsMapVisible}"
+                        Background="{DynamicResource MainBackgroundColor}">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+                        <TextBlock Classes="icon" Text="&#xf279;" FontSize="38"
+                                   HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource SubForegroundColor}" />
+                        <TextBlock Text="{loc:Localized MobileShowMap}" FontSize="16"
+                                   HorizontalAlignment="Center" />
+                        <Button Content="{loc:Localized MobileShow}" Command="{Binding ToggleMapCommand}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Desktop mini-map overview, adapted to a compact read-only phone card. -->
+                <Border Name="MiniMapContainer"
+                        Width="138"
+                        Height="94"
+                        Margin="10"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Background="{DynamicResource DockBackgroundColor}"
+                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        ClipToBounds="True"
+                        IsHitTestVisible="False"
+                        IsVisible="{Binding Config.Map.UseMiniMap}">
+                    <cc:MapControl Name="MiniMap"
+                                   MinZoom="1"
+                                   Layers="{Binding Main.MapLayers}"
+                                   IsDisableManualControl="True"
+                                   Padding="0" />
+                </Border>
+
+                <!-- Series details use a phone-sized sheet over the live map. -->
+                <Border IsVisible="{Binding IsSeriesDetailOpen}"
+                        Margin="{Binding SeriesDetailMargin}"
+                        Background="{DynamicResource MainBackgroundColor}"
+                        BorderBrush="{DynamicResource DockTitleBackgroundColor}"
+                        BorderThickness="1"
+                        CornerRadius="{Binding SeriesDetailCornerRadius}"
+                        BoxShadow="0 8 24 0 #66000000">
+                    <Grid RowDefinitions="Auto,*">
+                        <Border Padding="12,8"
+                                Background="{DynamicResource TitleBackgroundColor}"
+                                CornerRadius="{Binding SeriesDetailCornerRadius}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding SelectedSeries.Title}"
+                                               FontSize="16"
+                                               FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding SelectedSeries.Description}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource SubForegroundColor}"
+                                               TextTrimming="CharacterEllipsis"
+                                               MaxLines="1" />
+                                </StackPanel>
+                                <Button Grid.Column="1"
+                                        Classes="mobileToolButton"
+                                        Click="CloseSeriesDetail_Click">
+                                    <TextBlock Classes="icon" Text="&#xf107;" FontSize="16" />
+                                </Button>
+                            </Grid>
+                        </Border>
+                        <ScrollViewer Grid.Row="1"
+                                      HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Auto"
+                                      Background="{DynamicResource MainBackgroundColor}">
+                            <ContentControl Content="{Binding Main.DisplayControl}"
+                                            MinWidth="{Binding SeriesDetailMinWidth}"
+                                            MinHeight="{Binding SeriesDetailMinHeight}" />
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- Map overlay status and controls -->
+                <StackPanel HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Margin="0,10,10,0"
+                            Spacing="8">
+                    <Button Classes="mobileToolButton"
+                            Background="{DynamicResource DockBackgroundColor}"
+                            Click="ZoomIn_Click"
+                            ToolTip.Tip="{loc:Localized MobileZoomIn}">
+                        <TextBlock Classes="icon" Text="&#xf00e;" FontSize="17" />
+                    </Button>
+                    <Button Classes="mobileToolButton"
+                            Background="{DynamicResource DockBackgroundColor}"
+                            Click="ZoomOut_Click"
+                            ToolTip.Tip="{loc:Localized MobileZoomOut}">
+                        <TextBlock Classes="icon" Text="&#xf010;" FontSize="17" />
+                    </Button>
+                    <Button Classes="mobileToolButton"
+                            Background="{DynamicResource DockBackgroundColor}"
+                            Click="ResetMapPosition_Click"
+                            ToolTip.Tip="{loc:Localized MobileHomePosition}">
+                        <TextBlock Classes="icon" Text="&#xf015;" FontSize="17" />
+                    </Button>
+                    <Button Classes="mobileToolButton"
+                            Background="{DynamicResource DockBackgroundColor}"
+                            Click="ShareMap_Click"
+                            ToolTip.Tip="{loc:Localized MobileShareMap}">
+                        <TextBlock Classes="icon" Text="&#xf1e0;" FontSize="17" />
+                    </Button>
+                    <Button Classes="mobileToolButton"
+                            Background="{DynamicResource DockBackgroundColor}"
+                            Command="{Binding ToggleVolumeCommand}"
+                            IsVisible="{Binding IsMuteButtonVisible}"
+                            ToolTip.Tip="{loc:Localized SoundMute}">
+                        <TextBlock Classes="icon" Text="{Binding MuteIcon}" FontSize="17" />
+                    </Button>
+                    <Button Classes="mobileToolButton"
+                            Background="{DynamicResource DockBackgroundColor}"
+                            Click="RegisterMapPosition_Click"
+                            ToolTip.Tip="{loc:Localized MobileSaveMapPosition}">
+                        <TextBlock Classes="icon" Text="&#xf05b;" FontSize="17" />
+                    </Button>
+                </StackPanel>
+
+                <Border HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Margin="0,10,62,0"
+                        Width="190"
+                        Padding="10,8"
+                        Background="{DynamicResource DockBackgroundColor}"
+                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        IsVisible="{Binding IsVolumePanelOpen}">
+                    <Grid RowDefinitions="Auto,Auto"
+                          ColumnDefinitions="36,*,Auto"
+                          ColumnSpacing="6"
+                          RowSpacing="5">
+                        <Button Width="32"
+                                Height="32"
+                                Padding="0"
+                                Command="{Binding ToggleMuteCommand}"
+                                ToolTip.Tip="{loc:Localized SoundMute}">
+                            <TextBlock Classes="icon" Text="{Binding MuteIcon}" FontSize="14" />
+                        </Button>
+                        <TextBlock Grid.Column="1"
+                                   Text="{loc:Localized SoundGlobalVolume}"
+                                   FontSize="12"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2"
+                                   Text="{Binding GlobalVolume, StringFormat={}{0:P0}}"
+                                   FontSize="12"
+                                   TextAlignment="Right"
+                                   VerticalAlignment="Center" />
+                        <Slider Grid.Row="1"
+                                Grid.ColumnSpan="3"
+                                Minimum="0"
+                                Maximum="1"
+                                TickFrequency=".01"
+                                IsSnapToTickEnabled="True"
+                                Value="{Binding GlobalVolume, Mode=TwoWay}"
+                                IsEnabled="{Binding !IsMuted}" />
+                    </Grid>
+                </Border>
+
+                <Button HorizontalAlignment="Left"
+                        VerticalAlignment="Bottom"
+                        Margin="10"
+                        Padding="10,7"
+                        CornerRadius="6"
+                        Background="{DynamicResource DockBackgroundColor}"
+                        IsVisible="{Binding SelectedSeries.Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                        Command="{Binding ToggleSeriesDetailCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Classes="icon"
+                                   Text="&#xf05a;"
+                                   FontSize="14"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding SelectedSeries.Description}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource SubForegroundColor}"
+                                   TextWrapping="Wrap"
+                                   MaxWidth="240"
+                                   MaxLines="2" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Panel>
+
+        <!-- Bottom navigation -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource TitleBackgroundColor}"
+                BorderBrush="{DynamicResource DockTitleBackgroundColor}"
+                BorderThickness="0,1,0,0">
+            <Grid ColumnDefinitions="*,*,*" Height="60">
+                <Button Grid.Column="0" Classes="bottomNav" Classes.active="{Binding IsDashboardVisible}" Command="{Binding OpenDashboardCommand}">
+                    <StackPanel Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Classes="icon" Text="&#xf00a;" FontSize="18" HorizontalAlignment="Center" />
+                        <TextBlock Text="{loc:Localized MobileFeatures}" FontSize="10" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="1" Classes="bottomNav" Classes.active="{Binding IsMapVisible}" Command="{Binding ToggleMapCommand}">
+                    <StackPanel Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Classes="icon" Text="&#xf279;" FontSize="18" HorizontalAlignment="Center" />
+                        <TextBlock Text="{loc:Localized MobileMap}" FontSize="10" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="2" Classes="bottomNav" Classes.active="{Binding IsSettingsOpen}" Command="{Binding ToggleSettingsCommand}">
+                    <StackPanel Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Classes="icon" Text="&#xf013;" FontSize="18" HorizontalAlignment="Center" />
+                        <TextBlock Text="{loc:Localized MobileSettings}" FontSize="10" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Mobile feature switcher -->
+        <Panel Grid.RowSpan="3"
+               IsVisible="{Binding IsDashboardVisible}">
+            <Border Background="#99000000" />
+            <Border Width="340"
+                    HorizontalAlignment="Right"
+                    Background="{DynamicResource MainBackgroundColor}"
+                    CornerRadius="14,0,0,14">
+                <Grid RowDefinitions="Auto,*">
+                    <Border Padding="16,14" Background="{DynamicResource TitleBackgroundColor}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Localized MobileFeatures}" FontSize="20" FontWeight="Bold" />
+                                <TextBlock Text="{loc:Localized MobileSelectSeries}"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource SubForegroundColor}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="mobileToolButton" Click="CloseDashboard_Click">
+                                <TextBlock Classes="icon" Text="&#xf00d;" FontSize="17" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <ScrollViewer Grid.Row="1">
+                        <ItemsControl ItemsSource="{Binding Series}"
+                                      Margin="8"
+                                      HorizontalAlignment="Stretch">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Classes="seriesItem"
+                                            Classes.selected="{Binding IsSelected}"
+                                            Click="SelectSeries_Click">
+                                        <Grid ColumnDefinitions="40,*,Auto">
+                                            <TextBlock Classes="icon"
+                                                       Text="{Binding Icon}"
+                                                       FontSize="20"
+                                                       VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Description}"
+                                                           FontSize="11"
+                                                           Foreground="{DynamicResource SubForegroundColor}"
+                                                           TextWrapping="Wrap"
+                                                           MaxLines="2" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2"
+                                                       Classes="icon"
+                                                       Text="&#xf054;"
+                                                       FontSize="12"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource SubForegroundColor}" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Panel>
+
+        <!-- The full desktop settings tree is created only after this template is requested. -->
+        <ContentControl Grid.RowSpan="3"
+                        Content="{Binding SettingsHostContent}"
+                        IsVisible="{Binding IsSettingsOpen}">
+            <ContentControl.ContentTemplate>
+                <DataTemplate>
+                    <Panel Background="{DynamicResource MainBackgroundColor}">
+                        <Grid RowDefinitions="Auto,*">
+                <Border Padding="8,7"
+                        Background="{DynamicResource TitleBackgroundColor}"
+                        BorderBrush="{DynamicResource DockTitleBackgroundColor}"
+                        BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Button Classes="mobileToolButton" Click="SettingsBack_Click">
+                            <TextBlock Classes="icon" Text="&#xf060;" FontSize="17" />
+                        </Button>
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="{Binding Settings.PageTitle}"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                                               Margin="6,0" />
+                        <Button Grid.Column="2" Classes="mobileToolButton" Click="CloseSettings_Click">
+                            <TextBlock Classes="icon" Text="&#xf00d;" FontSize="17" />
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1">
+                    <ScrollViewer IsVisible="{Binding !Settings.IsPageOpen}">
+                        <StackPanel Spacing="4" Margin="10,12">
+                            <TextBlock Text="{loc:Localized MobileSettings}"
+                                       FontSize="24"
+                                       FontWeight="Bold"
+                                       Margin="4,0,0,8" />
+                            <TextBlock Text="{loc:Localized MobileSettingsDescription}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource SubForegroundColor}"
+                                       Margin="4,0,0,12"
+                                       TextWrapping="Wrap" />
+                            <Button Classes="seriesItem"
+                                    Click="OpenNotificationSettings_Click">
+                                <Grid ColumnDefinitions="40,*,Auto">
+                                    <TextBlock Classes="icon"
+                                               Text="&#xf0f3;"
+                                               FontSize="17"
+                                               VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock Text="{loc:Localized MobileNotificationSettings}"
+                                                   FontSize="14"
+                                                   TextWrapping="Wrap" />
+                                        <TextBlock Text="{loc:Localized MobileNotificationNormalChannelEnabled}"
+                                                   IsVisible="{Binding IsNormalNotificationChannelEnabled}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource SubForegroundColor}" />
+                                        <TextBlock Text="{loc:Localized MobileNotificationNormalChannelDisabled}"
+                                                   IsVisible="{Binding !IsNormalNotificationChannelEnabled}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource WarningForegroundColor}" />
+                                        <TextBlock Text="{loc:Localized MobileNotificationCriticalChannelEnabled}"
+                                                   IsVisible="{Binding IsCriticalNotificationChannelEnabled}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource SubForegroundColor}" />
+                                        <TextBlock Text="{loc:Localized MobileNotificationCriticalChannelDisabled}"
+                                                   IsVisible="{Binding !IsCriticalNotificationChannelEnabled}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource WarningForegroundColor}" />
+                                        <TextBlock Text="{loc:Localized MobileNotificationChannelMissing}"
+                                                   IsVisible="{Binding !AreNotificationChannelsEnabled}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource WarningForegroundColor}"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2"
+                                               Classes="icon"
+                                               Text="&#xf054;"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource SubForegroundColor}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="seriesItem"
+                                    Click="OpenDndSettings_Click">
+                                <Grid ColumnDefinitions="40,*,Auto">
+                                    <TextBlock Classes="icon"
+                                               Text="&#xf186;"
+                                               FontSize="17"
+                                               VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock Text="{loc:Localized MobileDndSettings}"
+                                                   FontSize="14"
+                                                   TextWrapping="Wrap" />
+                                        <TextBlock Text="{loc:Localized MobileDndAccessNotGranted}"
+                                                   IsVisible="{Binding IsDndAccessMissing}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource WarningForegroundColor}" />
+                                        <TextBlock Text="{loc:Localized MobileDndAccessGranted}"
+                                                   IsVisible="{Binding !IsDndAccessMissing}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource SubForegroundColor}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2"
+                                               Classes="icon"
+                                               Text="&#xf054;"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource SubForegroundColor}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="seriesItem"
+                                    Click="OpenBatterySettings_Click">
+                                <Grid ColumnDefinitions="40,*,Auto">
+                                    <TextBlock Classes="icon"
+                                               Text="&#xf240;"
+                                               FontSize="17"
+                                               VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock Text="{loc:Localized MobileBatterySettings}"
+                                                   FontSize="14"
+                                                   TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding BatteryOptimizationStatus}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource SubForegroundColor}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2"
+                                               Classes="icon"
+                                               Text="&#xf054;"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource SubForegroundColor}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                            <Border Background="{DynamicResource DockBackgroundColor}"
+                                    CornerRadius="8"
+                                    Padding="12"
+                                    Margin="2,2">
+                                <Grid ColumnDefinitions="*,Auto"
+                                      RowDefinitions="Auto">
+                                    <StackPanel Grid.Row="0" Spacing="2">
+                                        <TextBlock Text="{loc:Localized MobileRestartOnBoot}"
+                                                   FontSize="14" />
+                                        <TextBlock Text="{loc:Localized MobileRestartOnBootDescription}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource SubForegroundColor}"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ToggleSwitch Grid.Column="1"
+                                                  IsChecked="{Binding IsRestartOnBootEnabled, Mode=TwoWay}"
+                                                  Margin="12,0,0,0"
+                                                  VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <Border Classes="mobileSettingsCard"
+                                    Background="{DynamicResource DockBackgroundColor}"
+                                    CornerRadius="8"
+                                    Padding="12"
+                                    Margin="2,6">
+                                <Grid RowDefinitions="Auto,Auto">
+                                    <StackPanel Grid.Row="0" Spacing="2">
+                                        <TextBlock Text="{loc:Localized MobileMonitoringStatus}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{loc:Localized MobileMonitoringRunning}"
+                                                   IsVisible="{Binding IsMonitoringRunning}"
+                                                   Foreground="{DynamicResource EmphasisForegroundColor}" />
+                                        <TextBlock Text="{loc:Localized MobileMonitoringStarting}"
+                                                   IsVisible="{Binding IsMonitoringStarting}"
+                                                   Foreground="{DynamicResource SubForegroundColor}" />
+                                        <TextBlock Text="{loc:Localized MobileMonitoringStopped}"
+                                                   IsVisible="{Binding IsMonitoringStopped}"
+                                                   Foreground="{DynamicResource WarningForegroundColor}" />
+                                        <TextBlock Text="{loc:Localized MobileMonitoringStartFailed}"
+                                                   IsVisible="{Binding IsMonitoringStartFailed}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource WarningForegroundColor}"
+                                                   TextWrapping="Wrap" />
+                                        <TextBlock Text="{loc:Localized MobileMonitoringForegroundDescription}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource SubForegroundColor}"
+                                                   TextWrapping="Wrap" />
+                                        <TextBlock Text="{loc:Localized MobileNotificationPermissionMissing}"
+                                                   IsVisible="{Binding !IsNotificationPermissionGranted}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource WarningForegroundColor}" />
+                                    </StackPanel>
+                                    <StackPanel Classes="mobileStatusActions"
+                                                Grid.Row="1"
+                                                Orientation="Vertical"
+                                                Spacing="6"
+                                                HorizontalAlignment="Stretch"
+                                                Margin="0,10,0,0">
+                                        <Button Content="{loc:Localized MobileStartMonitoring}"
+                                                Command="{Binding StartMonitoringCommand}"
+                                                IsVisible="{Binding IsMonitoringStopped}"
+                                                HorizontalAlignment="Stretch"
+                                                HorizontalContentAlignment="Center" />
+                                        <Button Content="{loc:Localized MobileStopMonitoring}"
+                                                Command="{Binding StopMonitoringCommand}"
+                                                IsVisible="{Binding IsMonitoringRunning}"
+                                                HorizontalAlignment="Stretch"
+                                                HorizontalContentAlignment="Center"
+                                                ToolTip.Tip="{loc:Localized MobileStopMonitoringTooltip}" />
+                                        <Button Content="{loc:Localized MobileRestartMonitoring}"
+                                                Command="{Binding RestartMonitoringCommand}"
+                                                IsVisible="{Binding IsMonitoringRunning}"
+                                                HorizontalAlignment="Stretch"
+                                                HorizontalContentAlignment="Center" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <Border Classes="mobileSettingsCard"
+                                    Background="{DynamicResource DockBackgroundColor}"
+                                    CornerRadius="8"
+                                    Padding="12"
+                                    Margin="2,2">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="{loc:Localized MobileEnabledSeriesRestart}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource SubForegroundColor}"
+                                               TextWrapping="Wrap" />
+                                    <Button Content="{loc:Localized MobileRestartApplication}"
+                                            Command="{Binding RestartApplicationCommand}"
+                                            HorizontalAlignment="Right" />
+                                </StackPanel>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding Settings.Entries}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Classes="seriesItem"
+                                                Click="SettingEntry_Click">
+                                            <Grid ColumnDefinitions="40,*,Auto">
+                                                <TextBlock Classes="icon"
+                                                           Text="{Binding Icon}"
+                                                           FontSize="17"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding Title}"
+                                                           Margin="{Binding IndentMargin}"
+                                                           FontSize="14"
+                                                           VerticalAlignment="Center"
+                                                           TextWrapping="Wrap" />
+                                                <TextBlock Grid.Column="2"
+                                                           Classes="icon"
+                                                           Text="&#xf054;"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource SubForegroundColor}"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Classes="seriesItem"
+                                    Click="OpenFeedback_Click">
+                                <Grid ColumnDefinitions="40,*,Auto">
+                                    <TextBlock Classes="icon"
+                                               Text="&#xf086;"
+                                               FontSize="17"
+                                               VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock Text="{loc:Localized FeedbackTitle}"
+                                                   FontSize="14" />
+                                        <TextBlock Text="{loc:Localized MobileFeedbackSettingsDescription}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource SubForegroundColor}"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2"
+                                               Classes="icon"
+                                               Text="&#xf054;"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource SubForegroundColor}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="seriesItem"
+                                    Click="OpenVersion_Click">
+                                <Grid ColumnDefinitions="40,*,Auto">
+                                    <TextBlock Classes="icon"
+                                               Text="&#xf0c3;"
+                                               FontSize="17"
+                                               VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock Text="{loc:Localized MobileVersionTitle}"
+                                                   FontSize="14" />
+                                        <TextBlock Text="{loc:Localized MobileVersionSettingsDescription}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource SubForegroundColor}"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2"
+                                               Classes="icon"
+                                               Text="&#xf054;"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource SubForegroundColor}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                            <Border Background="{DynamicResource DockBackgroundColor}"
+                                    CornerRadius="8"
+                                    Padding="12"
+                                    Margin="2,14,2,4">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="{loc:Localized MobileAboutTitle}"
+                                               FontWeight="SemiBold" />
+                                    <TextBlock Text="{loc:Localized MobileAboutDescription}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource SubForegroundColor}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <ContentControl Content="{Binding Settings.SelectedControl}"
+                                    IsVisible="{Binding Settings.IsPageOpen}" />
+                </Grid>
+                        </Grid>
+                    </Panel>
+                </DataTemplate>
+            </ContentControl.ContentTemplate>
+        </ContentControl>
+
+        <!-- Historical earthquakes use an in-app replay workspace instead of a desktop window. -->
+        <Panel Grid.RowSpan="3"
+               IsVisible="{Binding IsReplayOpen}"
+               Background="{DynamicResource MainBackgroundColor}">
+            <Grid RowDefinitions="Auto,*,Auto">
+                <cc:MapControl Name="ReplayMap"
+                               Grid.RowSpan="3"
+                               MinZoom="3"
+                               MaxNavigateZoom="{Binding ReplayWindow.MaxMapNavigateZoom}"
+                               Layers="{Binding ReplayWindow.MapLayers}"
+                               IsInertiaEnabled="{Binding Config.Map.IsInertiaEnabled}"
+                               IsDisableManualControl="{Binding Config.Map.DisableManualMapControl}"
+                               Padding="0,64,0,150"
+                               ClipToBounds="True" />
+
+                <Border Grid.Row="0"
+                        Background="{DynamicResource TitleBackgroundColor}"
+                        BorderBrush="{DynamicResource DockTitleBackgroundColor}"
+                        BorderThickness="0,0,0,1"
+                        Padding="8,6">
+                    <Grid ColumnDefinitions="44,*,Auto">
+                        <Button Classes="mobileToolButton"
+                                Click="CloseReplay_Click"
+                                ToolTip.Tip="{loc:Localized CloseHistoricalReplay}">
+                            <TextBlock Classes="icon" Text="&#xf060;" FontSize="17" />
+                        </Button>
+                        <StackPanel Grid.Column="1"
+                                    Margin="6,0"
+                                    VerticalAlignment="Center"
+                                    Spacing="1">
+                            <TextBlock Text="{loc:Localized HistoricalReplayWorkspaceTitle}"
+                                       FontSize="16"
+                                       FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Replay.ReplayFileInformationHost.HistoricalReplaySummary}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource SubForegroundColor}"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <Button Grid.Column="2"
+                                Classes="mobileToolButton"
+                                Click="ToggleReplayDetails_Click"
+                                ToolTip.Tip="{loc:Localized HistoricalReplayStationReadings}">
+                            <TextBlock Classes="icon" Text="&#xf00b;" FontSize="17" />
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1" Margin="10,10,10,0">
+                    <StackPanel HorizontalAlignment="Left"
+                                VerticalAlignment="Top"
+                                Spacing="8">
+                        <Border Background="{DynamicResource ReplayDockBackgroundColor}"
+                                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="10,8"
+                                MaxWidth="260">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="{Binding Replay.CurrentDisplayTime, StringFormat={}{0:yyyy-MM-dd}}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource SubForegroundColor}" />
+                                <TextBlock Text="{Binding Replay.CurrentDisplayTime, StringFormat={}{0:HH:mm:ss}}"
+                                           FontSize="24"
+                                           FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Replay.ReplayFileInformationHost.HistoricalReplayModeLabel}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource SubForegroundColor}"
+                                           TextWrapping="Wrap" />
+                                <ProgressBar Height="3"
+                                             IsIndeterminate="True"
+                                             IsVisible="{Binding Replay.ReplayFileInformationHost.IsHistoricalReplayLoading}" />
+                                <TextBlock Text="{Binding Replay.ReplayFileInformationHost.HistoricalReplayLoadingText}"
+                                           FontSize="11"
+                                           TextWrapping="Wrap"
+                                           IsVisible="{Binding Replay.ReplayFileInformationHost.IsHistoricalReplayLoading}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource ReplayDockBackgroundColor}"
+                                BorderBrush="{DynamicResource DockTitleBackgroundColor}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="10,8"
+                                MaxWidth="270"
+                                IsVisible="{Binding Replay.HasCurrentEew}">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="{Binding Replay.CurrentEewTypeTitle}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource WarningForegroundColor}" />
+                                <TextBlock Text="{Binding Replay.CurrentEewPlaceText}"
+                                           FontSize="15"
+                                           FontWeight="SemiBold"
+                                           TextWrapping="Wrap" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{Binding Replay.CurrentEewMagnitudeText}" FontSize="12" />
+                                    <TextBlock Text="{Binding Replay.CurrentEewDepthText}" FontSize="12" />
+                                    <TextBlock Text="{Binding Replay.CurrentEewSerialTitle}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource SubForegroundColor}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <Button HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Classes="mobileToolButton"
+                            Background="{DynamicResource DockBackgroundColor}"
+                            Command="{Binding FocusReplayHypocenterCommand}"
+                            ToolTip.Tip="{loc:Localized HistoricalReplayFocusEpicenter}">
+                        <TextBlock Classes="icon" Text="&#xf140;" FontSize="17" />
+                    </Button>
+                </Grid>
+
+                <Border Grid.Row="2"
+                        Background="{DynamicResource ReplayDockBackgroundColor}"
+                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                        BorderThickness="0,1,0,0"
+                        Padding="10,7">
+                    <StackPanel Spacing="5">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
+                            <Button Width="38"
+                                    Height="38"
+                                    Padding="0"
+                                    Command="{Binding Replay.ReplayFileInformationHost.TogglePlaybackCommand}"
+                                    IsEnabled="{Binding Replay.ReplayFileInformationHost.CanControlPlayback}"
+                                    ToolTip.Tip="{Binding Replay.ReplayFileInformationHost.PlaybackButtonTooltip}">
+                                <TextBlock Classes="icon"
+                                           Text="{Binding Replay.ReplayFileInformationHost.PlaybackButtonIcon}"
+                                           FontSize="15" />
+                            </Button>
+                            <Slider Grid.Column="1"
+                                    Minimum="0"
+                                    Maximum="1"
+                                    Value="{Binding Replay.ReplayFileInformationHost.TimelinePosition, Mode=TwoWay}"
+                                    SmallChange="{Binding Replay.ReplayFileInformationHost.Timeline.SmallChange}"
+                                    LargeChange="{Binding Replay.ReplayFileInformationHost.Timeline.LargeChange}"
+                                    IsEnabled="{Binding Replay.ReplayFileInformationHost.CanControlPlayback}"
+                                    VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="2"
+                                      Width="78"
+                                      MinHeight="34"
+                                      ItemsSource="{Binding Replay.ReplayFileInformationHost.PlaybackSpeeds}"
+                                      SelectedItem="{Binding Replay.ReplayFileInformationHost.SelectedPlaybackSpeed}"
+                                      IsEnabled="{Binding Replay.ReplayFileInformationHost.CanControlPlayback}"
+                                      ToolTip.Tip="{loc:Localized PlaybackSpeedTooltip}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding StringFormat={}{0:0.0}x}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBlock Grid.Column="3"
+                                       Text="{Binding Replay.ReplayFileInformationHost.PlaybackRangeText}"
+                                       FontSize="10"
+                                       Foreground="{DynamicResource SubForegroundColor}"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="4">
+                            <Button Width="34"
+                                    Height="32"
+                                    Padding="0"
+                                    Command="{Binding Replay.ReplayFileInformationHost.StepBackwardCommand}"
+                                    IsEnabled="{Binding Replay.ReplayFileInformationHost.CanControlPlayback}"
+                                    ToolTip.Tip="{loc:Localized ReplayStepBackward}">
+                                <TextBlock Classes="icon" Text="&#xf0e2;" FontSize="13" />
+                            </Button>
+                            <Button Grid.Column="1"
+                                    Width="34"
+                                    Height="32"
+                                    Padding="0"
+                                    Command="{Binding Replay.ReplayFileInformationHost.StepForwardCommand}"
+                                    IsEnabled="{Binding Replay.ReplayFileInformationHost.CanControlPlayback}"
+                                    ToolTip.Tip="{loc:Localized ReplayStepForward}">
+                                <TextBlock Classes="icon" Text="&#xf01e;" FontSize="13" />
+                            </Button>
+                            <ComboBox Grid.Column="2"
+                                      MinHeight="32"
+                                      Height="32"
+                                      Margin="4,0"
+                                      ItemsSource="{Binding Replay.ReplayFileInformationHost.Timeline.Events}"
+                                      SelectionChanged="ReplayEventSelected"
+                                      PlaceholderText="{loc:Localized ReplayEventJump}"
+                                      ToolTip.Tip="{loc:Localized ReplayEventJump}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding DisplayText}"
+                                                   FontSize="11"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button Grid.Column="3"
+                                    Width="34"
+                                    Height="32"
+                                    Padding="0"
+                                    Command="{Binding Replay.ReplayFileInformationHost.PreviousReplayEventCommand}"
+                                    ToolTip.Tip="{loc:Localized ReplayPreviousEvent}">
+                                <TextBlock Classes="icon" Text="&#xf048;" FontSize="12" />
+                            </Button>
+                            <Button Grid.Column="4"
+                                    Width="34"
+                                    Height="32"
+                                    Padding="0"
+                                    Command="{Binding Replay.ReplayFileInformationHost.NextReplayEventCommand}"
+                                    ToolTip.Tip="{loc:Localized ReplayNextEvent}">
+                                <TextBlock Classes="icon" Text="&#xf051;" FontSize="12" />
+                            </Button>
+                            <Button Grid.Column="5"
+                                    Width="34"
+                                    Height="32"
+                                    Padding="0"
+                                    Click="ToggleReplayDetails_Click"
+                                    ToolTip.Tip="{loc:Localized HistoricalReplayStationReadings}">
+                                <TextBlock Classes="icon" Text="&#xf00b;" FontSize="13" />
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Panel Grid.RowSpan="3"
+                       IsVisible="{Binding IsReplayDetailsOpen}"
+                       Background="#B3000000">
+                    <Border Margin="8,42,8,8"
+                            Background="{DynamicResource MainBackgroundColor}"
+                            BorderBrush="{DynamicResource DockTitleBackgroundColor}"
+                            BorderThickness="1"
+                            CornerRadius="10">
+                        <Grid RowDefinitions="Auto,*">
+                            <Border Padding="10,7"
+                                    Background="{DynamicResource TitleBackgroundColor}"
+                                    CornerRadius="10,10,0,0">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{loc:Localized HistoricalReplayWorkspaceTitle}"
+                                                   FontSize="15"
+                                                   FontWeight="SemiBold" />
+                                        <TextBlock Text="{loc:Localized HistoricalReplayStationReadings}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource SubForegroundColor}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1"
+                                            Classes="mobileToolButton"
+                                            Click="ToggleReplayDetails_Click">
+                                        <TextBlock Classes="icon" Text="&#xf00d;" FontSize="16" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+                            <ScrollViewer Grid.Row="1"
+                                          HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Auto"
+                                          Background="{DynamicResource MainBackgroundColor}">
+                                <ContentControl Content="{Binding ReplayWindow.DisplayControl}"
+                                                MinWidth="{Binding ReplayWindow.Series.MinViewSize.Width}"
+                                                MinHeight="{Binding ReplayWindow.Series.MinViewSize.Height}" />
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Panel>
+            </Grid>
+        </Panel>
+
+        <Panel Grid.RowSpan="3"
+               IsVisible="{Binding IsFeedbackOpen}">
+            <controls:MobileFeedbackView DataContext="{Binding Feedback}" />
+        </Panel>
+
+        <Panel Grid.RowSpan="3"
+               IsVisible="{Binding IsVersionOpen}">
+            <controls:MobileVersionView DataContext="{Binding Version}" />
+        </Panel>
+
+        <Panel Grid.RowSpan="3"
+               IsVisible="{Binding IsThemeEditorOpen}">
+            <controls:MobileThemeEditorView DataContext="{Binding ThemeEditor}" />
+        </Panel>
+
+        <Panel Grid.RowSpan="3"
+               IsVisible="{Binding IsSetupWizardOpen}"
+               Background="{DynamicResource MainBackgroundColor}">
+            <controls:MobileSetupWizardView DataContext="{Binding SetupWizard}" />
+        </Panel>
+    </Grid>
+</UserControl>

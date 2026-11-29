@@ -1,0 +1,111 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:KyoshinEewViewer.Android.ViewModels"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             mc:Ignorable="d" d:DesignWidth="390" d:DesignHeight="844"
+             x:Class="KyoshinEewViewer.Android.Controls.MobileFeedbackView"
+             x:DataType="vm:MobileFeedbackViewModel"
+             x:CompileBindings="False"
+             Background="{DynamicResource MainBackgroundColor}"
+             Foreground="{DynamicResource MainForegroundColor}">
+    <Grid RowDefinitions="Auto,*"
+          TopLevel.AutoSafeAreaPadding="True">
+        <Border Background="{DynamicResource TitleBackgroundColor}"
+                BorderBrush="{DynamicResource DockTitleBackgroundColor}"
+                BorderThickness="0,0,0,1"
+                Padding="8,6">
+            <Grid ColumnDefinitions="44,*,44">
+                <Button Width="44"
+                        Height="44"
+                        Padding="0"
+                        CornerRadius="22"
+                        Background="Transparent"
+                        Click="Close_Click">
+                    <TextBlock Text="&#xf060;" FontFamily="{DynamicResource IconFont}" FontSize="17" />
+                </Button>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding AppVersion, StringFormat=KEVi {0}}" FontSize="10"
+                               Foreground="{DynamicResource SubForegroundColor}" HorizontalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="1">
+            <StackPanel Margin="14,14,14,28" Spacing="12">
+                <Border Background="{DynamicResource DockBackgroundColor}"
+                        CornerRadius="8"
+                        Padding="12">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="{loc:Localized FeedbackAboutTitle}" FontWeight="SemiBold" />
+                        <TextBlock Text="{loc:Localized FeedbackAboutMessage}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource SubForegroundColor}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding DiagnosticDescription}"
+                                   FontSize="12"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding PrivacyDescription}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource SubForegroundColor}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{loc:Localized FeedbackCategory}" FontWeight="SemiBold" />
+                <ComboBox ItemsSource="{Binding CategoryOptions}"
+                          SelectedItem="{Binding Category, Mode=TwoWay}"
+                          HorizontalAlignment="Stretch" />
+
+                <TextBlock Text="{loc:Localized FeedbackSubject}" FontWeight="SemiBold" />
+                <TextBox Text="{Binding Subject, Mode=TwoWay}"
+                         PlaceholderText="{loc:Localized FeedbackSubjectPlaceholder}"
+                         AcceptsReturn="False" />
+
+                <TextBlock Text="{loc:Localized FeedbackBody}" FontWeight="SemiBold" />
+                <TextBox Text="{Binding Body, Mode=TwoWay}"
+                         PlaceholderText="{loc:Localized FeedbackBodyPlaceholder}"
+                         AcceptsReturn="True"
+                         MinHeight="150"
+                         TextWrapping="Wrap" />
+
+                <CheckBox IsChecked="{Binding IncludeLogs, Mode=TwoWay}"
+                          Content="{loc:Localized FeedbackAttachLogs}" />
+                <CheckBox IsChecked="{Binding IncludeAndroidDiagnostics, Mode=TwoWay}"
+                          Content="{loc:Localized MobileFeedbackIncludeAndroidInfo}" />
+                <CheckBox IsChecked="{Binding IncludeConfiguration, Mode=TwoWay}"
+                          Content="{loc:Localized MobileFeedbackIncludeConfiguration}" />
+
+                <TextBlock Text="{Binding AndroidVersion, StringFormat={}{0}}"
+                           FontSize="11"
+                           Foreground="{DynamicResource SubForegroundColor}" />
+                <TextBlock Text="{Binding AndroidDevice}"
+                           FontSize="11"
+                           Foreground="{DynamicResource SubForegroundColor}"
+                           TextWrapping="Wrap" />
+
+                <TextBlock Text="{Binding StatusMessage}"
+                           IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                           FontSize="12"
+                           Foreground="{DynamicResource EmphasisForegroundColor}"
+                           TextWrapping="Wrap" />
+
+                <StackPanel Spacing="8">
+                    <Button Content="{loc:Localized MobileFeedbackShareDiagnostics}"
+                            Classes="accent"
+                            Command="{Binding ShareDiagnosticsCommand}"
+                            HorizontalAlignment="Stretch"
+                            IsEnabled="{Binding !IsBusy}" />
+                    <Button Content="{loc:Localized MobileFeedbackCopy}"
+                            Command="{Binding CopyFeedbackCommand}"
+                            HorizontalAlignment="Stretch" />
+                    <Button Content="{loc:Localized MobileFeedbackOpenIssues}"
+                            Command="{Binding OpenIssuesCommand}"
+                            HorizontalAlignment="Stretch" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -65,6 +65,10 @@ public class NotificationService
 			Notifier.SendNotice(request);
 	}
 
-	public void Notify(string title, string message, NotificationUrgency urgency = NotificationUrgency.Normal)
-		=> Notify(new NotificationRequest(title, message, urgency));
+	public void Notify(
+		string title,
+		string message,
+		NotificationUrgency urgency = NotificationUrgency.Normal,
+		string? seriesKey = null)
+		=> Notify(new NotificationRequest(title, message, urgency, seriesKey));
 }

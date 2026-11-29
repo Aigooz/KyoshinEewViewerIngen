@@ -58,7 +58,9 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                        <Button Content="{loc:Localized Edit}" Command="{Binding EditWindowTheme}" VerticalAlignment="Stretch" />
+                        <Button Content="{loc:Localized Edit}"
+                                Command="{Binding EditWindowTheme}"
+                                VerticalAlignment="Stretch" />
                     </StackPanel>
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
@@ -81,7 +83,9 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                        <Button Content="{loc:Localized Edit}" Command="{Binding EditIntensityTheme}" VerticalAlignment="Stretch" />
+                        <Button Content="{loc:Localized Edit}"
+                                Command="{Binding EditIntensityTheme}"
+                                VerticalAlignment="Stretch" />
                     </StackPanel>
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
@@ -180,7 +184,16 @@
             </ui:FASettingsExpander>
 
             <TextBlock Text="{loc:Localized OtherSettings}" FontWeight="Bold" Margin="10,20,10,5" />
-            <ui:FASettingsExpander IsVisible="{Binding !IsMacOs}" Header="{loc:Localized HighProcessPriority}" Description="{loc:Localized HighProcessPriorityDescription}">
+            <ui:FASettingsExpander Header="{loc:Localized StartWithWindows}" Description="{loc:Localized StartWithWindowsDescription}" IsVisible="{Binding IsWindows}">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf2f1;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding StartWithWindows, Mode=TwoWay}" OnContent="{loc:Localized Enabled}" OffContent="{loc:Localized Disabled}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <TextBlock Text="{Binding StartupRegistrationError}" IsVisible="{Binding StartupRegistrationError, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="{DynamicResource WarningForegroundColor}" Margin="15,2,15,6" />
+            <ui:FASettingsExpander IsVisible="{Binding IsWindows}" Header="{loc:Localized HighProcessPriority}" Description="{loc:Localized HighProcessPriorityDescription}">
                 <ui:FASettingsExpander.IconSource>
                     <ui:FAFontIconSource Glyph="&#xf2db;" FontFamily="{StaticResource IconFont}" />
                 </ui:FASettingsExpander.IconSource>
@@ -189,7 +202,7 @@
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
 
-            <ui:FASettingsExpander Header="{loc:Localized FocusExistingInstance}" Description="{loc:Localized FocusExistingInstanceDescription}">
+            <ui:FASettingsExpander IsVisible="{Binding IsDesktop}" Header="{loc:Localized FocusExistingInstance}" Description="{loc:Localized FocusExistingInstanceDescription}">
                 <ui:FASettingsExpander.IconSource>
                     <ui:FAFontIconSource Glyph="&#xf2d0;" FontFamily="{StaticResource IconFont}" />
                 </ui:FASettingsExpander.IconSource>
@@ -212,7 +225,7 @@
                     </ui:FASettingsExpanderItem.Footer>
                 </ui:FASettingsExpanderItem>
 
-                <ui:FASettingsExpanderItem Content="{loc:Localized OutputDirectory}" Description="{loc:Localized OutputDirectoryDescription}">
+                <ui:FASettingsExpanderItem Content="{loc:Localized OutputDirectory}" Description="{loc:Localized OutputDirectoryDescription}" IsVisible="{Binding IsLogDirectoryCustomizable}">
                     <ui:FASettingsExpanderItem.Footer>
                         <TextBox Text="{Binding Config.Logging.Directory}" Width="250" />
                     </ui:FASettingsExpanderItem.Footer>
@@ -224,14 +237,14 @@
                     </ui:FASettingsExpanderItem.IsVisible>
                 </ui:FASettingsExpanderItem>
 
-                <ui:FASettingsExpanderItem>
+                <ui:FASettingsExpanderItem IsVisible="{Binding !IsAndroid}">
                     <ui:FASettingsExpanderItem.Footer>
                         <Button Content="{loc:Localized OpenLogDirectory}" Command="{Binding OpenLogDirectory}" />
                     </ui:FASettingsExpanderItem.Footer>
                 </ui:FASettingsExpanderItem>
             </ui:FASettingsExpander>
 
-            <ui:FASettingsExpander Header="{loc:Localized CheckUpdates}">
+            <ui:FASettingsExpander Header="{loc:Localized CheckUpdates}" IsVisible="{Binding !IsAndroid}">
                 <ui:FASettingsExpander.IconSource>
                     <ui:FAFontIconSource Glyph="&#xf0ed;" FontFamily="{StaticResource IconFont}" />
                 </ui:FASettingsExpander.IconSource>

@@ -47,6 +47,7 @@ public class EewController
 	private string SoundMode { get; }
 
 	public event Action<DateTime, Models.Eew[]>? EewUpdated;
+	internal event Action<DateTime, Models.Eew, bool>? EewReportReceived;
 
 	public EewController(
 		ILogger<EewController> logger,
@@ -132,6 +133,7 @@ public class EewController
 				eew is { IsCancelled: false, IsWarning: false, Hypocenter.Accuracy.LocationAccuracy: 1, Hypocenter.Accuracy.DepthAccuracy: 1 })
 			{
 				Logger.LogInformation("精度が低いEEWのため、スキップしました {Id}", eew.Id);
+				NotifyEewReportReceived(updatedTime, eew, false);
 				return;
 			}
 
@@ -194,6 +196,7 @@ public class EewController
 
 			Logger.LogInformation("EEWを更新しました {Id} {Source}", eew.Id, eew.Source);
 			EewCache[eew.Id] = eew;
+			NotifyEewReportReceived(updatedTime, eew, false);
 
 			InvokeEewUpdated(updatedTime);
 		}
@@ -220,6 +223,7 @@ public class EewController
 					var newEew = e with { IsCancelled = true, IsTrueCancelled = false, ReceiveTime = updatedTime };
 					EewCache[e.Id] = newEew;
 					isUpdated = true;
+					NotifyEewReportReceived(updatedTime, newEew, false);
 
 					if (!EewCanceledSound.Play(new() { { "mode", SoundMode } }))
 						EewReceivedSound.Play(new() { { "int", "？" } });
@@ -236,6 +240,7 @@ public class EewController
 			var newEew2 = eew with { IsCancelled = true, IsTrueCancelled = true, ReceiveTime = updatedTime };
 			Logger.LogInformation("EEWをキャンセルしました: {EventId}", eventId);
 			EewCache[eventId] = newEew2;
+			NotifyEewReportReceived(updatedTime, newEew2, false);
 			var intstr = newEew2.MaxIntensity.ToShortString().Replace('*', '-');
 			if (!EewCanceledSound.Play(new() { { "mode", SoundMode } }))
 				EewReceivedSound.Play(new() { { "int", intstr } });
@@ -256,6 +261,7 @@ public class EewController
 				return;
 
 			WarningEewCache[eew.Id] = eew;
+			NotifyEewReportReceived(updatedTime, eew, true);
 			if (cEew == null && (!EewCache.TryGetValue(eew.Id, out var forecastEew) || !forecastEew.IsWarning))
 			{
 				var intStr = eew.MaxIntensity.ToShortString().Replace('*', '-');
@@ -313,8 +319,21 @@ public class EewController
 
 				PublishEvent(EewEvent.FromEewModel(Series, EewEventType.CancelWarning, eew, IsReplay, this));
 				WarningEewCache[eventId] = cEew;
+				NotifyEewReportReceived(updatedTime, cEew, true);
 				InvokeEewUpdated(updatedTime);
 			}
+		}
+	}
+
+	private void NotifyEewReportReceived(DateTime updatedTime, Models.Eew eew, bool isWarningTelegram)
+	{
+		try
+		{
+			EewReportReceived?.Invoke(updatedTime, eew, isWarningTelegram);
+		}
+		catch (Exception ex)
+		{
+			Logger.LogError(ex, "EEWのアーカイブ記録中に例外が発生しました: {Id}", eew.Id);
 		}
 	}
 
@@ -463,8 +482,20 @@ public class EewController
 		Clear();
 		lock (_lock)
 		{
-			foreach (var eew in eews)
-				EewCache[eew.Id] = eew;
+			foreach (var eew in eews
+				.GroupBy(eew => (eew.Id, eew.IsWarningTelegram))
+				.Select(group => group
+					.OrderBy(eew => eew.ReceiveTime)
+					.ThenBy(eew => eew.SerialNo)
+					.ThenBy(eew => eew.IsCancelled)
+					.ThenBy(eew => eew.IsTrueCancelled)
+					.Last()))
+			{
+				if (eew.IsWarningTelegram)
+					WarningEewCache[eew.Id] = eew;
+				else
+					EewCache[eew.Id] = eew;
+			}
 			InvokeEewUpdated(time);
 		}
 	}

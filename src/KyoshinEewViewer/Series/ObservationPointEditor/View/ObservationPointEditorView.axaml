@@ -14,9 +14,12 @@
              Foreground="{DynamicResource MainForegroundColor}"
              HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
              FontFamily="{DynamicResource MainFont}">
-    <Grid RowDefinitions="*,5,300" ColumnDefinitions="400,5,*">
+    <Grid x:Name="EditorLayoutGrid"
+          RowDefinitions="*,5,300"
+          ColumnDefinitions="400,5,*">
         <!-- 左ペイン: ファイル操作・検索・フィルタ -->
-        <Border Grid.Row="2" Background="{DynamicResource DockBackgroundColor}"
+        <Border x:Name="EditorControlPanel"
+                Grid.Row="2" Background="{DynamicResource DockBackgroundColor}"
                 CornerRadius="4" Margin="5"
                 root:BoundsObserver.ObservedBounds="{Binding MapViewModel.LeftBottomRect, Mode=OneWayToSource}">
             <Interaction.Behaviors>
@@ -92,10 +95,18 @@
         </Border>
 
         <!-- 縦スプリッター -->
-        <GridSplitter Grid.Column="1" Grid.RowSpan="3" HorizontalAlignment="Stretch" Background="{DynamicResource SplitterColor}"/>
+        <GridSplitter x:Name="EditorVerticalSplitter"
+                      Grid.Column="1" Grid.RowSpan="3"
+                      HorizontalAlignment="Stretch"
+                      Background="{DynamicResource SplitterColor}"/>
 
         <!-- 中央ペイン: 強震モニタ画像マップ -->
-        <Border Grid.Column="0" CornerRadius="4" Margin="5" ClipToBounds="True" Background="{DynamicResource DockBackgroundColor}">
+        <Border x:Name="EditorMapPanel"
+                Grid.Column="0"
+                CornerRadius="4"
+                Margin="5"
+                ClipToBounds="True"
+                Background="{DynamicResource DockBackgroundColor}">
             <Panel>
                 <!-- メイン描画エリア -->
                 <editorControls:KyoshinImageMapCanvas x:Name="EditorImageMapCanvas" 
@@ -116,24 +127,30 @@
                 </editorControls:KyoshinImageMapCanvas>
                 
                 <!-- 上部コントロールパネル -->
-                <DockPanel VerticalAlignment="Top" Background="{DynamicResource DockTitleBackgroundColor}">
-                    <!-- 画像更新ボタン -->
-                    <Button x:Name="RefreshImageButton" Content="{loc:Localized ObservationEditorRefreshImage}" DockPanel.Dock="Right" 
-                            Padding="8,4" Margin="5" Click="RefreshImageButton_Click"/>
-                    
-                    <!-- 画像種類選択 -->
-                    <ComboBox x:Name="ImageTypeComboBox" VerticalAlignment="Center" 
-                              DockPanel.Dock="Right" Width="120" Margin="5"
-                              SelectionChanged="ImageTypeComboBox_SelectionChanged"/>
-
-                    <!-- 表示オプション -->
-                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Spacing="10" Margin="5">
-                        <CheckBox x:Name="ShowMonitorImageCheckBox" Content="{loc:Localized ObservationEditorShowMonitorImage}" 
-                                  IsChecked="{Binding MapViewModel.ShowMonitorImage}"/>
-                        <CheckBox x:Name="ShowObservationPointCheckBox" Content="{loc:Localized ObservationEditorShowPoints}" 
-                                  IsChecked="{Binding MapViewModel.ShowObservationPoints}"/>
-                    </StackPanel>
-                </DockPanel>
+                <Border x:Name="EditorMapToolbar"
+                        VerticalAlignment="Top"
+                        Background="{DynamicResource DockTitleBackgroundColor}">
+                    <WrapPanel Orientation="Horizontal" Margin="3">
+                        <CheckBox x:Name="ShowMonitorImageCheckBox"
+                                  Content="{loc:Localized ObservationEditorShowMonitorImage}"
+                                  IsChecked="{Binding MapViewModel.ShowMonitorImage}"
+                                  Margin="5,3" />
+                        <CheckBox x:Name="ShowObservationPointCheckBox"
+                                  Content="{loc:Localized ObservationEditorShowPoints}"
+                                  IsChecked="{Binding MapViewModel.ShowObservationPoints}"
+                                  Margin="5,3" />
+                        <ComboBox x:Name="ImageTypeComboBox"
+                                  VerticalAlignment="Center"
+                                  Width="120"
+                                  Margin="5,3"
+                                  SelectionChanged="ImageTypeComboBox_SelectionChanged" />
+                        <Button x:Name="RefreshImageButton"
+                                Content="{loc:Localized ObservationEditorRefreshImage}"
+                                Padding="8,4"
+                                Margin="5,3"
+                                Click="RefreshImageButton_Click" />
+                    </WrapPanel>
+                </Border>
                 
                 <!-- 下部スケールコントロール -->
                 <DockPanel VerticalAlignment="Bottom" Background="{DynamicResource DockTitleBackgroundColor}">
@@ -162,18 +179,31 @@
         </Border>
 
         <!-- 横スプリッター -->
-        <GridSplitter Grid.Row="1" Grid.ColumnSpan="3" VerticalAlignment="Stretch" Background="{DynamicResource SplitterColor}"/>
+        <GridSplitter x:Name="EditorHorizontalSplitter"
+                      Grid.Row="1"
+                      Grid.ColumnSpan="3"
+                      VerticalAlignment="Stretch"
+                      Background="{DynamicResource SplitterColor}"/>
+        <GridSplitter x:Name="EditorPointListSplitter"
+                      Grid.Row="3"
+                      Grid.ColumnSpan="3"
+                      VerticalAlignment="Stretch"
+                      Background="{DynamicResource SplitterColor}"
+                      IsVisible="False"/>
 
         <!-- 下部ペイン: 観測点リスト -->
-        <Border Grid.Column="2" Grid.Row="2" Background="{DynamicResource DockBackgroundColor}"
+        <Border x:Name="EditorPointListPanel"
+                Grid.Column="2"
+                Grid.Row="2"
+                Background="{DynamicResource DockBackgroundColor}"
                 CornerRadius="4" Margin="5">
             <Grid RowDefinitions="auto,*">
                 <!-- リストヘッダー -->
                 <Border Grid.Row="0" Background="{DynamicResource DockTitleBackgroundColor}"
                         CornerRadius="4,4,0,0" Padding="10">
-                    <Panel>
+                    <WrapPanel Orientation="Horizontal">
                         <!-- タイトル行 -->
-                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,16,4">
                             <TextBlock Text="{loc:Localized ObservationEditorPointList}" FontWeight="Bold" FontSize="16"
                                        VerticalAlignment="Center"/>
                             <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
@@ -183,13 +213,14 @@
                         </StackPanel>
                         
                         <!-- 検索・フィルタ行 -->
-                        <StackPanel Orientation="Horizontal" Spacing="15" HorizontalAlignment="Right">
+                        <StackPanel Orientation="Horizontal" Spacing="15" Margin="0,4">
                             <!-- 検索ボックス -->
                             <StackPanel Orientation="Horizontal" Spacing="5">
                                 <TextBlock Text="{loc:Localized ObservationEditorSearch}" VerticalAlignment="Center" FontWeight="SemiBold"/>
                                 <TextBox Text="{Binding Model.SearchText}"
                                          PlaceholderText="{loc:Localized ObservationEditorSearchPlaceholder}"
-                                         Width="200"/>
+                                         MinWidth="150"
+                                         Width="190"/>
                             </StackPanel>
                             
                             <!-- フィルタチェックボックス -->
@@ -200,7 +231,7 @@
                                 <CheckBox Content="{loc:Localized ObservationEditorShowSuspended}" IsChecked="{Binding Model.ShowSuspended}"/>
                             </StackPanel>
                         </StackPanel>
-                    </Panel>
+                    </WrapPanel>
                 </Border>
 
                 <!-- データグリッド -->
@@ -210,6 +241,7 @@
                           CanUserResizeColumns="True" CanUserSortColumns="True"
                           GridLinesVisibility="Horizontal" HeadersVisibility="Column"
                           SelectionMode="Single" Background="Transparent"
+                          HorizontalScrollBarVisibility="Auto"
                           Margin="5"
                           SelectionChanged="ObservationPointDataGrid_SelectionChanged">
                     <DataGrid.Columns>

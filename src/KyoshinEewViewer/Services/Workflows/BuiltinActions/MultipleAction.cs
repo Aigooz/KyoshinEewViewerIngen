@@ -57,7 +57,9 @@ public partial class MultipleAction : WorkflowAction
 	{
 		if (IsParallel)
 		{
-			await Task.WhenAll(ChildActions.Where(a => a.Action != null).Select(async a =>
+			await Task.WhenAll(ChildActions
+				.Where(a => a.Action != null && WorkflowService.IsActionSupportedOnCurrentPlatform(a.Action))
+				.Select(async a =>
 			{
 				await a.Action!.PrepareAsync(content);
 				await a.Action!.ExecuteAsync(content);
@@ -67,7 +69,7 @@ public partial class MultipleAction : WorkflowAction
 		
 		// 順次実行：全アクションのPrepareを先行実行
 		var prepareTasks = ChildActions
-			.Where(x => x.Action != null)
+			.Where(x => x.Action != null && WorkflowService.IsActionSupportedOnCurrentPlatform(x.Action))
 			.Select((a, index) => new { a.Action, Index = index, Task = a.Action!.PrepareAsync(content) })
 			.ToArray();
 		

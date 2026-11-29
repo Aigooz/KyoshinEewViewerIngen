@@ -93,6 +93,12 @@ public partial class QzssConnector : ObservableObject
 			{
 				if (Config.Qzss.ConnectionType == QzssConnectionType.Tcp)
 					ReceiveFromTcp(buffer, parser);
+				else if (OperatingSystem.IsAndroid())
+				{
+					Config.Qzss.Connect = false;
+					if (ShouldLogStatus("error:unsupported-serial-on-android"))
+						Logger.LogWarning("Android does not support desktop serial-port QZSS connections");
+				}
 				else
 					ReceiveFromSerial(buffer, parser);
 			}

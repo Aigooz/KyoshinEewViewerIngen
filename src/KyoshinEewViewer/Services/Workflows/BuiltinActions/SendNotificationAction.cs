@@ -36,7 +36,11 @@ public partial class SendNotificationAction : WorkflowAction
 		var urgencyText = (await Scriban.Template.Parse(Urgency).RenderAsync(content, m => m.Name)).Trim();
 
 		ServiceLocator.Current.GetService<NotificationService>()?.Notify(
-			new NotificationRequest(title, message, ParseUrgency(urgencyText))
+			new NotificationRequest(
+				title,
+				message,
+				ParseUrgency(urgencyText),
+				content.EventedSeries?.Meta.Key)
 		);
 	}
 

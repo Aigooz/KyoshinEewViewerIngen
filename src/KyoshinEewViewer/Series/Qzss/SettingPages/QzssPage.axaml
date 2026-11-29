@@ -35,7 +35,7 @@
                 <ui:FASettingsExpanderItem Content="{loc:Localized QzssConnectionType}">
                     <ui:FASettingsExpanderItem.Footer>
                         <ComboBox IsEnabled="{Binding CanEditConnection}"
-                                  ItemsSource="{x:Static vm:QzssSettingPage.ConnectionTypeNames}"
+                                  ItemsSource="{Binding ConnectionTypeNamesForPlatform}"
                                   SelectedValue="{Binding Config.Qzss.ConnectionType}"
                                   SelectedValueBinding="{ReflectionBinding Key}" DisplayMemberBinding="{ReflectionBinding Value.Value}"
                                   HorizontalAlignment="Right" MinWidth="200" />
