@@ -361,6 +361,7 @@ HistoricalData/
 .workbuddy/
 
 # ===== 编译产物（Directory.Build.props 统一输出到 KEVI-validation）=====
+/KEVI-validation/
 KEVI-validation/bin/
 KEVI-validation/obj/
 KEVI-validation/**/bin/

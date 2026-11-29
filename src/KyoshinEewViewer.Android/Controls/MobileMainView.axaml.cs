@@ -343,6 +343,9 @@ public partial class MobileMainView : UserControl
 	private void CloseSettings_Click(object? sender, RoutedEventArgs e)
 		=> (DataContext as MobileMainViewModel)?.CloseSettings();
 
+	private void OpenEew_Click(object? sender, RoutedEventArgs e)
+		=> (DataContext as MobileMainViewModel)?.OpenCurrentEew();
+
 	private void CloseReplay_Click(object? sender, RoutedEventArgs e)
 		=> (DataContext as MobileMainViewModel)?.CloseReplay();
 

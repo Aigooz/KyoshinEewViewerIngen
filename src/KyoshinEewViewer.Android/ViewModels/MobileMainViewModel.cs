@@ -12,13 +12,16 @@ using KyoshinEewViewer.Localization;
 using KyoshinEewViewer.Android.Services;
 using KyoshinEewViewer.Series;
 using KyoshinEewViewer.Series.KyoshinMonitor;
+using KyoshinEewViewer.Series.KyoshinMonitor.Models;
 using KyoshinEewViewer.Services;
 using KyoshinEewViewer.ViewModels;
 using Android.OS;
+using KyoshinMonitorLib;
 using R3;
 using System;
 using System.Collections.Specialized;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -73,6 +76,8 @@ public partial class MobileMainViewModel : ViewModelBase
 	private bool _isDndAccessMissing = true;
 	private MobileSettingsViewModel? _settings;
 	private MobileSubWindowsService? _mobileSubWindowsService;
+	private IDisposable? _eewSubscription;
+	private Eew? _currentEew;
 
 	public MainViewModel Main { get; }
 	public KyoshinEewViewerConfiguration Config { get; }
@@ -119,6 +124,22 @@ public partial class MobileMainViewModel : ViewModelBase
 	[ObservableProperty]
 	public partial bool IsMapVisible { get; set; } = true;
 
+	public bool IsFeaturesTabActive => IsDashboardVisible;
+	public bool IsMapTabActive =>
+		IsMapVisible &&
+		!IsDashboardVisible &&
+		!IsSettingsOpen &&
+		!IsFeedbackOpen &&
+		!IsVersionOpen &&
+		!IsThemeEditorOpen &&
+		!IsSetupWizardOpen &&
+		!IsReplayOpen;
+	public bool IsSettingsTabActive =>
+		IsSettingsOpen ||
+		IsFeedbackOpen ||
+		IsVersionOpen ||
+		IsThemeEditorOpen;
+
 	[ObservableProperty]
 	public partial bool IsVolumePanelOpen { get; set; }
 
@@ -161,6 +182,55 @@ public partial class MobileMainViewModel : ViewModelBase
 	public bool IsReplayOpen => ReplayWindow != null;
 	public bool IsMainMapInteractionDisabled => Config.Map.DisableManualMapControl;
 	public bool IsMuteButtonVisible => Config.Audio.ShowMuteButtonInMainWindow;
+	public bool HasCurrentEew => _currentEew != null;
+	public bool IsEewSummaryVisible => HasCurrentEew;
+	public string CurrentEewReportNumberText => _currentEew is not { } eew
+		? string.Empty
+		: string.Format(
+			CultureInfo.CurrentCulture,
+			LocalizedExtension.Get(eew.IsFinal
+				? "HistoricalReplayEewFinalSerialFormat"
+				: "HistoricalReplayEewSerialFormat"),
+			eew.SerialNo);
+	public string CurrentEewTitle => _currentEew is not { } eew
+		? string.Empty
+		: string.Format(
+			CultureInfo.CurrentCulture,
+			LocalizedExtension.Get(eew.IsFinal ? "EewFinalTitleFormat" : "EewTitleFormat"),
+			eew.SerialNo);
+	public string CurrentEewTypeTitle => _currentEew switch
+	{
+		{ IsCancelled: true } => LocalizedExtension.Get("EewTriggerCancel"),
+		{ IsWarning: true } => LocalizedExtension.Get("HistoricalReplayEewWarningTitle"),
+		null => string.Empty,
+		_ => LocalizedExtension.Get("HistoricalReplayEewForecastTitle"),
+	};
+	public string CurrentEewPlaceText => _currentEew?.Hypocenter?.Place is { } place &&
+		!string.IsNullOrWhiteSpace(place)
+			? place
+			: LocalizedExtension.Get("Unknown");
+	public string CurrentEewMagnitudeText => _currentEew?.Hypocenter?.Magnitude is { } magnitude
+		? string.Format(CultureInfo.CurrentCulture, "M{0:0.0}", magnitude)
+		: LocalizedExtension.Get("Unknown");
+	public string CurrentEewDepthText => _currentEew?.Hypocenter?.Depth switch
+	{
+		0 => LocalizedExtension.Get("EarthquakeVeryShallow"),
+		> 0 and var depth => $"{depth} km",
+		_ => LocalizedExtension.Get("Unknown"),
+	};
+	public string CurrentEewIntensityText
+	{
+		get {
+			if (_currentEew is not { } eew || eew.MaxIntensity == JmaIntensity.Unknown)
+				return LocalizedExtension.Get("EewIntensityUnknown");
+			var intensity = JmaIntensityExtensions.ToShortString(eew.MaxIntensity).Replace('*', '-');
+			return eew.IsIntensityOver ? $"{intensity} 以上" : intensity;
+		}
+	}
+	public string CurrentEewOccurrenceText => _currentEew?.Hypocenter?.OccurrenceTime is { } occurrence
+		? occurrence.ToString("yyyy/MM/dd HH:mm:ss", CultureInfo.CurrentCulture)
+		: LocalizedExtension.Get("Unknown");
+	public string CurrentEewSourceText => _currentEew?.DisplaySource ?? string.Empty;
 
 	[ObservableProperty]
 	public partial bool IsReplayDetailsOpen { get; set; }
@@ -205,7 +275,7 @@ public partial class MobileMainViewModel : ViewModelBase
 				KyoshinEewViewerApp.Selector?.IntensityThemes?.Count > 0);
 		SetupWizard.CompletionRequested += CompleteSetupWizard;
 
-		foreach (var series in main.SeriesController.EnabledSeries)
+		foreach (var series in main.SeriesController.EnabledSeries.Where(IsSupportedMobileSeries))
 			Series.Add(new MobileSeriesItem(series));
 		main.SeriesController.EnabledSeries.CollectionChanged += OnEnabledSeriesChanged;
 		main.ObservePropertyChanged(x => x.SelectedSeries).Subscribe(OnMainSelectedSeriesChanged);
@@ -213,6 +283,15 @@ public partial class MobileMainViewModel : ViewModelBase
 		var initial = Series.FirstOrDefault(s => s.Series == main.SelectedSeries) ?? Series.FirstOrDefault();
 		if (initial != null)
 			SelectSeries(initial, openDetail: false);
+
+		if (main.SeriesController.EnabledSeries.OfType<KyoshinMonitorSeries>().FirstOrDefault() is { } kyoshinMonitor)
+		{
+			_currentEew = SelectPrimaryEew(kyoshinMonitor.DisplayEews);
+			_eewSubscription = kyoshinMonitor.ObservePropertyChanged(x => x.DisplayEews)
+				.Subscribe(OnDisplayEewsChanged);
+			NotifyCurrentEewChanged();
+		}
+		Dispatcher.UIThread.Post(Version.StartAutomaticUpdateCheck, DispatcherPriority.Background);
 
 		Config.Audio.ObservePropertyChanged(x => x.IsMuted).Subscribe(isMuted =>
 		{
@@ -269,6 +348,23 @@ public partial class MobileMainViewModel : ViewModelBase
 			return;
 		}
 		RevealSeries(item.Series);
+	}
+
+	public void OpenCurrentEew()
+	{
+		var item = Series.FirstOrDefault(s =>
+			string.Equals(s.Series.Meta.Key, "kyoshin-monitor", StringComparison.Ordinal));
+		if (item == null)
+			return;
+
+		CloseReplay();
+		CloseMobileSpecificPages();
+		SelectSeries(item, openDetail: false);
+		IsSettingsOpen = false;
+		IsDashboardVisible = false;
+		IsSeriesDetailOpen = false;
+		_seriesDetailRequested = false;
+		IsMapVisible = true;
 	}
 
 	public void RevealSeries(SeriesBase series)
@@ -473,7 +569,7 @@ public partial class MobileMainViewModel : ViewModelBase
 		{
 			foreach (var item in e.NewItems.OfType<SeriesBase>())
 			{
-				if (Series.Any(s => s.Series == item))
+				if (!IsSupportedMobileSeries(item) || Series.Any(s => s.Series == item))
 					continue;
 				Series.Add(new MobileSeriesItem(item));
 			}
@@ -516,10 +612,28 @@ public partial class MobileMainViewModel : ViewModelBase
 	[RelayCommand]
 	public void OpenDashboard()
 	{
+		if (IsSettingsOpen)
+			CloseSettings();
+		else
+			CloseMobileSpecificPages();
+		CloseReplay();
 		IsDashboardVisible = true;
-		IsSettingsOpen = false;
 		IsSeriesDetailOpen = false;
 		_seriesDetailRequested = false;
+		IsMapVisible = true;
+	}
+
+	[RelayCommand]
+	public void ShowMap()
+	{
+		if (IsSettingsOpen)
+			CloseSettings();
+		else
+			CloseMobileSpecificPages();
+		CloseReplay();
+		IsDashboardVisible = false;
+		CloseSeriesDetail();
+		IsMapVisible = true;
 	}
 
 	public void CloseDashboard()
@@ -555,17 +669,23 @@ public partial class MobileMainViewModel : ViewModelBase
 	[RelayCommand]
 	public void ToggleSettings()
 	{
-		if (IsSettingsOpen)
-			CloseSettings();
-		else
+		if (IsSettingsOpen &&
+			!IsFeedbackOpen &&
+			!IsVersionOpen &&
+			!IsThemeEditorOpen)
 		{
-			if (!EnsureSettingsLoaded())
-				return;
-			IsSettingsOpen = true;
-			IsDashboardVisible = false;
-			IsSeriesDetailOpen = false;
-			_seriesDetailRequested = false;
+			CloseSettings();
+			return;
 		}
+
+		if (!EnsureSettingsLoaded())
+			return;
+		CloseMobileSpecificPages();
+		CloseReplay();
+		IsSettingsOpen = true;
+		IsDashboardVisible = false;
+		IsSeriesDetailOpen = false;
+		_seriesDetailRequested = false;
 	}
 
 	public void CloseSettings()
@@ -724,10 +844,44 @@ public partial class MobileMainViewModel : ViewModelBase
 	}
 
 	partial void OnIsWindowThemeEditorOpenChanged(bool value)
-		=> OnPropertyChanged(nameof(IsThemeEditorOpen));
+	{
+		OnPropertyChanged(nameof(IsThemeEditorOpen));
+		NotifyNavigationSelectionChanged();
+	}
 
 	partial void OnIsIntensityThemeEditorOpenChanged(bool value)
-		=> OnPropertyChanged(nameof(IsThemeEditorOpen));
+	{
+		OnPropertyChanged(nameof(IsThemeEditorOpen));
+		NotifyNavigationSelectionChanged();
+	}
+
+	partial void OnIsDashboardVisibleChanged(bool value)
+		=> NotifyNavigationSelectionChanged();
+
+	partial void OnIsMapVisibleChanged(bool value)
+		=> NotifyNavigationSelectionChanged();
+
+	partial void OnIsSettingsOpenChanged(bool value)
+		=> NotifyNavigationSelectionChanged();
+
+	partial void OnIsFeedbackOpenChanged(bool value)
+		=> NotifyNavigationSelectionChanged();
+
+	partial void OnIsVersionOpenChanged(bool value)
+		=> NotifyNavigationSelectionChanged();
+
+	partial void OnIsSetupWizardOpenChanged(bool value)
+		=> NotifyNavigationSelectionChanged();
+
+	partial void OnReplayWindowChanged(SeriesWindowViewModel? value)
+		=> NotifyNavigationSelectionChanged();
+
+	private void NotifyNavigationSelectionChanged()
+	{
+		OnPropertyChanged(nameof(IsFeaturesTabActive));
+		OnPropertyChanged(nameof(IsMapTabActive));
+		OnPropertyChanged(nameof(IsSettingsTabActive));
+	}
 
 	public void OpenWindowThemeEditor()
 	{
@@ -815,5 +969,58 @@ public partial class MobileMainViewModel : ViewModelBase
 	}
 
 	private void OnLanguageChanged(object? sender, EventArgs e)
-		=> MobileTitle = SelectedSeries?.Title ?? "KEVi";
+	{
+		MobileTitle = SelectedSeries?.Title ?? "KEVi";
+		NotifyCurrentEewChanged();
+	}
+
+	private void OnDisplayEewsChanged(Eew[] eews)
+	{
+		var latest = SelectPrimaryEew(eews);
+		if (!Dispatcher.UIThread.CheckAccess())
+		{
+			Dispatcher.UIThread.Post(() => SetCurrentEew(latest));
+			return;
+		}
+		SetCurrentEew(latest);
+	}
+
+	private void SetCurrentEew(Eew? eew)
+	{
+		_currentEew = eew;
+		NotifyCurrentEewChanged();
+	}
+
+	private void NotifyCurrentEewChanged()
+	{
+		OnPropertyChanged(nameof(HasCurrentEew));
+		OnPropertyChanged(nameof(IsEewSummaryVisible));
+		OnPropertyChanged(nameof(CurrentEewReportNumberText));
+		OnPropertyChanged(nameof(CurrentEewTitle));
+		OnPropertyChanged(nameof(CurrentEewTypeTitle));
+		OnPropertyChanged(nameof(CurrentEewPlaceText));
+		OnPropertyChanged(nameof(CurrentEewMagnitudeText));
+		OnPropertyChanged(nameof(CurrentEewDepthText));
+		OnPropertyChanged(nameof(CurrentEewIntensityText));
+		OnPropertyChanged(nameof(CurrentEewOccurrenceText));
+		OnPropertyChanged(nameof(CurrentEewSourceText));
+	}
+
+	private static Eew? SelectPrimaryEew(Eew[] eews)
+		=> eews
+			.Where(eew => !eew.IsCancelled)
+			.OrderByDescending(eew => eew.IsWarning)
+			.ThenByDescending(eew => eew.ReceiveTime)
+			.ThenByDescending(eew => eew.SerialNo)
+			.FirstOrDefault()
+			?? eews
+				.OrderByDescending(eew => eew.ReceiveTime)
+				.ThenByDescending(eew => eew.SerialNo)
+				.FirstOrDefault();
+
+	public static bool IsSupportedMobileSeries(SeriesBase series)
+		=> IsSupportedMobileSeries(series.Meta);
+
+	public static bool IsSupportedMobileSeries(SeriesMeta meta)
+		=> meta.Key is not ("lightning" or "typhoon" or "shake-detection-verifier");
 }

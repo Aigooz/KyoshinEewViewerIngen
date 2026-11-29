@@ -34,6 +34,7 @@
             <Setter Property="Padding" Value="4,5" />
             <Setter Property="Margin" Value="4,3,4,2" />
             <Setter Property="MinHeight" Value="54" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="CornerRadius" Value="12" />
@@ -63,9 +64,23 @@
         <Style Selector="Button.seriesItem.selected">
             <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
         </Style>
+        <Style Selector="Button.eewBanner">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.eewBanner:pointerover">
+            <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
+        </Style>
+        <Style Selector="Button.eewBanner:pressed">
+            <Setter Property="Opacity" Value="0.82" />
+        </Style>
     </UserControl.Styles>
 
-    <Grid RowDefinitions="Auto,*,Auto"
+    <Grid RowDefinitions="Auto,Auto,*,Auto"
           ClipToBounds="True"
           TopLevel.AutoSafeAreaPadding="True">
         <!-- Compact application header -->
@@ -98,8 +113,54 @@
             </Grid>
         </Border>
 
+        <!-- The current EEW remains visible above every in-app workspace. -->
+        <Border Grid.Row="1"
+                Background="{DynamicResource WarningBackgroundColor}"
+                BorderBrush="{DynamicResource WarningForegroundColor}"
+                BorderThickness="0,0,0,2"
+                IsVisible="{Binding IsEewSummaryVisible}">
+            <Button Classes="eewBanner" Click="OpenEew_Click">
+                <Grid RowDefinitions="Auto,Auto"
+                      ColumnDefinitions="Auto,*,Auto"
+                      RowSpacing="3"
+                      ColumnSpacing="8">
+                    <TextBlock Text="{Binding CurrentEewReportNumberText}"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource WarningForegroundColor}"
+                               TextWrapping="Wrap"
+                               MaxWidth="180" />
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding CurrentEewTypeTitle}"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource WarningForegroundColor}"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+                    <Border Grid.Column="2"
+                            Grid.RowSpan="2"
+                            Background="{DynamicResource WarningForegroundColor}"
+                            CornerRadius="6"
+                            Padding="8,3"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="{Binding CurrentEewIntensityText}"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource MainBackgroundColor}" />
+                    </Border>
+                    <TextBlock Grid.Row="1"
+                               Grid.Column="1"
+                               Text="{Binding CurrentEewPlaceText}"
+                               FontSize="14"
+                               FontWeight="Bold"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+                </Grid>
+            </Button>
+        </Border>
+
         <!-- The MapControl stays owned by the shared desktop ViewModel and backs the mobile shell -->
-        <Panel Grid.Row="1" Background="{DynamicResource MainBackgroundColor}">
+        <Panel Grid.Row="2" Background="{DynamicResource MainBackgroundColor}">
             <Grid>
                 <cc:MapControl Name="Map"
                                MinZoom="3"
@@ -293,24 +354,35 @@
         </Panel>
 
         <!-- Bottom navigation -->
-        <Border Grid.Row="2"
+        <Border Grid.Row="3"
                 Background="{DynamicResource TitleBackgroundColor}"
                 BorderBrush="{DynamicResource DockTitleBackgroundColor}"
                 BorderThickness="0,1,0,0">
-            <Grid ColumnDefinitions="*,*,*" Height="60">
-                <Button Grid.Column="0" Classes="bottomNav" Classes.active="{Binding IsDashboardVisible}" Command="{Binding OpenDashboardCommand}">
+            <Grid ColumnDefinitions="*,*,*"
+                  MinHeight="60"
+                  Margin="8,2,8,4">
+                <Button Grid.Column="0"
+                        Classes="bottomNav"
+                        Classes.active="{Binding IsFeaturesTabActive}"
+                        Command="{Binding OpenDashboardCommand}">
                     <StackPanel Spacing="2" HorizontalAlignment="Center">
                         <TextBlock Classes="icon" Text="&#xf00a;" FontSize="18" HorizontalAlignment="Center" />
                         <TextBlock Text="{loc:Localized MobileFeatures}" FontSize="10" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <Button Grid.Column="1" Classes="bottomNav" Classes.active="{Binding IsMapVisible}" Command="{Binding ToggleMapCommand}">
+                <Button Grid.Column="1"
+                        Classes="bottomNav"
+                        Classes.active="{Binding IsMapTabActive}"
+                        Command="{Binding ShowMapCommand}">
                     <StackPanel Spacing="2" HorizontalAlignment="Center">
                         <TextBlock Classes="icon" Text="&#xf279;" FontSize="18" HorizontalAlignment="Center" />
                         <TextBlock Text="{loc:Localized MobileMap}" FontSize="10" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <Button Grid.Column="2" Classes="bottomNav" Classes.active="{Binding IsSettingsOpen}" Command="{Binding ToggleSettingsCommand}">
+                <Button Grid.Column="2"
+                        Classes="bottomNav"
+                        Classes.active="{Binding IsSettingsTabActive}"
+                        Command="{Binding ToggleSettingsCommand}">
                     <StackPanel Spacing="2" HorizontalAlignment="Center">
                         <TextBlock Classes="icon" Text="&#xf013;" FontSize="18" HorizontalAlignment="Center" />
                         <TextBlock Text="{loc:Localized MobileSettings}" FontSize="10" HorizontalAlignment="Center" />
@@ -320,16 +392,15 @@
         </Border>
 
         <!-- Mobile feature switcher -->
-        <Panel Grid.RowSpan="3"
+        <Panel Grid.RowSpan="4"
                IsVisible="{Binding IsDashboardVisible}">
             <Border Background="#99000000" />
-            <Border Width="340"
-                    HorizontalAlignment="Right"
-                    Background="{DynamicResource MainBackgroundColor}"
-                    CornerRadius="14,0,0,14">
+            <Border HorizontalAlignment="Stretch"
+                    Background="{DynamicResource MainBackgroundColor}">
                 <Grid RowDefinitions="Auto,*">
                     <Border Padding="16,14" Background="{DynamicResource TitleBackgroundColor}">
-                        <Grid ColumnDefinitions="*,Auto">
+                        <Grid ColumnDefinitions="*,Auto"
+                              Margin="8,0">
                             <StackPanel>
                                 <TextBlock Text="{loc:Localized MobileFeatures}" FontSize="20" FontWeight="Bold" />
                                 <TextBlock Text="{loc:Localized MobileSelectSeries}"
@@ -343,7 +414,7 @@
                     </Border>
                     <ScrollViewer Grid.Row="1">
                         <ItemsControl ItemsSource="{Binding Series}"
-                                      Margin="8"
+                                      Margin="14,10,14,18"
                                       HorizontalAlignment="Stretch">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -379,10 +450,11 @@
             </Border>
         </Panel>
 
-        <!-- The full desktop settings tree is created only after this template is requested. -->
+        <!-- Retained only as a source-compatible fallback while the phone settings
+             view owns the visible settings workflow. -->
         <ContentControl Grid.RowSpan="3"
                         Content="{Binding SettingsHostContent}"
-                        IsVisible="{Binding IsSettingsOpen}">
+                        IsVisible="False">
             <ContentControl.ContentTemplate>
                 <DataTemplate>
                     <Panel Background="{DynamicResource MainBackgroundColor}">
@@ -702,8 +774,11 @@
             </ContentControl.ContentTemplate>
         </ContentControl>
 
+        <controls:MobileSettingsView Grid.RowSpan="4"
+                                     IsVisible="{Binding IsSettingsOpen}" />
+
         <!-- Historical earthquakes use an in-app replay workspace instead of a desktop window. -->
-        <Panel Grid.RowSpan="3"
+        <Panel Grid.RowSpan="4"
                IsVisible="{Binding IsReplayOpen}"
                Background="{DynamicResource MainBackgroundColor}">
             <Grid RowDefinitions="Auto,*,Auto">
@@ -965,22 +1040,22 @@
             </Grid>
         </Panel>
 
-        <Panel Grid.RowSpan="3"
+        <Panel Grid.RowSpan="4"
                IsVisible="{Binding IsFeedbackOpen}">
             <controls:MobileFeedbackView DataContext="{Binding Feedback}" />
         </Panel>
 
-        <Panel Grid.RowSpan="3"
+        <Panel Grid.RowSpan="4"
                IsVisible="{Binding IsVersionOpen}">
             <controls:MobileVersionView DataContext="{Binding Version}" />
         </Panel>
 
-        <Panel Grid.RowSpan="3"
+        <Panel Grid.RowSpan="4"
                IsVisible="{Binding IsThemeEditorOpen}">
             <controls:MobileThemeEditorView DataContext="{Binding ThemeEditor}" />
         </Panel>
 
-        <Panel Grid.RowSpan="3"
+        <Panel Grid.RowSpan="4"
                IsVisible="{Binding IsSetupWizardOpen}"
                Background="{DynamicResource MainBackgroundColor}">
             <controls:MobileSetupWizardView DataContext="{Binding SetupWizard}" />

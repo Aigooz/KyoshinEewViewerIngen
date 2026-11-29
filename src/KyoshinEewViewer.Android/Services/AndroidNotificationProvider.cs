@@ -15,6 +15,7 @@ public sealed class AndroidNotificationProvider(ILogger<AndroidNotificationProvi
 	public const string NormalChannelId = "kevi-alerts";
 	public const string CriticalChannelId = "kevi-critical-alerts";
 	public const string MonitoringChannelId = "kevi-monitoring";
+	public const string UpdateChannelId = "kevi-updates";
 	private static int _nextNotificationId = 2000;
 	private static int _channelSetupStarted;
 	private static int _channelsReady;
@@ -78,9 +79,18 @@ public sealed class AndroidNotificationProvider(ILogger<AndroidNotificationProvi
 			Description = LocalizedExtension.Get("MobileNotificationMonitoringChannelDescription"),
 		};
 
+		var updates = new NotificationChannel(
+			UpdateChannelId,
+			LocalizedExtension.Get("MobileVersionUpdateChannelName"),
+			NotificationImportance.Default)
+		{
+			Description = LocalizedExtension.Get("MobileVersionUpdateChannelDescription"),
+		};
+
 		manager.CreateNotificationChannel(normal);
 		manager.CreateNotificationChannel(critical);
 		manager.CreateNotificationChannel(monitoring);
+		manager.CreateNotificationChannel(updates);
 		Volatile.Write(ref _channelsReady, 1);
 	}
 
@@ -215,7 +225,47 @@ public sealed class AndroidNotificationProvider(ILogger<AndroidNotificationProvi
 		}
 	}
 
-	private static PendingIntent? BuildContentIntent(Context context, string? seriesKey, int requestCode)
+	public static void SendUpdateAvailableNotification(Context context, string releaseTag)
+	{
+		try
+		{
+			EnsureChannels(context);
+			var manager = NotificationManagerCompat.From(context);
+			if (manager == null || !manager.AreNotificationsEnabled() ||
+				!IsChannelEnabled(context, UpdateChannelId))
+				return;
+
+			var builder = new NotificationCompat.Builder(context, UpdateChannelId);
+			builder.SetSmallIcon(_Microsoft.Android.Resource.Designer.ResourceConstant.Drawable.ic_stat_kevi);
+			builder.SetContentTitle(LocalizedExtension.Get("MobileVersionUpdateNotificationTitle"));
+			builder.SetContentText(string.Format(
+				LocalizedExtension.Get("MobileVersionUpdateNotificationMessage"),
+				releaseTag));
+			builder.SetStyle(new NotificationCompat.BigTextStyle().BigText(
+				string.Format(
+					LocalizedExtension.Get("MobileVersionUpdateNotificationMessage"),
+					releaseTag)));
+			builder.SetAutoCancel(true);
+			builder.SetCategory(NotificationCompat.CategoryStatus);
+			builder.SetPriority(NotificationCompat.PriorityDefault);
+			var notificationId = Interlocked.Increment(ref _nextNotificationId);
+			if (BuildContentIntent(context, null, notificationId, openVersion: true) is { } contentIntent)
+				builder.SetContentIntent(contentIntent);
+			builder.SetSound(null);
+			builder.SetVibrate(null);
+			manager.Notify(notificationId, builder.Build());
+		}
+		catch (Exception)
+		{
+			// Update notifications are best-effort and must not affect monitoring.
+		}
+	}
+
+	private static PendingIntent? BuildContentIntent(
+		Context context,
+		string? seriesKey,
+		int requestCode,
+		bool openVersion = false)
 	{
 		if (context.PackageName is not { } packageName)
 			return null;
@@ -224,6 +274,8 @@ public sealed class AndroidNotificationProvider(ILogger<AndroidNotificationProvi
 			return null;
 		if (!string.IsNullOrWhiteSpace(seriesKey))
 			launchIntent.PutExtra(MainActivity.NotificationSeriesKeyExtra, seriesKey);
+		if (openVersion)
+			launchIntent.PutExtra(MainActivity.NotificationOpenVersionExtra, true);
 		launchIntent.AddFlags(ActivityFlags.SingleTop | ActivityFlags.ClearTop);
 		return PendingIntent.GetActivity(
 			context,

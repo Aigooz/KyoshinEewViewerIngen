@@ -29,6 +29,7 @@
   <data name="MobileMap" xml:space="preserve"><value>地图</value></data>
   <data name="MobileSound" xml:space="preserve"><value>声音</value></data>
   <data name="MobileSettings" xml:space="preserve"><value>设置</value></data>
+  <data name="MobileSettingsAdvanced" xml:space="preserve"><value>高级设置</value></data>
   <data name="MobileMapToggle" xml:space="preserve"><value>切换地图显示</value></data>
   <data name="MobileHomePosition" xml:space="preserve"><value>默认位置</value></data>
   <data name="MobileZoomIn" xml:space="preserve"><value>放大地图</value></data>
@@ -41,6 +42,7 @@
   <data name="MobileNotificationSettings" xml:space="preserve"><value>系统通知设置</value></data>
   <data name="MobileAboutTitle" xml:space="preserve"><value>关于手机版</value></data>
   <data name="MobileAboutDescription" xml:space="preserve"><value>地震、海啸、强震监测、雨云雷达和灾害危险通报由共享引擎驱动。系统的省电设置可能会限制后台接收。</value></data>
+  <data name="MobileOpenSoundFile" xml:space="preserve"><value>选择声音文件</value></data>
   <data name="MobileBatterySettings" xml:space="preserve"><value>电池优化</value></data>
   <data name="MobileBatteryOptimized" xml:space="preserve"><value>已设为不受限制</value></data>
   <data name="MobileBatteryRestricted" xml:space="preserve"><value>受系统限制 · 点击修改</value></data>
@@ -2174,11 +2176,25 @@ KyoshinEewViewer for ingen 可通过工作流动作，将触发器内容转换�
   <data name="MobileVersionChecking" xml:space="preserve"><value>正在检查更新...</value></data>
   <data name="MobileVersionCopied" xml:space="preserve"><value>已复制版本信息</value></data>
   <data name="MobileVersionCopy" xml:space="preserve"><value>复制版本信息</value></data>
-  <data name="MobileVersionInstallationDescription" xml:space="preserve"><value>请从官方 Releases 获取 APK，并通过 Android 安装器更新。应用不提供内置自动更新。</value></data>
+  <data name="MobileVersionInstallationDescription" xml:space="preserve"><value>下载后会交给 Android 系统安装器更新；最后的安装确认仍由 Android 显示。</value></data>
   <data name="MobileVersionInstallationTitle" xml:space="preserve"><value>安装与更新</value></data>
   <data name="MobileVersionLatest" xml:space="preserve"><value>已是最新版本</value></data>
   <data name="MobileVersionOpenReleases" xml:space="preserve"><value>打开 GitHub Releases</value></data>
-  <data name="MobileVersionSettingsDescription" xml:space="preserve"><value>检查版本、复制设备信息并打开官方 Releases</value></data>
+  <data name="MobileVersionSettingsDescription" xml:space="preserve"><value>从 GitHub 检查并下载 APK 更新</value></data>
   <data name="MobileVersionTitle" xml:space="preserve"><value>版本信息</value></data>
-  <data name="MobileVersionUpdateDescription" xml:space="preserve"><value>检查是否有更新，并可打开正式发布页面。</value></data>
+  <data name="MobileVersionUpdateDescription" xml:space="preserve"><value>从 GitHub Releases 检查新的 Android 版 APK，并可直接在应用内下载。</value></data>
+  <data name="MobileVersionDownload" xml:space="preserve"><value>下载 APK</value></data>
+  <data name="MobileVersionInstall" xml:space="preserve"><value>打开安装器</value></data>
+  <data name="MobileVersionDownloading" xml:space="preserve"><value>正在下载 {0} 的 APK...</value></data>
+  <data name="MobileVersionDownloadFailed" xml:space="preserve"><value>APK 下载失败。请检查网络后重试。</value></data>
+  <data name="MobileVersionVerifying" xml:space="preserve"><value>正在校验下载的 APK...</value></data>
+  <data name="MobileVersionReadyToInstall" xml:space="preserve"><value>{0} 的 APK 已下载完成，请打开安装器完成更新。</value></data>
+  <data name="MobileVersionInstallerOpened" xml:space="preserve"><value>已打开 Android 系统安装器。</value></data>
+  <data name="MobileVersionInstallPermission" xml:space="preserve"><value>请先允许此应用安装 APK，然后再次点击“打开安装器”。</value></data>
+  <data name="MobileVersionInstallFileMissing" xml:space="preserve"><value>找不到已下载的 APK，请重新下载。</value></data>
+  <data name="MobileVersionInstallFailed" xml:space="preserve"><value>无法打开 Android 系统安装器。</value></data>
+  <data name="MobileVersionUpdateNotificationTitle" xml:space="preserve"><value>有新的 KEVi 版本</value></data>
+  <data name="MobileVersionUpdateNotificationMessage" xml:space="preserve"><value>可在应用内下载 {0} 并更新。</value></data>
+  <data name="MobileVersionUpdateChannelName" xml:space="preserve"><value>应用更新</value></data>
+  <data name="MobileVersionUpdateChannelDescription" xml:space="preserve"><value>GitHub Releases 发布新版 Android 应用时通知</value></data>
 </root>

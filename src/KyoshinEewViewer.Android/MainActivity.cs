@@ -15,6 +15,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 
 namespace KyoshinEewViewer.Android;
@@ -32,12 +33,15 @@ public class MainActivity : AvaloniaMainActivity
 	private const int NotificationPermissionRequestCode = 1001;
 	private const string RestartOnBootEnabledKey = "restart-on-boot-enabled";
 	public const string NotificationSeriesKeyExtra = "series-key";
+	public const string NotificationOpenVersionExtra = "open-version";
 	private const string PendingSeriesKeyState = "pending-series-key";
+	private const string PendingOpenVersionState = "pending-open-version";
 	private bool _monitoringServiceStarted;
 	private bool _isInForeground;
 	private bool _monitoringServiceStartFailed;
 	private DispatcherTimer? _monitoringStatusTimer;
 	private string? _pendingSeriesKey;
+	private bool _pendingOpenVersion;
 	private TaskCompletionSource<bool>? _notificationPermissionRequest;
 	public static MainActivity? Current { get; private set; }
 	public static bool IsInForeground => Current?._isInForeground == true;
@@ -50,16 +54,26 @@ public class MainActivity : AvaloniaMainActivity
 				var packageInfo = context.PackageManager?.GetPackageInfo(
 					context.PackageName ?? string.Empty,
 					(PackageInfoFlags)0);
-				return packageInfo?.VersionName ?? "1.1";
+				return packageInfo?.VersionName ?? "1.2.1";
 			}
 			catch
 			{
-				return "1.1";
+				return "1.2.1";
 			}
 		}
 	}
 	public static string AndroidVersionText
 		=> $"Android {Build.VERSION.Release} (API {(int)Build.VERSION.SdkInt})";
+	public static string RequiredApkRuntime
+		=> RuntimeInformation.ProcessArchitecture switch
+		{
+			Architecture.Arm64 => "arm64",
+			Architecture.X64 => "x64",
+			Architecture.X86 => "x86",
+			Architecture.Arm => "arm",
+			_ => throw new PlatformNotSupportedException(
+				$"Unsupported Android APK architecture: {RuntimeInformation.ProcessArchitecture}"),
+		};
 	public static string AndroidDeviceText
 	{
 		get {
@@ -143,7 +157,8 @@ public class MainActivity : AvaloniaMainActivity
 		BackRequested += OnBackRequested;
 		AndroidNotificationProvider.ScheduleChannelSetup(this);
 		_pendingSeriesKey = savedInstanceState?.GetString(PendingSeriesKeyState);
-		HandleNotificationIntent(Intent, false);
+		_pendingOpenVersion = savedInstanceState?.GetBoolean(PendingOpenVersionState) == true;
+		HandleAppIntent(Intent, false);
 		// Start the foreground service while the activity is definitely in the
 		// foreground. The service can protect the process while the shared engine
 		// is still warming up.
@@ -158,7 +173,7 @@ public class MainActivity : AvaloniaMainActivity
 		base.OnNewIntent(intent);
 		if (intent != null)
 			Intent = intent;
-		HandleNotificationIntent(intent, true);
+		HandleAppIntent(intent, true);
 	}
 
 	protected override void OnResume()
@@ -168,7 +183,12 @@ public class MainActivity : AvaloniaMainActivity
 		RefreshNotificationState();
 		EnsureMonitoringStatusPolling();
 		if (App.IsMobileShellReady)
+		{
 			EnsureMonitoringServiceStarted();
+			Dispatcher.UIThread.Post(
+				() => App.MobileViewModel?.Version.StartAutomaticUpdateCheck(),
+				DispatcherPriority.Background);
+		}
 	}
 
 	public override void OnWindowFocusChanged(bool hasFocus)
@@ -224,6 +244,7 @@ public class MainActivity : AvaloniaMainActivity
 	{
 		if (!string.IsNullOrWhiteSpace(_pendingSeriesKey))
 			outState.PutString(PendingSeriesKeyState, _pendingSeriesKey);
+		outState.PutBoolean(PendingOpenVersionState, _pendingOpenVersion);
 		base.OnSaveInstanceState(outState);
 	}
 
@@ -296,11 +317,19 @@ public class MainActivity : AvaloniaMainActivity
 
 	public void ApplyPendingNotificationTarget()
 	{
-		if (string.IsNullOrWhiteSpace(_pendingSeriesKey) || App.MobileViewModel == null)
+		if (App.MobileViewModel == null)
 			return;
-		var seriesKey = _pendingSeriesKey;
-		_pendingSeriesKey = null;
-		App.MobileViewModel.SelectSeriesByKey(seriesKey);
+		if (!string.IsNullOrWhiteSpace(_pendingSeriesKey))
+		{
+			var seriesKey = _pendingSeriesKey;
+			_pendingSeriesKey = null;
+			App.MobileViewModel.SelectSeriesByKey(seriesKey);
+		}
+		if (_pendingOpenVersion)
+		{
+			_pendingOpenVersion = false;
+			App.MobileViewModel.OpenVersion();
+		}
 	}
 
 	public void EnsureMonitoringStatusPolling()
@@ -314,17 +343,26 @@ public class MainActivity : AvaloniaMainActivity
 		_monitoringStatusTimer.Start();
 	}
 
-	private void HandleNotificationIntent(Intent? intent, bool fromNewIntent)
+	private void HandleAppIntent(Intent? intent, bool fromNewIntent)
 	{
 		var seriesKey = intent?.GetStringExtra(NotificationSeriesKeyExtra);
-		if (string.IsNullOrWhiteSpace(seriesKey))
-			return;
+		if (!string.IsNullOrWhiteSpace(seriesKey))
+		{
+			_pendingSeriesKey = seriesKey;
+			if (fromNewIntent || App.IsMobileShellReady)
+				App.MobileViewModel?.SelectSeriesByKey(seriesKey);
+			if ((fromNewIntent || App.IsMobileShellReady) && App.MobileViewModel != null)
+				_pendingSeriesKey = null;
+		}
 
-		_pendingSeriesKey = seriesKey;
-		if (fromNewIntent || App.IsMobileShellReady)
-			App.MobileViewModel?.SelectSeriesByKey(seriesKey);
-		if ((fromNewIntent || App.IsMobileShellReady) && App.MobileViewModel != null)
-			_pendingSeriesKey = null;
+		if (intent?.GetBooleanExtra(NotificationOpenVersionExtra, false) == true)
+		{
+			_pendingOpenVersion = true;
+			if (fromNewIntent || App.IsMobileShellReady)
+				App.MobileViewModel?.OpenVersion();
+			if ((fromNewIntent || App.IsMobileShellReady) && App.MobileViewModel != null)
+				_pendingOpenVersion = false;
+		}
 	}
 
 	private void StartMonitoringService()
@@ -448,6 +486,66 @@ public class MainActivity : AvaloniaMainActivity
 		activity.StartActivity(chooser);
 	}
 
+	public static string GetApkUpdateDirectory()
+	{
+		if (Current?.CacheDir?.AbsolutePath is not { } cachePath)
+			throw new InvalidOperationException("The Android activity is not available.");
+		var updateDirectory = Path.Combine(cachePath, "updates");
+		Directory.CreateDirectory(updateDirectory);
+		return updateDirectory;
+	}
+
+	public static ApkInstallResult InstallApk(string filePath, string mimeType)
+	{
+		if (Current is not { } activity || activity.PackageName is not { } packageName)
+			return ApkInstallResult.ActivityUnavailable;
+		if (!File.Exists(filePath))
+			return ApkInstallResult.FileMissing;
+
+		try
+		{
+			if (Build.VERSION.SdkInt >= BuildVersionCodes.O &&
+				activity.PackageManager?.CanRequestPackageInstalls() == false)
+			{
+				OpenUnknownSourcesSettings(activity, packageName);
+				return ApkInstallResult.PermissionRequired;
+			}
+
+			var authority = $"{packageName}.fileprovider";
+			var uri = FileProvider.GetUriForFile(activity, authority, new Java.IO.File(filePath));
+			using var intent = new Intent(Intent.ActionView);
+			intent.SetDataAndType(uri, mimeType);
+			intent.AddFlags(ActivityFlags.GrantReadUriPermission | ActivityFlags.NewTask);
+			activity.StartActivity(intent);
+			return ApkInstallResult.Started;
+		}
+		catch (Exception ex)
+		{
+			global::Android.Util.Log.Error("KEViUpdate", $"Could not launch the APK installer: {ex}");
+			return ApkInstallResult.Failed;
+		}
+	}
+
+	private static void OpenUnknownSourcesSettings(Activity activity, string packageName)
+	{
+		try
+		{
+			using var intent = new Intent(
+				global::Android.Provider.Settings.ActionManageUnknownAppSources,
+				global::Android.Net.Uri.Parse($"package:{packageName}"));
+			intent.AddFlags(ActivityFlags.NewTask);
+			activity.StartActivity(intent);
+		}
+		catch (ActivityNotFoundException)
+		{
+			using var fallback = new Intent(
+				global::Android.Provider.Settings.ActionApplicationDetailsSettings,
+				global::Android.Net.Uri.Parse($"package:{packageName}"));
+			fallback.AddFlags(ActivityFlags.NewTask);
+			activity.StartActivity(fallback);
+		}
+	}
+
 	public static void OpenBatteryOptimizationSettings()
 	{
 		if (Current is not { } activity)
@@ -533,4 +631,13 @@ public class MainActivity : AvaloniaMainActivity
 		Java.Lang.JavaSystem.Exit(0);
 		return true;
 	}
+}
+
+public enum ApkInstallResult
+{
+	Started,
+	PermissionRequired,
+	FileMissing,
+	ActivityUnavailable,
+	Failed,
 }

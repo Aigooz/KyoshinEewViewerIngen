@@ -1,5 +1,8 @@
 name: release
 
+permissions:
+  contents: write
+
 on:
   push:
     tags:
@@ -85,12 +88,96 @@ jobs:
         name: release-${{ matrix.os }}-${{ matrix.arch }}
         path: ${{ env.RELEASE_PREFIX }}-${{ matrix.os }}-${{ matrix.arch }}.zip
 
+  android:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [android-arm64, android-x64]
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        submodules: 'recursive'
+
+    - name: Setup Java
+      uses: actions/setup-java@b36c23c0d998641eff861008f374ee103c25ac73 # v4.4.0
+      with:
+        distribution: temurin
+        java-version: '17'
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Restore Android workload
+      run: dotnet workload restore src/KyoshinEewViewer.Android/KyoshinEewViewer.Android.csproj
+
+    - name: Build Android APK
+      shell: bash
+      env:
+        ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      run: |
+        TAG_NAME="${GITHUB_REF_NAME}"
+        APP_VERSION="${TAG_NAME%%-*}"
+        if [[ "$TAG_NAME" != *.*.* ]]; then
+          APP_VERSION="0.1.1"
+        fi
+        VERSION_CODE="${GITHUB_RUN_NUMBER}"
+        SIGNING_ARGS=()
+        if [[ -n "$ANDROID_KEYSTORE_BASE64" && -n "$ANDROID_KEYSTORE_PASSWORD" &&
+              -n "$ANDROID_KEY_ALIAS" && -n "$ANDROID_KEY_PASSWORD" ]]; then
+          KEYSTORE_PATH="$RUNNER_TEMP/kevi-release.keystore"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          SIGNING_ARGS+=(
+            "-p:AndroidSigningKeyStore=$KEYSTORE_PATH"
+            "-p:AndroidSigningStorePass=$ANDROID_KEYSTORE_PASSWORD"
+            "-p:AndroidSigningKeyAlias=$ANDROID_KEY_ALIAS"
+            "-p:AndroidSigningKeyPass=$ANDROID_KEY_PASSWORD"
+          )
+          echo "Using the configured permanent Android release signing key."
+        else
+          echo "::warning::Android signing secrets are not configured; this APK uses the debug key and cannot replace a differently signed installation."
+        fi
+
+        dotnet publish src/KyoshinEewViewer.Android/KyoshinEewViewer.Android.csproj \
+          -c Release \
+          -f net10.0-android \
+          -r "${{ matrix.runtime }}" \
+          -p:AndroidPackageFormat=apk \
+          -p:ApplicationDisplayVersion="$APP_VERSION" \
+          -p:ApplicationVersion="$VERSION_CODE" \
+          -p:AndroidUseApkSigner=true \
+          "${SIGNING_ARGS[@]}" \
+          -o out
+
+        APK_PATH="$(find out -type f -name '*-Signed.apk' -print -quit)"
+        if [[ -z "$APK_PATH" ]]; then
+          APK_PATH="$(find out -type f -name '*.apk' -print -quit)"
+        fi
+        if [[ -z "$APK_PATH" ]]; then
+          echo "Android publish did not produce an APK." >&2
+          exit 1
+        fi
+        mkdir -p release-assets
+        cp "$APK_PATH" "release-assets/KEVi-${TAG_NAME}-${{ matrix.runtime }}.apk"
+
+    - name: Upload Android release asset
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      if: startsWith(github.ref, 'refs/tags/')
+      with:
+        name: release-android-${{ matrix.runtime }}
+        path: release-assets/*.apk
+
   integration-test:
     # 起動と自動アップデートの結合テストに通らなければリリースを作成しない
     uses: ./.github/workflows/integration-test.yml
 
   create-release:
-    needs: [publish, integration-test]
+    needs: [publish, android, integration-test]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
     steps:
@@ -108,5 +195,5 @@ jobs:
       with:
         files: release-assets/*
         name: v${{ env.CI_ACTION_REF_NAME }}
-        draft: true
+        draft: false
         prerelease: false

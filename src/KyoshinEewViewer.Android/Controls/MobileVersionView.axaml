@@ -48,6 +48,9 @@
                             <TextBlock Text="{Binding AndroidVersion}"
                                        FontSize="12"
                                        Foreground="{DynamicResource SubForegroundColor}" />
+                            <TextBlock Text="{Binding CurrentApkArchitecture, StringFormat={}APK: {0}}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource SubForegroundColor}" />
                             <TextBlock Text="{Binding AndroidDevice}"
                                        FontSize="12"
                                        Foreground="{DynamicResource SubForegroundColor}"
@@ -70,10 +73,28 @@
                                    Foreground="{DynamicResource SubForegroundColor}"
                                    TextWrapping="Wrap" />
                         <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3" />
+                        <ProgressBar Value="{Binding DownloadProgress}"
+                                     Maximum="{Binding DownloadProgressMax}"
+                                     IsIndeterminate="{Binding IsDownloadIndeterminate}"
+                                     IsVisible="{Binding IsDownloading}"
+                                     Height="5" />
+                        <TextBlock Text="{Binding DownloadProgressText}"
+                                   IsVisible="{Binding IsDownloading}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource SubForegroundColor}" />
                         <TextBlock Text="{Binding CheckStatus}"
                                    IsVisible="{Binding CheckStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                    FontSize="12"
                                    Foreground="{DynamicResource EmphasisForegroundColor}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding AvailableReleaseTag, StringFormat={}GitHub Release: {0}}"
+                                   IsVisible="{Binding HasAvailableUpdate}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource SubForegroundColor}" />
+                        <TextBlock Text="{Binding AvailableAssetName}"
+                                   IsVisible="{Binding HasAvailableUpdate}"
+                                   FontSize="10"
+                                   Foreground="{DynamicResource SubForegroundColor}"
                                    TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
@@ -82,6 +103,17 @@
                         Classes="accent"
                         Command="{Binding CheckForUpdatesCommand}"
                         IsEnabled="{Binding !IsBusy}"
+                        HorizontalAlignment="Stretch" />
+                <Button Content="{loc:Localized MobileVersionDownload}"
+                        Classes="accent"
+                        Command="{Binding DownloadUpdateCommand}"
+                        IsEnabled="{Binding !IsBusy}"
+                        IsVisible="{Binding HasAvailableUpdate}"
+                        HorizontalAlignment="Stretch" />
+                <Button Content="{loc:Localized MobileVersionInstall}"
+                        Classes="accent"
+                        Command="{Binding InstallUpdateCommand}"
+                        IsVisible="{Binding IsUpdateReady}"
                         HorizontalAlignment="Stretch" />
                 <Button Content="{loc:Localized MobileVersionOpenReleases}"
                         Command="{Binding OpenReleasesCommand}"

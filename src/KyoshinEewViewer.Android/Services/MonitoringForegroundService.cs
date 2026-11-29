@@ -5,6 +5,7 @@ using Android.OS;
 using AndroidX.Core.App;
 using KyoshinEewViewer.Localization;
 using System;
+using System.Threading;
 
 namespace KyoshinEewViewer.Android.Services;
 
@@ -19,6 +20,7 @@ public sealed class MonitoringForegroundService : Service
 	private const int NotificationId = 1000;
 	private const string BackgroundMonitoringEnabledKey = "background-monitoring-enabled";
 	private PowerManager.WakeLock? _wakeLock;
+	private Timer? _updateCheckTimer;
 	private static bool _isRunning;
 	private static bool _isStarting;
 	private static bool _isEngineRunning;
@@ -63,6 +65,7 @@ public sealed class MonitoringForegroundService : Service
 		AcquireWakeLock();
 		SetStarting(false);
 		SetRunning(true);
+		StartUpdateCheckTimer();
 		return StartCommandResult.Sticky;
 	}
 
@@ -81,6 +84,8 @@ public sealed class MonitoringForegroundService : Service
 		SetStarting(false);
 		SetRunning(false);
 		ReleaseWakeLock();
+		_updateCheckTimer?.Dispose();
+		_updateCheckTimer = null;
 		if (Build.VERSION.SdkInt >= BuildVersionCodes.N)
 			StopForeground(StopForegroundFlags.Remove);
 		else
@@ -209,6 +214,15 @@ public sealed class MonitoringForegroundService : Service
 		wakeLock.SetReferenceCounted(false);
 		wakeLock.Acquire();
 		_wakeLock = wakeLock;
+	}
+
+	private void StartUpdateCheckTimer()
+	{
+		_updateCheckTimer ??= new Timer(
+			_ => KyoshinEewViewer.Android.App.MobileViewModel?.Version.StartAutomaticUpdateCheck(),
+			null,
+			TimeSpan.FromSeconds(30),
+			TimeSpan.FromHours(1));
 	}
 
 	private void ReleaseWakeLock()

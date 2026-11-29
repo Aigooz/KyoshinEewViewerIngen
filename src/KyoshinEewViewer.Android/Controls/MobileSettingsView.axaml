@@ -1,0 +1,1118 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:app="using:KyoshinEewViewer"
+             xmlns:core="using:KyoshinEewViewer.Core"
+             xmlns:vm="using:KyoshinEewViewer.Android.ViewModels"
+             xmlns:desktopvm="using:KyoshinEewViewer.ViewModels"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             mc:Ignorable="d"
+             d:DesignWidth="390"
+             d:DesignHeight="844"
+             x:Class="KyoshinEewViewer.Android.Controls.MobileSettingsView"
+             x:DataType="vm:MobileMainViewModel"
+             x:CompileBindings="False"
+             Background="{DynamicResource MainBackgroundColor}"
+             Foreground="{DynamicResource MainForegroundColor}">
+    <UserControl.Styles>
+        <Style Selector="Button.settingsRow">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="MinHeight" Value="58" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button.settingsRow:pointerover">
+            <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
+        </Style>
+        <Style Selector="Button.settingsRow:pressed">
+            <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
+            <Setter Property="Opacity" Value="0.82" />
+        </Style>
+        <Style Selector="Border.settingsCard">
+            <Setter Property="Background" Value="{DynamicResource DockBackgroundColor}" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="14,12" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style Selector="TextBlock.settingsHeading">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource SubForegroundColor}" />
+            <Setter Property="Margin" Value="4,14,4,6" />
+        </Style>
+        <Style Selector="TextBlock.fieldTitle">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.fieldDescription">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource SubForegroundColor}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="Button.mobileAction">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="MinHeight" Value="42" />
+        </Style>
+        <Style Selector="Button.iconAction">
+            <Setter Property="Width" Value="42" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Expander.soundGroup">
+            <Setter Property="Background" Value="{DynamicResource DockBackgroundColor}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="Padding" Value="12,8" />
+        </Style>
+        <Style Selector="Expander.soundItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <Border Background="{DynamicResource TitleBackgroundColor}"
+                BorderBrush="{DynamicResource DockTitleBackgroundColor}"
+                BorderThickness="0,0,0,1"
+                Padding="8,6">
+            <Grid ColumnDefinitions="44,*,44">
+                <Button Width="44"
+                        Height="44"
+                        Padding="0"
+                        CornerRadius="22"
+                        Background="Transparent"
+                        IsVisible="{Binding Settings.IsPageOpen}"
+                        Click="Back_Click"
+                        ToolTip.Tip="{loc:Localized Close}">
+                    <TextBlock Text="&#xf060;"
+                               FontFamily="{DynamicResource IconFont}"
+                               FontSize="17" />
+                </Button>
+                <TextBlock Grid.Column="1"
+                           Text="{Binding Settings.PageTitle}"
+                           FontSize="17"
+                           FontWeight="SemiBold"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Margin="6,0" />
+                <Button Grid.Column="2"
+                        Width="44"
+                        Height="44"
+                        Padding="0"
+                        CornerRadius="22"
+                        Background="Transparent"
+                        Click="Close_Click"
+                        ToolTip.Tip="{loc:Localized Close}">
+                    <TextBlock Text="&#xf00d;"
+                               FontFamily="{DynamicResource IconFont}"
+                               FontSize="17" />
+                </Button>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <!-- Mobile settings home -->
+            <ScrollViewer IsVisible="{Binding Settings.IsSettingsRoot}"
+                          VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="12,8,12,28" Spacing="8">
+                    <TextBlock Text="{loc:Localized MobileSettingsDescription}"
+                               FontSize="12"
+                               Foreground="{DynamicResource SubForegroundColor}"
+                               TextWrapping="Wrap"
+                               Margin="4,2,4,6" />
+
+                    <Border Classes="settingsCard"
+                            BorderBrush="{DynamicResource WarningForegroundColor}"
+                            BorderThickness="2,0,0,0">
+                        <Grid RowDefinitions="Auto,Auto">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{loc:Localized MobileMonitoringStatus}"
+                                               Classes="fieldTitle" />
+                                    <TextBlock Text="{loc:Localized MobileMonitoringRunning}"
+                                               IsVisible="{Binding IsMonitoringRunning}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource EmphasisForegroundColor}" />
+                                    <TextBlock Text="{loc:Localized MobileMonitoringStarting}"
+                                               IsVisible="{Binding IsMonitoringStarting}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource SubForegroundColor}" />
+                                    <TextBlock Text="{loc:Localized MobileMonitoringStopped}"
+                                               IsVisible="{Binding IsMonitoringStopped}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource WarningForegroundColor}" />
+                                    <TextBlock Text="{loc:Localized MobileMonitoringStartFailed}"
+                                               IsVisible="{Binding IsMonitoringStartFailed}"
+                                               Classes="fieldDescription"
+                                               Foreground="{DynamicResource WarningForegroundColor}" />
+                                </StackPanel>
+                                <Button Grid.Column="1"
+                                        Classes="iconAction"
+                                        Click="OpenNotificationPage_Click">
+                                    <TextBlock Text="&#xf054;"
+                                               FontFamily="{DynamicResource IconFont}"
+                                               FontSize="13" />
+                                </Button>
+                            </Grid>
+                            <Button Grid.Row="1"
+                                    Classes="mobileAction"
+                                    Content="{loc:Localized MobileStartMonitoring}"
+                                    Command="{Binding StartMonitoringCommand}"
+                                    IsVisible="{Binding IsMonitoringStopped}"
+                                    Margin="0,10,0,0" />
+                            <Button Grid.Row="1"
+                                    Classes="mobileAction"
+                                    Content="{loc:Localized MobileRestartMonitoring}"
+                                    Command="{Binding RestartMonitoringCommand}"
+                                    IsVisible="{Binding IsMonitoringRunning}"
+                                    Margin="0,10,0,0" />
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Text="{loc:Localized SettingsGeneral}"
+                               Classes="settingsHeading" />
+                    <Border Classes="settingsCard" Padding="0">
+                        <StackPanel>
+                            <Button Classes="settingsRow"
+                                    Command="{Binding Settings.OpenPageCommand}"
+                                    CommandParameter="{x:Static vm:MobileSettingsPageKind.General}">
+                                <Grid ColumnDefinitions="40,*,Auto">
+                                    <TextBlock Text="&#xf53f;"
+                                               FontFamily="{DynamicResource IconFont}"
+                                               FontSize="18"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{loc:Localized SettingsGeneral}"
+                                               FontSize="15"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2"
+                                               Text="&#xf054;"
+                                               FontFamily="{DynamicResource IconFont}"
+                                               FontSize="13"
+                                               Foreground="{DynamicResource SubForegroundColor}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="settingsRow"
+                                    Command="{Binding Settings.OpenPageCommand}"
+                                    CommandParameter="{x:Static vm:MobileSettingsPageKind.Features}">
+                                <Grid ColumnDefinitions="40,*,Auto">
+                                    <TextBlock Text="&#xf085;"
+                                               FontFamily="{DynamicResource IconFont}"
+                                               FontSize="18"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{loc:Localized SettingsFeatures}"
+                                               FontSize="15"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2"
+                                               Text="&#xf054;"
+                                               FontFamily="{DynamicResource IconFont}"
+                                               FontSize="13"
+                                               Foreground="{DynamicResource SubForegroundColor}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="settingsRow"
+                                    Command="{Binding Settings.OpenPageCommand}"
+                                    CommandParameter="{x:Static vm:MobileSettingsPageKind.Notifications}">
+                                <Grid ColumnDefinitions="40,*,Auto">
+                                    <TextBlock Text="&#xf0f3;"
+                                               FontFamily="{DynamicResource IconFont}"
+                                               FontSize="18"
+                                               VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock Text="{loc:Localized SettingsNotifications}"
+                                                   FontSize="15" />
+                                        <TextBlock Text="{loc:Localized MobileNotificationChannelMissing}"
+                                                   IsVisible="{Binding !AreNotificationChannelsEnabled}"
+                                                   Classes="fieldDescription"
+                                                   Foreground="{DynamicResource WarningForegroundColor}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2"
+                                               Text="&#xf054;"
+                                               FontFamily="{DynamicResource IconFont}"
+                                               FontSize="13"
+                                               Foreground="{DynamicResource SubForegroundColor}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="settingsRow"
+                                    Command="{Binding Settings.OpenPageCommand}"
+                                    CommandParameter="{x:Static vm:MobileSettingsPageKind.Sound}">
+                                <Grid ColumnDefinitions="40,*,Auto">
+                                    <TextBlock Text="&#xf028;"
+                                               FontFamily="{DynamicResource IconFont}"
+                                               FontSize="18"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{loc:Localized SettingsSound}"
+                                               FontSize="15"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2"
+                                               Text="&#xf054;"
+                                               FontFamily="{DynamicResource IconFont}"
+                                               FontSize="13"
+                                               Foreground="{DynamicResource SubForegroundColor}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="settingsRow"
+                                    Command="{Binding Settings.OpenPageCommand}"
+                                    CommandParameter="{x:Static vm:MobileSettingsPageKind.Map}">
+                                <Grid ColumnDefinitions="40,*,Auto">
+                                    <TextBlock Text="&#xf279;"
+                                               FontFamily="{DynamicResource IconFont}"
+                                               FontSize="18"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{loc:Localized SettingsMap}"
+                                               FontSize="15"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2"
+                                               Text="&#xf054;"
+                                               FontFamily="{DynamicResource IconFont}"
+                                               FontSize="13"
+                                               Foreground="{DynamicResource SubForegroundColor}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="settingsRow"
+                                    Command="{Binding Settings.OpenPageCommand}"
+                                    CommandParameter="{x:Static vm:MobileSettingsPageKind.KyoshinMonitor}">
+                                <Grid ColumnDefinitions="40,*,Auto">
+                                    <TextBlock Text="&#xf108;"
+                                               FontFamily="{DynamicResource IconFont}"
+                                               FontSize="18"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{loc:Localized SettingPage_KyoshinMonitor}"
+                                               FontSize="15"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2"
+                                               Text="&#xf054;"
+                                               FontFamily="{DynamicResource IconFont}"
+                                               FontSize="13"
+                                               Foreground="{DynamicResource SubForegroundColor}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{loc:Localized MobileSettingsAdvanced}"
+                               Classes="settingsHeading" />
+                    <Border Classes="settingsCard" Padding="0">
+                        <StackPanel>
+                            <ItemsControl ItemsSource="{Binding Settings.Entries}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Classes="settingsRow"
+                                                Click="OpenAdvancedEntry_Click">
+                                            <Grid ColumnDefinitions="36,*,Auto">
+                                                <TextBlock Text="{Binding Icon}"
+                                                           FontFamily="{DynamicResource IconFont}"
+                                                           FontSize="16"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding Title}"
+                                                           FontSize="14"
+                                                           VerticalAlignment="Center"
+                                                           TextWrapping="Wrap" />
+                                                <TextBlock Grid.Column="2"
+                                                           Text="&#xf054;"
+                                                           FontFamily="{DynamicResource IconFont}"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource SubForegroundColor}"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Classes="settingsRow" Click="OpenFeedback_Click">
+                                <Grid ColumnDefinitions="36,*,Auto">
+                                    <TextBlock Text="&#xf086;"
+                                               FontFamily="{DynamicResource IconFont}"
+                                               FontSize="16"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{loc:Localized FeedbackTitle}"
+                                               FontSize="14"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2"
+                                               Text="&#xf054;"
+                                               FontFamily="{DynamicResource IconFont}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource SubForegroundColor}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="settingsRow" Click="OpenVersion_Click">
+                                <Grid ColumnDefinitions="36,*,Auto">
+                                    <TextBlock Text="&#xf0c3;"
+                                               FontFamily="{DynamicResource IconFont}"
+                                               FontSize="16"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{loc:Localized MobileVersionTitle}"
+                                               FontSize="14"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2"
+                                               Text="&#xf054;"
+                                               FontFamily="{DynamicResource IconFont}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource SubForegroundColor}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="settingsCard" Margin="0,6,0,0">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="{loc:Localized MobileAboutTitle}" Classes="fieldTitle" />
+                            <TextBlock Text="{loc:Localized MobileAboutDescription}"
+                                       Classes="fieldDescription" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- General -->
+            <ScrollViewer IsVisible="{Binding Settings.IsGeneralPage}"
+                          VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="12,8,12,28">
+                    <TextBlock Text="{loc:Localized Language}" Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="{loc:Localized Language}" Classes="fieldTitle" />
+                            <TextBlock Text="{loc:Localized LanguageChangeDescription}"
+                                       Classes="fieldDescription" />
+                            <ComboBox ItemsSource="{x:Static desktopvm:SettingWindowViewModel.LanguageNames}"
+                                      SelectedValue="{Binding Settings.Source.Language, Mode=TwoWay}"
+                                      SelectedValueBinding="{ReflectionBinding Key}"
+                                      DisplayMemberBinding="{ReflectionBinding Value}"
+                                      HorizontalAlignment="Stretch"
+                                      Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{loc:Localized Appearance}" Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{loc:Localized SettingsWindowTheme}" Classes="fieldTitle" />
+                            <TextBlock Text="{loc:Localized WindowThemeDescription}"
+                                       Classes="fieldDescription" />
+                            <ComboBox x:DataType="core:ThemeSelector"
+                                      DataContext="{x:Static app:KyoshinEewViewerApp.Selector}"
+                                      ItemsSource="{Binding WindowThemes}"
+                                      SelectedItem="{Binding SelectedWindowTheme, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Theme.Name}" />
+                                            <TextBlock Text="{Binding Meta.DisplayName}"
+                                                       FontSize="11"
+                                                       Foreground="{DynamicResource SubForegroundColor}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button Content="{loc:Localized Edit}"
+                                    Classes="mobileAction"
+                                    Click="EditWindowTheme_Click" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{loc:Localized IntensityIconTheme}" Classes="fieldTitle" />
+                            <TextBlock Text="{loc:Localized IntensityIconThemeDescription}"
+                                       Classes="fieldDescription" />
+                            <ComboBox x:DataType="core:ThemeSelector"
+                                      DataContext="{x:Static app:KyoshinEewViewerApp.Selector}"
+                                      ItemsSource="{Binding IntensityThemes}"
+                                      SelectedItem="{Binding SelectedIntensityTheme, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Theme.Name}" />
+                                            <TextBlock Text="{Binding Meta.DisplayName}"
+                                                       FontSize="11"
+                                                       Foreground="{DynamicResource SubForegroundColor}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button Content="{loc:Localized Edit}"
+                                    Classes="mobileAction"
+                                    Click="EditIntensityTheme_Click" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{loc:Localized TimeSettings}" Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized TimeSynchronization}" Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized TimeSynchronizationDescription}"
+                                           Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1"
+                                          IsChecked="{Binding Settings.Source.Config.NetworkTime.Enable}"
+                                          VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{loc:Localized ServerAddress}" Classes="fieldTitle" />
+                            <TextBlock Text="{loc:Localized NtpServerAddress}" Classes="fieldDescription" />
+                            <TextBox Text="{Binding Settings.Source.Config.NetworkTime.Address}"
+                                     HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized HttpFallback}" Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized HttpFallbackDescription}"
+                                           Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1"
+                                          IsChecked="{Binding Settings.Source.Config.NetworkTime.EnableFallbackHttp}"
+                                          VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Text="{loc:Localized OtherSettings}" Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized EnableLogging}" Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized EnableLoggingDescription}"
+                                           Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1"
+                                          IsChecked="{Binding Settings.Source.Config.Logging.Enable}"
+                                          VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Features -->
+            <ScrollViewer IsVisible="{Binding Settings.IsFeaturesPage}"
+                          VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="12,8,12,28">
+                    <TextBlock Text="{loc:Localized FeatureSettingsDescription}"
+                               Classes="fieldDescription"
+                               Margin="4,8,4,8" />
+                    <ItemsControl ItemsSource="{Binding Settings.FeatureSeries}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="desktopvm:SeriesViewModel">
+                                <Border Classes="settingsCard">
+                                    <Grid ColumnDefinitions="34,*,Auto" ColumnSpacing="8">
+                                        <TextBlock Text="{Binding Meta.Icon.Glyph}"
+                                                   FontFamily="{DynamicResource IconFont}"
+                                                   FontSize="18"
+                                                   VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Spacing="2">
+                                            <TextBlock Text="{Binding Meta.LocalizedName}"
+                                                       Classes="fieldTitle" />
+                                            <TextBlock Text="{Binding Meta.LocalizedDetail}"
+                                                       Classes="fieldDescription" />
+                                        </StackPanel>
+                                        <ToggleSwitch Grid.Column="2"
+                                                      IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                                                      VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Classes="settingsCard" Margin="0,6,0,0">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{loc:Localized MobileEnabledSeriesRestart}"
+                                       Classes="fieldDescription" />
+                            <Button Content="{loc:Localized MobileRestartApplication}"
+                                    Command="{Binding Settings.Source.RestartApplicationCommand}"
+                                    Classes="mobileAction" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Notifications and Android background behavior -->
+            <ScrollViewer IsVisible="{Binding Settings.IsNotificationsPage}"
+                          VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="12,8,12,28">
+                    <TextBlock Text="{loc:Localized MobileNotificationSettings}"
+                               Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="{loc:Localized MobileNotificationSettings}"
+                                           Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized MobileNotificationPermissionGranted}"
+                                           IsVisible="{Binding IsNotificationPermissionGranted}"
+                                           Classes="fieldDescription"
+                                           Foreground="{DynamicResource EmphasisForegroundColor}" />
+                                <TextBlock Text="{loc:Localized MobileNotificationPermissionNotGranted}"
+                                           IsVisible="{Binding !IsNotificationPermissionGranted}"
+                                           Classes="fieldDescription"
+                                           Foreground="{DynamicResource WarningForegroundColor}" />
+                                <TextBlock Text="{loc:Localized MobileNotificationNormalChannelEnabled}"
+                                           IsVisible="{Binding IsNormalNotificationChannelEnabled}"
+                                           Classes="fieldDescription" />
+                                <TextBlock Text="{loc:Localized MobileNotificationCriticalChannelEnabled}"
+                                           IsVisible="{Binding IsCriticalNotificationChannelEnabled}"
+                                           Classes="fieldDescription" />
+                                <TextBlock Text="{loc:Localized MobileNotificationChannelMissing}"
+                                           IsVisible="{Binding !AreNotificationChannelsEnabled}"
+                                           Classes="fieldDescription"
+                                           Foreground="{DynamicResource WarningForegroundColor}" />
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Classes="iconAction"
+                                    Click="OpenNotificationSettings_Click">
+                                <TextBlock Text="&#xf054;"
+                                           FontFamily="{DynamicResource IconFont}"
+                                           FontSize="13" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="{loc:Localized MobileDndSettings}" Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized MobileDndAccessNotGranted}"
+                                           IsVisible="{Binding IsDndAccessMissing}"
+                                           Classes="fieldDescription"
+                                           Foreground="{DynamicResource WarningForegroundColor}" />
+                                <TextBlock Text="{loc:Localized MobileDndAccessGranted}"
+                                           IsVisible="{Binding !IsDndAccessMissing}"
+                                           Classes="fieldDescription" />
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Classes="iconAction"
+                                    Click="OpenDndSettings_Click">
+                                <TextBlock Text="&#xf054;"
+                                           FontFamily="{DynamicResource IconFont}"
+                                           FontSize="13" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="{loc:Localized MobileBatterySettings}" Classes="fieldTitle" />
+                                <TextBlock Text="{Binding BatteryOptimizationStatus}"
+                                           Classes="fieldDescription" />
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Classes="iconAction"
+                                    Click="OpenBatterySettings_Click">
+                                <TextBlock Text="&#xf054;"
+                                           FontFamily="{DynamicResource IconFont}"
+                                           FontSize="13" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="{loc:Localized MobileRestartOnBoot}"
+                                           Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized MobileRestartOnBootDescription}"
+                                           Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1"
+                                          IsChecked="{Binding IsRestartOnBootEnabled, Mode=TwoWay}"
+                                          VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Text="{loc:Localized SettingsNotifications}"
+                               Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized NotifyEnable}" Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized NotifyEnableDescription}"
+                                           Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1"
+                                          IsChecked="{Binding Settings.Source.Config.Notification.Enable}"
+                                          VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:Localized NotifyEarthquakeSourceChanged}"
+                                           VerticalAlignment="Center" />
+                                <ToggleSwitch Grid.Column="1"
+                                              IsChecked="{Binding Settings.Source.Config.Notification.SwitchEqSource}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:Localized NotifyEarthquakeReceived}"
+                                           VerticalAlignment="Center" />
+                                <ToggleSwitch Grid.Column="1"
+                                              IsChecked="{Binding Settings.Source.Config.Notification.GotEq}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:Localized NotifyEewUpdated}"
+                                           VerticalAlignment="Center" />
+                                <ToggleSwitch Grid.Column="1"
+                                              IsChecked="{Binding Settings.Source.Config.Notification.EewReceived}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:Localized NotifyTsunamiUpdated}"
+                                           VerticalAlignment="Center" />
+                                <ToggleSwitch Grid.Column="1"
+                                              IsChecked="{Binding Settings.Source.Config.Notification.Tsunami}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{loc:Localized MobileMonitoringStatus}"
+                               Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{loc:Localized MobileMonitoringRunning}"
+                                       IsVisible="{Binding IsMonitoringRunning}"
+                                       Classes="fieldTitle"
+                                       Foreground="{DynamicResource EmphasisForegroundColor}" />
+                            <TextBlock Text="{loc:Localized MobileMonitoringStarting}"
+                                       IsVisible="{Binding IsMonitoringStarting}"
+                                       Classes="fieldTitle" />
+                            <TextBlock Text="{loc:Localized MobileMonitoringStopped}"
+                                       IsVisible="{Binding IsMonitoringStopped}"
+                                       Classes="fieldTitle"
+                                       Foreground="{DynamicResource WarningForegroundColor}" />
+                            <TextBlock Text="{loc:Localized MobileMonitoringForegroundDescription}"
+                                       Classes="fieldDescription" />
+                            <Button Content="{loc:Localized MobileStartMonitoring}"
+                                    Command="{Binding StartMonitoringCommand}"
+                                    IsVisible="{Binding IsMonitoringStopped}"
+                                    Classes="mobileAction" />
+                            <Button Content="{loc:Localized MobileStopMonitoring}"
+                                    Command="{Binding StopMonitoringCommand}"
+                                    IsVisible="{Binding IsMonitoringRunning}"
+                                    Classes="mobileAction" />
+                            <Button Content="{loc:Localized MobileRestartMonitoring}"
+                                    Command="{Binding RestartMonitoringCommand}"
+                                    IsVisible="{Binding IsMonitoringRunning}"
+                                    Classes="mobileAction" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Sound -->
+            <ScrollViewer IsVisible="{Binding Settings.IsSoundPage}"
+                          VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="12,8,12,28">
+                    <TextBlock Text="{loc:Localized SoundGlobalVolume}"
+                               Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="7">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                <Button Width="38"
+                                        Height="38"
+                                        Padding="0"
+                                        Command="{Binding ToggleMuteCommand}"
+                                        ToolTip.Tip="{loc:Localized SoundMute}">
+                                    <TextBlock Text="{Binding MuteIcon}"
+                                               FontFamily="{DynamicResource IconFont}"
+                                               FontSize="15" />
+                                </Button>
+                                <Slider Grid.Column="1"
+                                        Minimum="0"
+                                        Maximum="1"
+                                        TickFrequency=".01"
+                                        IsSnapToTickEnabled="True"
+                                        Value="{Binding GlobalVolume, Mode=TwoWay}"
+                                        IsEnabled="{Binding !IsMuted}"
+                                        VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2"
+                                           Text="{Binding GlobalVolume, StringFormat={}{0:P0}}"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="{loc:Localized SettingsSound}"
+                               Classes="settingsHeading" />
+                    <ItemsControl ItemsSource="{Binding Settings.Source.RegisteredSounds}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="desktopvm:SoundConfigViewModel">
+                                <Expander Classes="soundGroup" IsExpanded="True">
+                                    <Expander.Header>
+                                        <TextBlock Text="{Binding Category.LocalizedDisplayName}"
+                                                   FontWeight="SemiBold" />
+                                    </Expander.Header>
+                                    <ItemsControl ItemsSource="{Binding Sounds}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Expander Classes="soundItem"
+                                                          IsExpanded="{Binding Config.Enabled}">
+                                                    <Expander.Header>
+                                                        <CheckBox IsChecked="{Binding Config.Enabled}"
+                                                                  Content="{Binding LocalizedDisplayName}" />
+                                                    </Expander.Header>
+                                                    <StackPanel Spacing="7">
+                                                        <TextBlock Text="{Binding LocalizedDescription}"
+                                                                   Classes="fieldDescription" />
+                                                        <Grid ColumnDefinitions="*,52"
+                                                              ColumnSpacing="8">
+                                                            <Slider Value="{Binding Config.Volume}"
+                                                                    Minimum="0"
+                                                                    Maximum="1"
+                                                                    TickFrequency=".01"
+                                                                    IsSnapToTickEnabled="True" />
+                                                            <TextBlock Grid.Column="1"
+                                                                       Text="{Binding Config.Volume, StringFormat={}{0:P0}}"
+                                                                       TextAlignment="Right"
+                                                                       VerticalAlignment="Center" />
+                                                        </Grid>
+                                                        <CheckBox Content="{loc:Localized SoundAllowOverlap}"
+                                                                  IsChecked="{Binding Config.AllowMultiPlay}" />
+                                                        <TextBox Text="{Binding Config.FilePath}"
+                                                                 HorizontalAlignment="Stretch"
+                                                                 FontSize="11" />
+                                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                            <Button Content="{loc:Localized MobileOpenSoundFile}"
+                                                                    Click="OpenSoundFile_Click"
+                                                                    HorizontalAlignment="Stretch" />
+                                                            <Button Grid.Column="1"
+                                                                    Width="42"
+                                                                    Height="38"
+                                                                    Padding="0"
+                                                                    Command="{Binding PlayFromGui}"
+                                                                    ToolTip.Tip="{loc:Localized VoicevoxPlayTest}">
+                                                                <TextBlock Text="&#xf04b;"
+                                                                           FontFamily="{DynamicResource IconFont}"
+                                                                           FontSize="14" />
+                                                            </Button>
+                                                        </Grid>
+                                                    </StackPanel>
+                                                </Expander>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Expander>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Map -->
+            <ScrollViewer IsVisible="{Binding Settings.IsMapPage}"
+                          VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="12,8,12,28">
+                    <TextBlock Text="{loc:Localized SettingsMap}" Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized MapDisableManualControl}"
+                                           Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized MapDisableManualControlDescription}"
+                                           Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1"
+                                          IsChecked="{Binding Settings.Source.Config.Map.DisableManualMapControl}"
+                                          VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <TextBlock Text="{loc:Localized MapShowGrid}" Classes="fieldTitle" />
+                            <ToggleSwitch Grid.Column="1"
+                                          IsChecked="{Binding Settings.Source.Config.Map.ShowGrid}"
+                                          VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized MapShowMiniMap}" Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized MapShowMiniMapDescription}"
+                                           Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1"
+                                          IsChecked="{Binding Settings.Source.Config.Map.UseMiniMap}"
+                                          VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized MapEnableInertia}" Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized MapEnableInertiaDescription}"
+                                           Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1"
+                                          IsChecked="{Binding Settings.Source.Config.Map.IsInertiaEnabled}"
+                                          VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <TextBlock Text="{loc:Localized MapKeepRegionVisible}" Classes="fieldTitle" />
+                            <ToggleSwitch Grid.Column="1"
+                                          IsChecked="{Binding Settings.Source.Config.Map.KeepRegion}"
+                                          VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <TextBlock Text="{loc:Localized MapAutoZoom}" Classes="fieldTitle" />
+                            <ToggleSwitch Grid.Column="1"
+                                          IsChecked="{Binding Settings.Source.Config.Map.AutoFocus}"
+                                          VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:Localized MapLimitMaximumZoom}"
+                                           Classes="fieldTitle" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding Settings.Source.Config.Map.MaxNavigateZoom, StringFormat={}{0:0.00}}"
+                                           Foreground="{DynamicResource SubForegroundColor}" />
+                            </Grid>
+                            <Slider Value="{Binding Settings.Source.Config.Map.MaxNavigateZoom}"
+                                    Minimum="6"
+                                    Maximum="12"
+                                    TickFrequency=".25"
+                                    IsSnapToTickEnabled="True" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <TextBlock Text="{loc:Localized MapAutoZoomAnimation}"
+                                       Classes="fieldTitle" />
+                            <ToggleSwitch Grid.Column="1"
+                                          IsChecked="{Binding Settings.Source.Config.Map.AutoFocusAnimation}"
+                                          VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{loc:Localized MapCurrentRegion}" Classes="fieldTitle" />
+                            <TextBlock Text="{Binding Settings.Source.Config.Map.Location1, StringFormat={}{{{0}}}}"
+                                       Classes="fieldDescription" />
+                            <TextBlock Text="{Binding Settings.Source.Config.Map.Location2, StringFormat={}{{{0}}}}"
+                                       Classes="fieldDescription" />
+                            <Button Content="{loc:Localized MapSaveCurrentPosition}"
+                                    Command="{Binding Settings.Source.RegistMapPosition}"
+                                    Classes="mobileAction"
+                                    Margin="0,4,0,0" />
+                            <Button Content="{loc:Localized MapResetRegion}"
+                                    Command="{Binding Settings.Source.ResetMapPosition}"
+                                    Classes="mobileAction" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Kyoshin Monitor -->
+            <ScrollViewer IsVisible="{Binding Settings.IsKyoshinMonitorPage}"
+                          VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="12,8,12,28">
+                    <TextBlock Text="{loc:Localized KyoshinSourceServer}"
+                               Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{loc:Localized KyoshinSourceServer}"
+                                       Classes="fieldTitle" />
+                            <TextBlock Text="{loc:Localized KyoshinSourceServerDescription}"
+                                       Classes="fieldDescription" />
+                            <ComboBox ItemsSource="{x:Static desktopvm:SettingWindowViewModel.KyoshinMonitorModeNames}"
+                                      SelectedValue="{Binding Settings.Source.Config.KyoshinMonitor.ReceiveMode}"
+                                      SelectedValueBinding="{ReflectionBinding Key}"
+                                      DisplayMemberBinding="{ReflectionBinding Value}"
+                                      HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{loc:Localized ShakeDetection}"
+                               Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized ShakeAutoSwitch}"
+                                           Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized ShakeDetectionDescription}"
+                                           Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1"
+                                          IsChecked="{Binding Settings.Source.Config.KyoshinMonitor.SwitchAtShakeDetect}"
+                                          VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{loc:Localized ShakeZoomLevel}"
+                                       Classes="fieldTitle" />
+                            <ComboBox ItemsSource="{x:Static desktopvm:SettingWindowViewModel.KyoshinEventLevelNames}"
+                                      SelectedValue="{Binding Settings.Source.Config.KyoshinMonitor.EventNotificationLevel}"
+                                      SelectedValueBinding="{ReflectionBinding Key}"
+                                      DisplayMemberBinding="{ReflectionBinding Value}"
+                                      HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{loc:Localized ShakeDisplayMode}"
+                                       Classes="fieldTitle" />
+                            <TextBlock Text="{loc:Localized ShakeDisplayModeDescription}"
+                                       Classes="fieldDescription" />
+                            <ComboBox ItemsSource="{x:Static desktopvm:SettingWindowViewModel.ShakeDetectionDisplayModeNames}"
+                                      SelectedValue="{Binding Settings.Source.Config.KyoshinMonitor.ShakeDetectionDisplayMode}"
+                                      SelectedValueBinding="{ReflectionBinding Key}"
+                                      DisplayMemberBinding="{ReflectionBinding Value}"
+                                      HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{loc:Localized ShakeAnimation}"
+                                       Classes="fieldTitle" />
+                            <TextBlock Text="{loc:Localized ShakeAnimationDescription}"
+                                       Classes="fieldDescription" />
+                            <ComboBox ItemsSource="{x:Static desktopvm:SettingWindowViewModel.ShakeDetectionAnimationModeNames}"
+                                      SelectedValue="{Binding Settings.Source.Config.KyoshinMonitor.ShakeDetectionAnimationMode}"
+                                      SelectedValueBinding="{ReflectionBinding Key}"
+                                      DisplayMemberBinding="{ReflectionBinding Value}"
+                                      HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{loc:Localized KyoshinDataTiming}"
+                               Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:Localized KyoshinDataTimingHeader}"
+                                           Classes="fieldTitle" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding Settings.Source.Config.Timer.Offset, StringFormat={}{0} ms}"
+                                           Foreground="{DynamicResource SubForegroundColor}" />
+                            </Grid>
+                            <TextBlock Text="{loc:Localized KyoshinDataTimingDescription}"
+                                       Classes="fieldDescription" />
+                            <Slider Value="{Binding Settings.Source.Config.Timer.Offset}"
+                                    Maximum="5000"
+                                    Minimum="1000"
+                                    TickFrequency="10"
+                                    IsSnapToTickEnabled="True" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <TextBlock Text="{loc:Localized KyoshinAutoOffset}"
+                                       Classes="fieldTitle" />
+                            <ToggleSwitch Grid.Column="1"
+                                          IsChecked="{Binding Settings.Source.Config.Timer.AutoOffsetIncrement}"
+                                          VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{loc:Localized KyoshinFetchInterval}"
+                                               Classes="fieldTitle" />
+                                    <TextBlock Text="{loc:Localized KyoshinFetchIntervalDescription}"
+                                               Classes="fieldDescription" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding Settings.Source.Config.KyoshinMonitor.FetchFrequency, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=KyoshinSecondsFormat}"
+                                           Foreground="{DynamicResource SubForegroundColor}"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                            <Slider Value="{Binding Settings.Source.Config.KyoshinMonitor.FetchFrequency}"
+                                    Maximum="5"
+                                    Minimum="1"
+                                    TickFrequency="1"
+                                    IsSnapToTickEnabled="True" />
+                            <CheckBox Content="{loc:Localized KyoshinFetchEverySecondOnEew}"
+                                      IsChecked="{Binding Settings.Source.Config.KyoshinMonitor.ForcefetchOnEew}" />
+                            <CheckBox Content="{loc:Localized KyoshinFetchEverySecondOnShake}"
+                                      IsChecked="{Binding Settings.Source.Config.KyoshinMonitor.ForcefetchOnShakeDetect}" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{loc:Localized DisplaySettings}"
+                               Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized KyoshinColorSample}"
+                                           Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized KyoshinColorSampleDescription}"
+                                           Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1"
+                                          IsChecked="{Binding Settings.Source.Config.KyoshinMonitor.ShowColorSample}"
+                                          VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized MapShowInvalidPoints}"
+                                           Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized MapShowInvalidPointsDescription}"
+                                           Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1"
+                                          IsChecked="{Binding Settings.Source.Config.RawIntensityObject.ShowInvalidateIcon}"
+                                          VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:Localized MapHideBelowIntensity}"
+                                           Classes="fieldTitle" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding Settings.Source.Config.RawIntensityObject.MinShownIntensity, StringFormat={}{0:0.0}}"
+                                           Foreground="{DynamicResource SubForegroundColor}" />
+                            </Grid>
+                            <Slider Value="{Binding Settings.Source.Config.RawIntensityObject.MinShownIntensity}"
+                                    Minimum="-3"
+                                    Maximum="7"
+                                    TickFrequency="0.1"
+                                    IsSnapToTickEnabled="True" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Advanced desktop pages remain scrollable instead of being squeezed into phone width. -->
+            <ScrollViewer IsVisible="{Binding Settings.IsAdvancedControlVisible}"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto">
+                <ContentControl Content="{Binding Settings.SelectedControl}"
+                                Margin="8"
+                                MinWidth="0"
+                                HorizontalAlignment="Stretch" />
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

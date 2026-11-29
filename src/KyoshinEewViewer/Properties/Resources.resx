@@ -145,6 +145,7 @@
   <data name="MobileMap" xml:space="preserve"><value>地図</value></data>
   <data name="MobileSound" xml:space="preserve"><value>音声</value></data>
   <data name="MobileSettings" xml:space="preserve"><value>設定</value></data>
+  <data name="MobileSettingsAdvanced" xml:space="preserve"><value>詳細設定</value></data>
   <data name="MobileMapToggle" xml:space="preserve"><value>地図表示切替</value></data>
   <data name="MobileHomePosition" xml:space="preserve"><value>ホーム位置</value></data>
   <data name="MobileZoomIn" xml:space="preserve"><value>地図を拡大</value></data>
@@ -157,6 +158,7 @@
   <data name="MobileNotificationSettings" xml:space="preserve"><value>システム通知設定</value></data>
   <data name="MobileAboutTitle" xml:space="preserve"><value>モバイル版について</value></data>
   <data name="MobileAboutDescription" xml:space="preserve"><value>地震・津波・強震モニタ・雨雲レーダー・災危通報は共通エンジンで動作します。OSの省電力設定によってバックグラウンド受信が制限される場合があります。</value></data>
+  <data name="MobileOpenSoundFile" xml:space="preserve"><value>音声ファイルを選択</value></data>
   <data name="MobileBatterySettings" xml:space="preserve"><value>バッテリー最適化</value></data>
   <data name="MobileBatteryOptimized" xml:space="preserve"><value>無制限として設定済み</value></data>
   <data name="MobileBatteryRestricted" xml:space="preserve"><value>制限あり - タップして変更</value></data>
@@ -2483,11 +2485,25 @@ KyoshinEewViewer for ingen では、ワークフローのアクションとし�
   <data name="MobileVersionChecking" xml:space="preserve"><value>更新を確認しています...</value></data>
   <data name="MobileVersionCopied" xml:space="preserve"><value>バージョン情報をコピーしました</value></data>
   <data name="MobileVersionCopy" xml:space="preserve"><value>バージョン情報をコピー</value></data>
-  <data name="MobileVersionInstallationDescription" xml:space="preserve"><value>APK は公式 Releases から取得し、Android のインストーラーで更新してください。アプリ内の自動更新は行いません。</value></data>
+  <data name="MobileVersionInstallationDescription" xml:space="preserve"><value>ダウンロード後は Android のインストーラーで更新します。インストールの最終確認は Android が表示します。</value></data>
   <data name="MobileVersionInstallationTitle" xml:space="preserve"><value>インストールと更新</value></data>
   <data name="MobileVersionLatest" xml:space="preserve"><value>最新バージョンです</value></data>
   <data name="MobileVersionOpenReleases" xml:space="preserve"><value>GitHub Releases を開く</value></data>
-  <data name="MobileVersionSettingsDescription" xml:space="preserve"><value>バージョン確認、端末情報のコピー、公式 Releases を開く</value></data>
+  <data name="MobileVersionSettingsDescription" xml:space="preserve"><value>GitHub から APK 更新を確認・ダウンロードする</value></data>
   <data name="MobileVersionTitle" xml:space="preserve"><value>バージョン情報</value></data>
-  <data name="MobileVersionUpdateDescription" xml:space="preserve"><value>更新があるか確認し、正式な配布ページを開けます。</value></data>
+  <data name="MobileVersionUpdateDescription" xml:space="preserve"><value>GitHub Releases から新しい Android 版 APK を確認し、そのままダウンロードできます。</value></data>
+  <data name="MobileVersionDownload" xml:space="preserve"><value>APK をダウンロード</value></data>
+  <data name="MobileVersionInstall" xml:space="preserve"><value>インストーラーを開く</value></data>
+  <data name="MobileVersionDownloading" xml:space="preserve"><value>{0} の APK をダウンロードしています...</value></data>
+  <data name="MobileVersionDownloadFailed" xml:space="preserve"><value>APK をダウンロードできませんでした。ネットワークを確認して再試行してください。</value></data>
+  <data name="MobileVersionVerifying" xml:space="preserve"><value>ダウンロードした APK を検証しています...</value></data>
+  <data name="MobileVersionReadyToInstall" xml:space="preserve"><value>{0} の APK をダウンロードしました。インストーラーを開いて更新してください。</value></data>
+  <data name="MobileVersionInstallerOpened" xml:space="preserve"><value>Android のインストーラーを開きました。</value></data>
+  <data name="MobileVersionInstallPermission" xml:space="preserve"><value>このアプリからの APK インストールを許可してから、もう一度「インストーラーを開く」を押してください。</value></data>
+  <data name="MobileVersionInstallFileMissing" xml:space="preserve"><value>ダウンロードした APK が見つかりません。再ダウンロードしてください。</value></data>
+  <data name="MobileVersionInstallFailed" xml:space="preserve"><value>Android のインストーラーを開けませんでした。</value></data>
+  <data name="MobileVersionUpdateNotificationTitle" xml:space="preserve"><value>KEVi の更新があります</value></data>
+  <data name="MobileVersionUpdateNotificationMessage" xml:space="preserve"><value>{0} をアプリ内からダウンロードして更新できます。</value></data>
+  <data name="MobileVersionUpdateChannelName" xml:space="preserve"><value>アプリ更新</value></data>
+  <data name="MobileVersionUpdateChannelDescription" xml:space="preserve"><value>GitHub Releases で公開された新しい Android 版のお知らせ</value></data>
 </root>
