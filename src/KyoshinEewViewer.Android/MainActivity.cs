@@ -54,11 +54,11 @@ public class MainActivity : AvaloniaMainActivity
 				var packageInfo = context.PackageManager?.GetPackageInfo(
 					context.PackageName ?? string.Empty,
 					(PackageInfoFlags)0);
-				return packageInfo?.VersionName ?? "1.2.1";
+				return packageInfo?.VersionName ?? "1.2.2";
 			}
 			catch
 			{
-				return "1.2.1";
+				return "1.2.2";
 			}
 		}
 	}

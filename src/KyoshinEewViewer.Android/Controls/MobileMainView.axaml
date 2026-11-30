@@ -31,13 +31,14 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="4,5" />
-            <Setter Property="Margin" Value="4,3,4,2" />
-            <Setter Property="MinHeight" Value="54" />
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="Margin" Value="3,2" />
+            <Setter Property="Height" Value="58" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="CornerRadius" Value="10" />
         </Style>
         <Style Selector="Button.bottomNav:pointerover">
             <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
@@ -117,44 +118,79 @@
         <Border Grid.Row="1"
                 Background="{DynamicResource WarningBackgroundColor}"
                 BorderBrush="{DynamicResource WarningForegroundColor}"
-                BorderThickness="0,0,0,2"
+                BorderThickness="0,0,0,1"
+                Padding="10,8,10,9"
                 IsVisible="{Binding IsEewSummaryVisible}">
             <Button Classes="eewBanner" Click="OpenEew_Click">
-                <Grid RowDefinitions="Auto,Auto"
+                <Grid RowDefinitions="Auto,Auto,Auto"
                       ColumnDefinitions="Auto,*,Auto"
-                      RowSpacing="3"
-                      ColumnSpacing="8">
-                    <TextBlock Text="{Binding CurrentEewReportNumberText}"
-                               FontSize="16"
-                               FontWeight="Bold"
-                               Foreground="{DynamicResource WarningForegroundColor}"
-                               TextWrapping="Wrap"
-                               MaxWidth="180" />
-                    <TextBlock Grid.Column="1"
-                               Text="{Binding CurrentEewTypeTitle}"
-                               FontSize="11"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource WarningForegroundColor}"
-                               VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis" />
-                    <Border Grid.Column="2"
-                            Grid.RowSpan="2"
+                      RowSpacing="7"
+                      ColumnSpacing="10">
+                    <Border Grid.RowSpan="2"
+                            MinWidth="84"
+                            Padding="10,8"
                             Background="{DynamicResource WarningForegroundColor}"
-                            CornerRadius="6"
-                            Padding="8,3"
+                            CornerRadius="7"
                             VerticalAlignment="Center">
-                        <TextBlock Text="{Binding CurrentEewIntensityText}"
-                                   FontSize="12"
+                        <TextBlock Text="{Binding CurrentEewReportNumberText}"
+                                   FontSize="15"
                                    FontWeight="Bold"
-                                   Foreground="{DynamicResource MainBackgroundColor}" />
+                                   Foreground="{DynamicResource MainBackgroundColor}"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap" />
                     </Border>
-                    <TextBlock Grid.Row="1"
-                               Grid.Column="1"
-                               Text="{Binding CurrentEewPlaceText}"
-                               FontSize="14"
-                               FontWeight="Bold"
-                               TextTrimming="CharacterEllipsis"
-                               VerticalAlignment="Center" />
+
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding CurrentEewTypeTitle}"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource WarningForegroundColor}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding CurrentEewPlaceText}"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis"
+                                   MaxLines="1" />
+                    </StackPanel>
+
+                    <Border Grid.Column="2"
+                            MinWidth="66"
+                            Padding="9,5"
+                            Background="{DynamicResource WarningForegroundColor}"
+                            CornerRadius="7"
+                            VerticalAlignment="Center">
+                        <StackPanel Spacing="0" HorizontalAlignment="Center">
+                            <TextBlock Text="{loc:Localized EewMaximumIntensity}"
+                                       FontSize="9"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource MainBackgroundColor}"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding CurrentEewIntensityText}"
+                                       FontSize="17"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource MainBackgroundColor}"
+                                       HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+
+                    <Grid Grid.Row="2"
+                          Grid.ColumnSpan="3"
+                          ColumnDefinitions="*,Auto"
+                          ColumnSpacing="8">
+                        <TextBlock Text="{Binding CurrentEewOccurrenceText}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource WarningForegroundColor}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding CurrentEewSourceText}"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource WarningForegroundColor}"
+                                   TextAlignment="Right"
+                                   TextTrimming="CharacterEllipsis"
+                                   MaxWidth="130"
+                                   VerticalAlignment="Center" />
+                    </Grid>
                 </Grid>
             </Button>
         </Border>
@@ -357,35 +393,36 @@
         <Border Grid.Row="3"
                 Background="{DynamicResource TitleBackgroundColor}"
                 BorderBrush="{DynamicResource DockTitleBackgroundColor}"
-                BorderThickness="0,1,0,0">
+                BorderThickness="0,1,0,0"
+                Padding="6,2,6,0">
             <Grid ColumnDefinitions="*,*,*"
-                  MinHeight="60"
-                  Margin="8,2,8,4">
+                  ColumnSpacing="2"
+                  Height="62">
                 <Button Grid.Column="0"
                         Classes="bottomNav"
                         Classes.active="{Binding IsFeaturesTabActive}"
                         Command="{Binding OpenDashboardCommand}">
-                    <StackPanel Spacing="2" HorizontalAlignment="Center">
-                        <TextBlock Classes="icon" Text="&#xf00a;" FontSize="18" HorizontalAlignment="Center" />
-                        <TextBlock Text="{loc:Localized MobileFeatures}" FontSize="10" HorizontalAlignment="Center" />
+                    <StackPanel Spacing="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Classes="icon" Text="&#xf00a;" FontSize="19" HorizontalAlignment="Center" />
+                        <TextBlock Text="{loc:Localized MobileFeatures}" FontSize="11" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Button>
                 <Button Grid.Column="1"
                         Classes="bottomNav"
                         Classes.active="{Binding IsMapTabActive}"
                         Command="{Binding ShowMapCommand}">
-                    <StackPanel Spacing="2" HorizontalAlignment="Center">
-                        <TextBlock Classes="icon" Text="&#xf279;" FontSize="18" HorizontalAlignment="Center" />
-                        <TextBlock Text="{loc:Localized MobileMap}" FontSize="10" HorizontalAlignment="Center" />
+                    <StackPanel Spacing="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Classes="icon" Text="&#xf279;" FontSize="19" HorizontalAlignment="Center" />
+                        <TextBlock Text="{loc:Localized MobileMap}" FontSize="11" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Button>
                 <Button Grid.Column="2"
                         Classes="bottomNav"
                         Classes.active="{Binding IsSettingsTabActive}"
                         Command="{Binding ToggleSettingsCommand}">
-                    <StackPanel Spacing="2" HorizontalAlignment="Center">
-                        <TextBlock Classes="icon" Text="&#xf013;" FontSize="18" HorizontalAlignment="Center" />
-                        <TextBlock Text="{loc:Localized MobileSettings}" FontSize="10" HorizontalAlignment="Center" />
+                    <StackPanel Spacing="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Classes="icon" Text="&#xf013;" FontSize="19" HorizontalAlignment="Center" />
+                        <TextBlock Text="{loc:Localized MobileSettings}" FontSize="11" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Button>
             </Grid>

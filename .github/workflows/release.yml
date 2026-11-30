@@ -126,32 +126,42 @@ jobs:
         if [[ "$TAG_NAME" != *.*.* ]]; then
           APP_VERSION="0.1.1"
         fi
-        VERSION_CODE="${GITHUB_RUN_NUMBER}"
-        SIGNING_ARGS=()
-        if [[ -n "$ANDROID_KEYSTORE_BASE64" && -n "$ANDROID_KEYSTORE_PASSWORD" &&
-              -n "$ANDROID_KEY_ALIAS" && -n "$ANDROID_KEY_PASSWORD" ]]; then
-          KEYSTORE_PATH="$RUNNER_TEMP/kevi-release.keystore"
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
-          SIGNING_ARGS+=(
-            "-p:AndroidSigningKeyStore=$KEYSTORE_PATH"
-            "-p:AndroidSigningStorePass=$ANDROID_KEYSTORE_PASSWORD"
-            "-p:AndroidSigningKeyAlias=$ANDROID_KEY_ALIAS"
-            "-p:AndroidSigningKeyPass=$ANDROID_KEY_PASSWORD"
-          )
-          echo "Using the configured permanent Android release signing key."
-        else
-          echo "::warning::Android signing secrets are not configured; this APK uses the debug key and cannot replace a differently signed installation."
+        if [[ ! "$APP_VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+          echo "Android release tag must use MAJOR.MINOR.PATCH." >&2
+          exit 1
         fi
+        if [[ -z "$ANDROID_KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" ||
+              -z "$ANDROID_KEY_ALIAS" || -z "$ANDROID_KEY_PASSWORD" ]]; then
+          echo "::error::All four Android signing secrets are required for release builds."
+          exit 1
+        fi
+
+        MAJOR="${BASH_REMATCH[1]}"
+        MINOR="${BASH_REMATCH[2]}"
+        PATCH="${BASH_REMATCH[3]}"
+        VERSION_CODE=$((10#$MAJOR * 10000 + 10#$MINOR * 100 + 10#$PATCH))
+        if (( VERSION_CODE < 1 || VERSION_CODE > 2100000000 )); then
+          echo "Computed Android versionCode is outside the supported range: $VERSION_CODE" >&2
+          exit 1
+        fi
+
+        KEYSTORE_PATH="$RUNNER_TEMP/kevi-release.keystore"
+        printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+        trap 'rm -f "$KEYSTORE_PATH"' EXIT
 
         dotnet publish src/KyoshinEewViewer.Android/KyoshinEewViewer.Android.csproj \
           -c Release \
           -f net10.0-android \
           -r "${{ matrix.runtime }}" \
           -p:AndroidPackageFormat=apk \
+          -p:AndroidKeyStore=True \
           -p:ApplicationDisplayVersion="$APP_VERSION" \
           -p:ApplicationVersion="$VERSION_CODE" \
           -p:AndroidUseApkSigner=true \
-          "${SIGNING_ARGS[@]}" \
+          -p:AndroidSigningKeyStore="$KEYSTORE_PATH" \
+          -p:AndroidSigningStorePass="$ANDROID_KEYSTORE_PASSWORD" \
+          -p:AndroidSigningKeyAlias="$ANDROID_KEY_ALIAS" \
+          -p:AndroidSigningKeyPass="$ANDROID_KEY_PASSWORD" \
           -o out
 
         APK_PATH="$(find out -type f -name '*-Signed.apk' -print -quit)"
@@ -162,6 +172,46 @@ jobs:
           echo "Android publish did not produce an APK." >&2
           exit 1
         fi
+
+        SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+        if [[ -z "$SDK_ROOT" ]]; then
+          echo "Android SDK location is unavailable." >&2
+          exit 1
+        fi
+        AAPT2="$(find "$SDK_ROOT/build-tools" -type f -name aapt2 -print | sort -V | tail -n 1)"
+        APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner -print | sort -V | tail -n 1)"
+        if [[ -z "$AAPT2" || -z "$APKSIGNER" ]]; then
+          echo "Android build-tools are missing aapt2 or apksigner." >&2
+          exit 1
+        fi
+
+        BADGING="$("$AAPT2" dump badging "$APK_PATH")"
+        echo "$BADGING" | grep -E '^(package|sdkVersion|targetSdkVersion|native-code):'
+        PKG_LINE="$(echo "$BADGING" | grep '^package:' | head -n 1)"
+        [[ "$PKG_LINE" == *"name='net.ingen084.kyoshineewviewer'"* ]]
+        [[ "$PKG_LINE" == *"versionCode='$VERSION_CODE'"* ]]
+        [[ "$PKG_LINE" == *"versionName='$APP_VERSION'"* ]]
+        if [[ "${{ matrix.runtime }}" == "android-arm64" ]]; then
+          echo "$BADGING" | grep -q "native-code: 'arm64-v8a'"
+        else
+          echo "$BADGING" | grep -q "native-code: 'x86_64'"
+        fi
+
+        set +e
+        "$APKSIGNER" verify --verbose --print-certs "$APK_PATH" | tee apksigner.log
+        APKSIGNER_STATUS=${PIPESTATUS[0]}
+        set -e
+        if (( APKSIGNER_STATUS != 0 )); then
+          echo "Release APK signature verification failed." >&2
+          exit 1
+        fi
+        if grep -q 'CN=Android Debug' apksigner.log; then
+          echo "Release APK was signed with the Android debug key." >&2
+          exit 1
+        fi
+        grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' apksigner.log
+        grep -q 'Verified using v3 scheme (APK Signature Scheme v3): true' apksigner.log
+
         mkdir -p release-assets
         cp "$APK_PATH" "release-assets/KEVi-${TAG_NAME}-${{ matrix.runtime }}.apk"
 
@@ -181,6 +231,11 @@ jobs:
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
     steps:
+    - uses: actions/setup-java@b36c23c0d998641eff861008f374ee103c25ac73 # v4.4.0
+      with:
+        distribution: temurin
+        java-version: '17'
+
     - uses: FranzDiebold/github-env-vars-action@e8118971bd6b60524ae66a2d870bc83088e3a3c9 # v2.9.0
 
     - name: Download all release assets
@@ -190,10 +245,69 @@ jobs:
         path: release-assets
         merge-multiple: true
 
+    - name: Verify downloaded Android assets
+      shell: bash
+      run: |
+        TAG_NAME="${CI_ACTION_REF_NAME}"
+        APP_VERSION="${TAG_NAME%%-*}"
+        if [[ ! "$APP_VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+          echo "Android release tag must use MAJOR.MINOR.PATCH." >&2
+          exit 1
+        fi
+        VERSION_CODE=$((10#${BASH_REMATCH[1]} * 10000 + 10#${BASH_REMATCH[2]} * 100 + 10#${BASH_REMATCH[3]}))
+        SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+        if [[ -z "$SDK_ROOT" ]]; then
+          echo "Android SDK location is unavailable." >&2
+          exit 1
+        fi
+        AAPT2="$(find "$SDK_ROOT/build-tools" -type f -name aapt2 -print | sort -V | tail -n 1)"
+        APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner -print | sort -V | tail -n 1)"
+        if [[ -z "$AAPT2" || -z "$APKSIGNER" ]]; then
+          echo "Android build-tools are missing aapt2 or apksigner." >&2
+          exit 1
+        fi
+
+        for RUNTIME in android-arm64 android-x64; do
+          APK_PATH="release-assets/KEVi-${TAG_NAME}-${RUNTIME}.apk"
+          test -f "$APK_PATH"
+          BADGING="$("$AAPT2" dump badging "$APK_PATH")"
+          PKG_LINE="$(echo "$BADGING" | grep '^package:' | head -n 1)"
+          [[ "$PKG_LINE" == *"name='net.ingen084.kyoshineewviewer'"* ]]
+          [[ "$PKG_LINE" == *"versionCode='$VERSION_CODE'"* ]]
+          [[ "$PKG_LINE" == *"versionName='$APP_VERSION'"* ]]
+          if [[ "$RUNTIME" == "android-arm64" ]]; then
+            echo "$BADGING" | grep -q "native-code: 'arm64-v8a'"
+          else
+            echo "$BADGING" | grep -q "native-code: 'x86_64'"
+          fi
+          set +e
+          "$APKSIGNER" verify --verbose --print-certs "$APK_PATH" > "apksigner-${RUNTIME}.log"
+          APKSIGNER_STATUS=$?
+          set -e
+          if (( APKSIGNER_STATUS != 0 )); then
+            echo "Signature verification failed for $APK_PATH." >&2
+            exit 1
+          fi
+          ! grep -q 'CN=Android Debug' "apksigner-${RUNTIME}.log"
+          grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' "apksigner-${RUNTIME}.log"
+          grep -q 'Verified using v3 scheme (APK Signature Scheme v3): true' "apksigner-${RUNTIME}.log"
+        done
+
     - name: Create Release
       uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
       with:
         files: release-assets/*
         name: v${{ env.CI_ACTION_REF_NAME }}
+        body: |
+          Android 1.2.2
+
+          - 紧急地震速报顶部警报条现在显示“第 N 报”或“第 N 报 / 最终报”，并突出警报类型、震源、最大震度和发生时间。
+          - 设置首页、设置分类页与手机底部导航重新排版，适配安全区和竖屏操作；底部一级导航不再包含声音入口。
+          - Android 端可从 GitHub Releases 自动检查更新、按 ABI 下载对应 APK，并通过系统安装器覆盖升级。
+          - APK 下载为流式传输，不设置下载总时长、失败次数上限、退避策略或下载熔断。
+
+          从 1.2.1 首次升级说明：1.2.1 使用调试签名，本版改用固定发行签名。首次从 1.2.1 升级需要卸载旧版一次，再安装本版 APK；从 1.2.2 起的后续版本可直接覆盖更新。
+
+          本程序非官方版本，不作为官方地震预警的替代，不得用于生命安全决策。
         draft: false
         prerelease: false

@@ -179,7 +179,10 @@ public partial class MobileSettingsViewModel : ObservableObject
 
 	private void AddPage(ISettingPage page)
 	{
-		if (page is BasicSettingPage<UpdatePage> or BasicSettingPage<MultiWindowPage> or BasicSettingPage<DebugMenuPage> ||
+		if (page is BasicSettingPage<UpdatePage> or BasicSettingPage<MultiWindowPage> ||
+#if !DEBUG
+			page is BasicSettingPage<DebugMenuPage> ||
+#endif
 			page is FeedbackSettingPage)
 			return;
 

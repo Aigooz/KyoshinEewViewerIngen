@@ -1,7 +1,7 @@
 # KEVi Android 版
 
 Android 版复用桌面端的 Avalonia 界面和共享业务层，包名为
-`net.ingen084.kyoshineewviewer`。当前版本为 `1.2.1`（本地 versionCode 4），
+`net.ingen084.kyoshineewviewer`。当前版本为 `1.2.2`（versionCode 10202），
 最低支持 Android 6.0（API 23），目标 API 36。
 
 ## 功能范围
@@ -50,21 +50,22 @@ Token 写入 APK，运行时随包分发的令牌无法保密。
 
 ## 发布签名
 
-Release 工作流支持以下四个 GitHub Actions Secrets：
+Release 工作流要求以下四个 GitHub Actions Secrets 全部存在：
 
 - `ANDROID_KEYSTORE_BASE64`
 - `ANDROID_KEYSTORE_PASSWORD`
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
 
-四个值都配置后，工作流使用固定发行密钥签名。后续 APK 必须继续使用同一个
-密钥，Android 才允许覆盖安装并保留应用数据。未配置 Secrets 时，工作流会生成
-调试签名的 APK 并给出警告；调试签名和发行签名互不兼容，切换签名时首次必须
-卸载旧版或手动重装一次。
+四个值任一缺失时工作流直接失败，不会回退到调试签名。后续 APK 必须继续使用
+同一个发行密钥，Android 才允许覆盖安装并保留应用数据。早期 `1.2.1` Release
+曾使用调试签名，切换到固定发行签名时需要卸载旧版并安装一次新 APK。
 
-标签需匹配 `*.*.*`，例如 `1.2.1`。工作流使用标签解析 `versionName`，使用
-GitHub Actions run number 设置 `versionCode`，将 `draft: false` 的 Release
-连同桌面端和 Android APK 一起发布。
+标签需匹配 `MAJOR.MINOR.PATCH`，例如 `1.2.2`。工作流使用标签解析
+`versionName`，并按 `MAJOR * 10000 + MINOR * 100 + PATCH` 生成确定性的
+`versionCode`（`1.2.2` 对应 `10202`），然后将 `draft: false` 的 Release
+连同桌面端和 Android APK 一起发布。构建前后都会校验包名、版本号、ABI
+以及 APK Signature Scheme v2/v3；调试签名会被拒绝。
 
 ## 构建
 
@@ -100,9 +101,11 @@ adb install -r out\android-arm64\*-Signed.apk
 
 ## 已验证
 
-- 当前 1.2.1 Debug x64 构建在 Android 15（API 35）x86_64 模拟器上冷启动成功。
-- 手机设置首页、功能设置、通知、声音、地图和高级设置均按 1080 x 2340
-  竖屏宽度复查；功能系列图标、津波设置文字和底部导航未发现错位。
+- 当前 1.2.2 x64 构建在 Android 15（API 35）x86_64 模拟器上完成构建和运行复查。
+- 实时 EEW 顶部警报条已在模拟器中验证 `第03報` 到 `第04報・最終` 的更新，
+  同时保留地震波传播图和最大震度显示。
+- 手机设置首页、功能设置、通知、声音、地图和高级设置按 1080 x 2340
+  竖屏宽度检查；设置页采用可滚动分组卡和统一的开关行。
 - 底部一级导航仅包含“功能 / 地图 / 设置”，系统手势安全区和页面标题不重叠。
 - 全量共享业务层测试 526 项通过。
 - 更新检查、ABI 资产选择、流式下载、无超时配置和安装器入口已完成代码路径审查。
@@ -114,11 +117,11 @@ adb install -r out\android-arm64\*-Signed.apk
 
 - 更新检查不携带访问令牌。发布仓库和对应 Release 必须保持公开，否则匿名 GitHub
   API 请求会返回 404。
-- 必须在 GitHub Actions 中配置固定发行签名。当前本地模拟器包使用调试签名，
-  不能与未来的发行签名 APK 直接覆盖安装。
+- 必须在 GitHub Actions 中配置固定发行签名。早期调试签名 APK 不能与发行签名
+  APK 直接覆盖安装，首次切换需要卸载重装。
 - ARM64 包可以构建，但当前没有 ARM64 真机可做运行时实测；启动时间、音频和
   厂商后台策略仍需真机复验。
-- 共享桌面系列控件保留其最小显示尺寸。高级设置页已禁用横向滚动并适配手机
-  宽度，后续新增的桌面控件仍应逐个做窄屏复查。
+- 共享桌面系列控件保留其最小显示尺寸。高级设置中的桌面控件允许横向滚动，
+  后续新增控件仍应逐个做窄屏复查。
 - 如果系统回收应用进程后重建前台服务，本次版本不会伪称监测引擎已经恢复；
   进程级监测仍需重新启动应用或由系统限制解除后复测。

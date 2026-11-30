@@ -77,6 +77,7 @@ public partial class MobileMainViewModel : ViewModelBase
 	private MobileSettingsViewModel? _settings;
 	private MobileSubWindowsService? _mobileSubWindowsService;
 	private IDisposable? _eewSubscription;
+	private bool _isFollowKyoshinMonitorEew = true;
 	private Eew? _currentEew;
 
 	public MainViewModel Main { get; }
@@ -286,7 +287,7 @@ public partial class MobileMainViewModel : ViewModelBase
 
 		if (main.SeriesController.EnabledSeries.OfType<KyoshinMonitorSeries>().FirstOrDefault() is { } kyoshinMonitor)
 		{
-			_currentEew = SelectPrimaryEew(kyoshinMonitor.DisplayEews);
+			_currentEew = SelectCurrentEew(kyoshinMonitor.DisplayEews);
 			_eewSubscription = kyoshinMonitor.ObservePropertyChanged(x => x.DisplayEews)
 				.Subscribe(OnDisplayEewsChanged);
 			NotifyCurrentEewChanged();
@@ -976,7 +977,9 @@ public partial class MobileMainViewModel : ViewModelBase
 
 	private void OnDisplayEewsChanged(Eew[] eews)
 	{
-		var latest = SelectPrimaryEew(eews);
+		if (!_isFollowKyoshinMonitorEew)
+			return;
+		var latest = SelectCurrentEew(eews);
 		if (!Dispatcher.UIThread.CheckAccess())
 		{
 			Dispatcher.UIThread.Post(() => SetCurrentEew(latest));
@@ -989,6 +992,12 @@ public partial class MobileMainViewModel : ViewModelBase
 	{
 		_currentEew = eew;
 		NotifyCurrentEewChanged();
+	}
+
+	public void SetCurrentEew(Eew? eew, bool followKyoshinMonitor)
+	{
+		_isFollowKyoshinMonitorEew = followKyoshinMonitor;
+		SetCurrentEew(eew);
 	}
 
 	private void NotifyCurrentEewChanged()
@@ -1004,6 +1013,19 @@ public partial class MobileMainViewModel : ViewModelBase
 		OnPropertyChanged(nameof(CurrentEewIntensityText));
 		OnPropertyChanged(nameof(CurrentEewOccurrenceText));
 		OnPropertyChanged(nameof(CurrentEewSourceText));
+	}
+
+	private static Eew? SelectCurrentEew(Eew[] eews)
+	{
+		var latest = SelectPrimaryEew(eews);
+		if (latest == null)
+			return null;
+		return eews
+			.Where(eew => !eew.IsCancelled &&
+				string.Equals(eew.Id, latest.Id, StringComparison.Ordinal))
+			.OrderByDescending(eew => eew.SerialNo)
+			.ThenByDescending(eew => eew.ReceiveTime)
+			.FirstOrDefault() ?? latest;
 	}
 
 	private static Eew? SelectPrimaryEew(Eew[] eews)
