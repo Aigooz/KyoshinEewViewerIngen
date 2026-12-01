@@ -70,6 +70,15 @@ public partial class MobileSettingsViewModel : ObservableObject
 	[ObservableProperty]
 	public partial MobileSettingsPageKind CurrentPage { get; set; }
 
+	[ObservableProperty]
+	public partial string? MarkdownHeading { get; set; }
+
+	[ObservableProperty]
+	public partial string? MarkdownContent { get; set; }
+
+	[ObservableProperty]
+	public partial string? MarkdownSource { get; set; }
+
 	public bool IsPageOpen => CurrentPage != MobileSettingsPageKind.None;
 	public bool IsGeneralPage => CurrentPage == MobileSettingsPageKind.General;
 	public bool IsFeaturesPage => CurrentPage == MobileSettingsPageKind.Features;
@@ -78,10 +87,11 @@ public partial class MobileSettingsViewModel : ObservableObject
 	public bool IsMapPage => CurrentPage == MobileSettingsPageKind.Map;
 	public bool IsKyoshinMonitorPage => CurrentPage == MobileSettingsPageKind.KyoshinMonitor;
 	public bool IsAdvancedPage => CurrentPage == MobileSettingsPageKind.Advanced;
+	public bool IsMarkdownPage => MarkdownContent != null || MarkdownSource != null;
 	public bool IsAdvancedListVisible =>
 		CurrentPage == MobileSettingsPageKind.Advanced && SelectedEntry == null;
 	public bool IsAdvancedControlVisible =>
-		CurrentPage == MobileSettingsPageKind.Advanced && SelectedEntry != null;
+		CurrentPage == MobileSettingsPageKind.Advanced && SelectedEntry != null && !IsMarkdownPage;
 	public bool IsSettingsRoot => CurrentPage == MobileSettingsPageKind.None;
 	public bool HasAdvancedEntries => Entries.Count > 0;
 
@@ -98,12 +108,13 @@ public partial class MobileSettingsViewModel : ObservableObject
 
 	partial void OnSelectedEntryChanged(MobileSettingEntry? value)
 	{
+		UpdateMarkdownPage(value);
 		if (value != null)
 		{
 			if (CurrentPage != MobileSettingsPageKind.Advanced)
 				CurrentPage = MobileSettingsPageKind.Advanced;
 			value.DisplayControl.DataContext = Source;
-			SelectedControl = value.DisplayControl;
+			SelectedControl = IsMarkdownPage ? null : value.DisplayControl;
 			PageTitle = value.Title;
 		}
 		else
@@ -131,6 +142,7 @@ public partial class MobileSettingsViewModel : ObservableObject
 			nameof(IsMapPage),
 			nameof(IsKyoshinMonitorPage),
 			nameof(IsAdvancedPage),
+			nameof(IsMarkdownPage),
 			nameof(IsAdvancedListVisible),
 			nameof(IsAdvancedControlVisible),
 			nameof(IsSettingsRoot),
@@ -200,11 +212,33 @@ public partial class MobileSettingsViewModel : ObservableObject
 	private void OnLanguageChanged(object? sender, EventArgs e)
 	{
 		if (SelectedEntry != null)
+		{
+			UpdateMarkdownPage(SelectedEntry);
 			PageTitle = SelectedEntry.Title;
+		}
 		else if (CurrentPage != MobileSettingsPageKind.None)
 			PageTitle = GetPageTitle(CurrentPage);
 		else
 			PageTitle = LocalizedExtension.Get("MobileSettings");
+	}
+
+	private void UpdateMarkdownPage(MobileSettingEntry? entry)
+	{
+		var page = entry?.Page;
+		MarkdownHeading = page switch
+		{
+			BasicSettingPage<AboutPage> => "KyoshinEewViewer for ingen",
+			BasicSettingPage<LicencePage> => "LICENCE",
+			_ => null,
+		};
+		MarkdownContent = page is BasicSettingPage<AboutPage>
+			? LocalizedExtension.Get("AboutMarkdown")
+			: null;
+		MarkdownSource = page is BasicSettingPage<LicencePage>
+			? "avares://KyoshinEewViewer/Assets/Licenses.md"
+			: null;
+		OnPropertyChanged(nameof(IsMarkdownPage));
+		OnPropertyChanged(nameof(IsAdvancedControlVisible));
 	}
 
 	private static bool IsHandledByMobilePage(ISettingPage page)

@@ -1,7 +1,7 @@
 # KEVi Android 版
 
 Android 版复用桌面端的 Avalonia 界面和共享业务层，包名为
-`net.ingen084.kyoshineewviewer`。当前版本为 `1.2.2`（versionCode 10202），
+`net.ingen084.kyoshineewviewer`。当前版本为 `1.2.3`（versionCode 10203），
 最低支持 Android 6.0（API 23），目标 API 36。
 
 ## 功能范围
@@ -61,9 +61,9 @@ Release 工作流要求以下四个 GitHub Actions Secrets 全部存在：
 同一个发行密钥，Android 才允许覆盖安装并保留应用数据。早期 `1.2.1` Release
 曾使用调试签名，切换到固定发行签名时需要卸载旧版并安装一次新 APK。
 
-标签需匹配 `MAJOR.MINOR.PATCH`，例如 `1.2.2`。工作流使用标签解析
+标签需匹配 `MAJOR.MINOR.PATCH`，例如 `1.2.3`。工作流使用标签解析
 `versionName`，并按 `MAJOR * 10000 + MINOR * 100 + PATCH` 生成确定性的
-`versionCode`（`1.2.2` 对应 `10202`），然后将 `draft: false` 的 Release
+`versionCode`（`1.2.3` 对应 `10203`），然后将 `draft: false` 的 Release
 连同桌面端和 Android APK 一起发布。构建前后都会校验包名、版本号、ABI
 以及 APK Signature Scheme v2/v3；调试签名会被拒绝。
 
@@ -101,11 +101,12 @@ adb install -r out\android-arm64\*-Signed.apk
 
 ## 已验证
 
-- 当前 1.2.2 x64 构建在 Android 15（API 35）x86_64 模拟器上完成构建和运行复查。
+- 当前 1.2.3 x64 构建在 Android 15（API 35）x86_64 模拟器上完成构建和运行复查。
 - 实时 EEW 顶部警报条已在模拟器中验证 `第03報` 到 `第04報・最終` 的更新，
   同时保留地震波传播图和最大震度显示。
 - 手机设置首页、功能设置、通知、声音、地图和高级设置按 1080 x 2340
   竖屏宽度检查；设置页采用可滚动分组卡和统一的开关行。
+- “关于此应用”和“许可证”使用手机宽度阅读布局，长句自动换行且无右侧裁切。
 - 底部一级导航仅包含“功能 / 地图 / 设置”，系统手势安全区和页面标题不重叠。
 - 全量共享业务层测试 526 项通过。
 - 更新检查、ABI 资产选择、流式下载、无超时配置和安装器入口已完成代码路径审查。

@@ -4,6 +4,8 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:app="using:KyoshinEewViewer"
              xmlns:core="using:KyoshinEewViewer.Core"
+             xmlns:control="using:KyoshinEewViewer.Controls"
+             xmlns:md="using:LiveMarkdown.Avalonia"
              xmlns:vm="using:KyoshinEewViewer.Android.ViewModels"
              xmlns:desktopvm="using:KyoshinEewViewer.ViewModels"
              xmlns:loc="using:KyoshinEewViewer.Localization"
@@ -58,6 +60,14 @@
         <Style Selector="TextBlock.fieldDescription">
             <Setter Property="FontSize" Value="11" />
             <Setter Property="Foreground" Value="{DynamicResource SubForegroundColor}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="control|MarkdownViewer">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="control|MarkdownViewer md|MarkdownTextBlock">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
         <Style Selector="Button.mobileAction">
@@ -1115,6 +1125,28 @@
                                     TickFrequency="0.1"
                                     IsSnapToTickEnabled="True" />
                         </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Markdown settings use a phone-width reading column instead of desktop horizontal scrolling. -->
+            <ScrollViewer IsVisible="{Binding Settings.IsMarkdownPage}"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalContentAlignment="Stretch">
+                <StackPanel Margin="10,6,10,24"
+                            HorizontalAlignment="Stretch"
+                            Spacing="6">
+                    <TextBlock Text="{Binding Settings.MarkdownHeading}"
+                               FontSize="22"
+                               FontWeight="SemiBold"
+                               TextWrapping="Wrap"
+                               Margin="4,6,4,4" />
+                    <Border Classes="settingsCard">
+                        <control:MarkdownViewer Margin="2"
+                                                HorizontalAlignment="Stretch"
+                                                Markdown="{Binding Settings.MarkdownContent}"
+                                                Source="{Binding Settings.MarkdownSource}" />
                     </Border>
                 </StackPanel>
             </ScrollViewer>
