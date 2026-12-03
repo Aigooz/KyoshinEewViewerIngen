@@ -90,7 +90,16 @@
                 BorderBrush="{DynamicResource DockTitleBackgroundColor}"
                 BorderThickness="0,0,0,1"
                 Padding="8,6">
-            <Grid ColumnDefinitions="*,Auto,*">
+            <Grid ColumnDefinitions="44,*,44">
+                <Button Grid.Column="0"
+                        Classes="mobileToolButton"
+                        HorizontalAlignment="Center"
+                        IsVisible="{Binding IsEarthquakeDetailVisible}"
+                        Click="CloseSeriesDetail_Click"
+                        AutomationProperties.Name="{loc:Localized TemplateEditorBack}"
+                        ToolTip.Tip="{loc:Localized TemplateEditorBack}">
+                    <TextBlock Classes="icon" Text="&#xf060;" FontSize="17" />
+                </Button>
                 <StackPanel Grid.Column="1"
                             Orientation="Horizontal"
                             Spacing="7"
@@ -198,6 +207,7 @@
         <!-- The MapControl stays owned by the shared desktop ViewModel and backs the mobile shell -->
         <Panel Grid.Row="2" Background="{DynamicResource MainBackgroundColor}">
             <Grid>
+                <Panel IsVisible="{Binding IsMapWorkspaceVisible}">
                 <cc:MapControl Name="Map"
                                MinZoom="3"
                                MaxNavigateZoom="{Binding Main.MaxMapNavigateZoom}"
@@ -240,7 +250,7 @@
                 </Border>
 
                 <!-- Series details use a phone-sized sheet over the live map. -->
-                <Border IsVisible="{Binding IsSeriesDetailOpen}"
+                <Border IsVisible="{Binding IsSeriesDetailSheetVisible}"
                         Margin="{Binding SeriesDetailMargin}"
                         Background="{DynamicResource MainBackgroundColor}"
                         BorderBrush="{DynamicResource DockTitleBackgroundColor}"
@@ -270,6 +280,7 @@
                             </Grid>
                         </Border>
                         <ScrollViewer Grid.Row="1"
+                                      IsVisible="{Binding !IsEarthquakeSeries}"
                                       HorizontalScrollBarVisibility="Auto"
                                       VerticalScrollBarVisibility="Auto"
                                       Background="{DynamicResource MainBackgroundColor}">
@@ -279,12 +290,12 @@
                         </ScrollViewer>
                     </Grid>
                 </Border>
-
                 <!-- Map overlay status and controls -->
                 <StackPanel HorizontalAlignment="Right"
                             VerticalAlignment="Top"
                             Margin="0,10,10,0"
-                            Spacing="8">
+                            Spacing="8"
+                            IsVisible="{Binding IsMapOverlayVisible}">
                     <Button Classes="mobileToolButton"
                             Background="{DynamicResource DockBackgroundColor}"
                             Click="ZoomIn_Click"
@@ -333,7 +344,7 @@
                         BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
                         BorderThickness="1"
                         CornerRadius="8"
-                        IsVisible="{Binding IsVolumePanelOpen}">
+                        IsVisible="{Binding IsVolumePanelVisible}">
                     <Grid RowDefinitions="Auto,Auto"
                           ColumnDefinitions="36,*,Auto"
                           ColumnSpacing="6"
@@ -371,7 +382,7 @@
                         Padding="10,7"
                         CornerRadius="6"
                         Background="{DynamicResource DockBackgroundColor}"
-                        IsVisible="{Binding SelectedSeries.Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                        IsVisible="{Binding IsSeriesDescriptionVisible}"
                         Command="{Binding ToggleSeriesDetailCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBlock Classes="icon"
@@ -386,6 +397,14 @@
                                    MaxLines="2" />
                     </StackPanel>
                 </Button>
+                </Panel>
+
+                <!-- Phone content owns the top visual layer. Map-only controls
+                     must never render over a series workspace. -->
+                <Panel IsVisible="{Binding IsEarthquakeDetailVisible}">
+                    <controls:MobileEarthquakeView
+                        DataContext="{Binding SelectedSeries.Series}" />
+                </Panel>
             </Grid>
         </Panel>
 

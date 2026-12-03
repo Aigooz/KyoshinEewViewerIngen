@@ -1,0 +1,602 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:KyoshinEewViewer.CustomControl;assembly=KyoshinEewViewer.CustomControl"
+             xmlns:models="clr-namespace:KyoshinEewViewer.Series.Earthquake.Models;assembly=KyoshinEewViewer"
+             xmlns:earthquake="clr-namespace:KyoshinEewViewer.Series.Earthquake;assembly=KyoshinEewViewer"
+             xmlns:conv="clr-namespace:KyoshinEewViewer.Series.Earthquake.Converters;assembly=KyoshinEewViewer"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             mc:Ignorable="d"
+             x:Class="KyoshinEewViewer.Android.Controls.MobileEarthquakeView"
+             x:DataType="earthquake:EarthquakeSeries"
+             x:CompileBindings="False"
+             MinWidth="0"
+             MinHeight="0"
+             Background="{DynamicResource MainBackgroundColor}"
+             Foreground="{DynamicResource MainForegroundColor}">
+    <UserControl.Resources>
+        <conv:HistoricalDateConverter x:Key="HistoricalDate" />
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="TextBlock.icon">
+            <Setter Property="FontFamily" Value="{DynamicResource IconFont}" />
+        </Style>
+        <Style Selector="Button.mobileSection">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.mobileSection.active">
+            <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
+            <Setter Property="Foreground" Value="{DynamicResource EmphasisForegroundColor}" />
+        </Style>
+        <Style Selector="Button.mobileSource">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Height" Value="46" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.mobileSource.active">
+            <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
+            <Setter Property="Foreground" Value="{DynamicResource EmphasisForegroundColor}" />
+        </Style>
+        <Style Selector="Button.mobileAction">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="46" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.mobileRange">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="46" />
+            <Setter Property="Padding" Value="6,0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.earthquakeRow">
+            <Setter Property="MinHeight" Value="76" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.earthquakeRow:pointerover">
+            <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
+        </Style>
+        <Style Selector="Button.earthquakeRow:pressed">
+            <Setter Property="Background" Value="{DynamicResource DockBackgroundColor}" />
+        </Style>
+        <Style Selector="CalendarDatePicker.mobileDate">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Height" Value="46" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ComboBox.mobileFilter">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Height" Value="46" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+        </Style>
+        <Style Selector="TreeViewItem">
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="IsExpanded" Value="True" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <Border Background="{DynamicResource TitleBackgroundColor}"
+                BorderBrush="{DynamicResource DockTitleBackgroundColor}"
+                BorderThickness="0,0,0,1"
+                Padding="10,4">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                <Button Name="HistorySectionButton"
+                        Classes="mobileSection active"
+                        Click="ShowHistorySection_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="&#xf1da;" Classes="icon" FontSize="13" />
+                        <TextBlock Text="{loc:Localized PastEarthquakes}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Name="IntensitySectionButton"
+                        Grid.Column="1"
+                        Classes="mobileSection"
+                        Click="ShowIntensitySection_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="&#xf080;" Classes="icon" FontSize="13" />
+                        <TextBlock Text="{loc:Localized EarthquakeIntensityByArea}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <Grid Name="HistoryPanel" Grid.Row="1" RowDefinitions="Auto,Auto,*,Auto" Margin="10,4,10,8">
+            <Grid ColumnDefinitions="*" Margin="0,0,0,7">
+                <Border Background="{DynamicResource DockBackgroundColor}"
+                        CornerRadius="6"
+                        Padding="4">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                        <Button Classes="mobileSource"
+                                Classes.active="{Binding !IsHistoricalDatabase}"
+                                Command="{Binding ShowRealtimeEarthquakesCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <TextBlock Text="&#xf017;" Classes="icon" FontSize="14" />
+                                <TextBlock Text="{loc:Localized EarthquakeRealtimeList}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="1"
+                                Classes="mobileSource"
+                                Classes.active="{Binding IsHistoricalDatabase}"
+                                Click="OpenHistoricalSearch_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <TextBlock Text="&#xf1c0;" Classes="icon" FontSize="14" />
+                                <TextBlock Text="{loc:Localized EarthquakeDatabaseList}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Button Grid.Row="1"
+                    IsVisible="{Binding IsHistoricalDatabase}"
+                    Click="OpenHistoryFilters_Click"
+                    Classes="mobileAction"
+                    HorizontalContentAlignment="Left"
+                    Margin="0,0,0,7">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="&#xf002;" Classes="icon" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Localized HistoricalSearch}" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+
+            <Border Grid.Row="2"
+                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    ClipToBounds="True"
+                    Background="{DynamicResource MainBackgroundColor}">
+                <Grid>
+                    <ListBox ItemsSource="{Binding DisplayedEarthquakes}"
+                             SelectedItem="{Binding CurrentEvent, Mode=TwoWay}"
+                             SelectionMode="Single"
+                             Padding="0">
+                        <ListBox.Styles>
+                            <Style Selector="ListBoxItem:selected">
+                                <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
+                            </Style>
+                        </ListBox.Styles>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="models:EarthquakeEvent">
+                                <Button Classes="earthquakeRow"
+                                        Click="OpenEarthquakeDetails_Click">
+                                    <Border BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                            BorderThickness="0,0,0,1">
+                                        <Grid ColumnDefinitions="56,*,44" MinHeight="76">
+                                            <controls:IntensityIcon Intensity="{Binding Intensity}"
+                                                                    WideMode="True"
+                                                                    Width="48" Height="32"
+                                                                    IsVisible="{Binding !IsVolcano}"
+                                                                    Margin="8,6,0,6"
+                                                                    VerticalAlignment="Center" />
+                                            <TextBlock Text="&#xf770;" Classes="icon"
+                                                       IsVisible="{Binding IsVolcano}"
+                                                       FontSize="26"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" Spacing="4" Margin="5,7,6,7"
+                                                        VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Place}"
+                                                           FontSize="14"
+                                                           FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           MaxLines="1" />
+                                                <WrapPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Time, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=EarthquakeListDateFormat}"
+                                                               FontSize="11"
+                                                               Margin="0,0,7,0"
+                                                               Foreground="{DynamicResource SubForegroundColor}" />
+                                                    <TextBlock Text="M" FontSize="11"
+                                                               IsVisible="{Binding IsHypocenterAvailable}"
+                                                               Margin="0,0,2,0"
+                                                               Foreground="{DynamicResource SubForegroundColor}" />
+                                                    <TextBlock Text="{Binding Magnitude, StringFormat={}{0:0.0}}"
+                                                               FontSize="11"
+                                                               IsVisible="{Binding IsHypocenterAvailable}"
+                                                               Margin="0,0,7,0"
+                                                               Foreground="{DynamicResource SubForegroundColor}" />
+                                                    <TextBlock Text="{Binding Depth}"
+                                                               FontSize="11"
+                                                               IsVisible="{Binding !IsNoDepthData}"
+                                                               Foreground="{DynamicResource SubForegroundColor}" />
+                                                    <TextBlock Text=" km"
+                                                               FontSize="11"
+                                                               IsVisible="{Binding !IsNoDepthData}"
+                                                               Foreground="{DynamicResource SubForegroundColor}" />
+                                                </WrapPanel>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2"
+                                                       Text="&#xf054;"
+                                                       Classes="icon"
+                                                       FontSize="15"
+                                                       Foreground="{DynamicResource SubForegroundColor}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </Button>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <Border IsVisible="{Binding IsFault}"
+                            Background="{DynamicResource MainBackgroundColor}"
+                            Padding="16">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6">
+                            <TextBlock Text="{loc:Localized DataFetchProblem}"
+                                       TextWrapping="Wrap"
+                                       HorizontalAlignment="Center"
+                                       FontSize="13" />
+                            <Button Content="{loc:Localized Retry}"
+                                    Click="Restart_Click"
+                                    HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <Border IsVisible="{Binding IsHistoricalSearchLoading}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Padding="12,8"
+                            Background="{DynamicResource DockBackgroundColor}"
+                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Text="&#xf252;" Classes="icon" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Localized HistoricalSearchLoading}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Button Grid.Row="3"
+                    Content="{loc:Localized HistoricalSearchOlder}"
+                    IsVisible="{Binding IsHistoricalDatabase}"
+                    IsEnabled="{Binding IsOlderHistoricalSearchEnabled}"
+                    Command="{Binding SearchOlderEarthquakesCommand}"
+                    Classes="mobileAction"
+                    Margin="0,7,0,0" />
+        </Grid>
+
+        <Grid Name="IntensityPanel" Grid.Row="1" IsVisible="False"
+              RowDefinitions="Auto,Auto,*" Margin="10,8,10,8">
+            <Border Grid.RowSpan="3"
+                    IsVisible="{Binding CurrentEvent, Converter={x:Static ObjectConverters.IsNull}}"
+                    Background="Transparent"
+                    Padding="24">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+                    <TextBlock Text="&#xf0c9;" Classes="icon" FontSize="32" HorizontalAlignment="Center"
+                               Foreground="{DynamicResource SubForegroundColor}" />
+                    <TextBlock Text="{loc:Localized EarthquakeSelectFromList}"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+            <Border IsVisible="{Binding CurrentEvent, Converter={x:Static ObjectConverters.IsNotNull}}"
+                    Background="{DynamicResource DockBackgroundColor}"
+                    CornerRadius="6"
+                    Padding="10">
+                <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="9">
+                    <Grid ColumnDefinitions="58,*" ColumnSpacing="8">
+                        <controls:IntensityIcon Intensity="{Binding CurrentEvent.Intensity}"
+                                                WideMode="True"
+                                                Width="54" Height="36"
+                                                IsVisible="{Binding !CurrentEvent.IsUnknownIntensity}"
+                                                VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding CurrentEvent.Title}"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding CurrentEvent.Place}"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBlock Text="{Binding CurrentEvent.Time, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=EarthquakeDateFormat}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource SubForegroundColor}"
+                                   VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4"
+                                    IsVisible="{Binding CurrentEvent.IsHypocenterAvailable}">
+                            <TextBlock Text="M" FontSize="11" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding CurrentEvent.Magnitude, StringFormat={}{0:0.0}}"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding CurrentEvent.Depth}"
+                                       IsVisible="{Binding !CurrentEvent.IsNoDepthData}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource SubForegroundColor}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text=" km"
+                                       IsVisible="{Binding !CurrentEvent.IsNoDepthData}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource SubForegroundColor}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Grid.Row="2" Spacing="6">
+                        <Button Command="{Binding PlayHistoricalEarthquakeCommand}"
+                                CommandParameter="{Binding CurrentEvent}"
+                                IsVisible="{Binding IsHistoricalDatabase}"
+                                IsEnabled="{Binding !IsHistoricalReplayLoading}"
+                                Classes="mobileAction">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <TextBlock Text="&#xf04b;" Classes="icon" />
+                                <TextBlock Text="{loc:Localized PlayHistoricalReplay}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding ImportHistoricalWaveformsCommand}"
+                                IsVisible="{Binding CanImportHistoricalWaveforms}"
+                                IsEnabled="{Binding !IsHistoricalReplayLoading}"
+                                Classes="mobileAction">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <TextBlock Text="&#xf093;" Classes="icon" />
+                                <TextBlock Text="{loc:Localized HistoricalWaveformImport}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <TextBlock Grid.Row="1"
+                       Text="{loc:Localized EarthquakeIntensityByArea}"
+                       IsVisible="{Binding CurrentEvent, Converter={x:Static ObjectConverters.IsNotNull}}"
+                       FontSize="15"
+                       FontWeight="SemiBold"
+                       Margin="2,10,0,6" />
+
+            <Grid Grid.Row="2"
+                  IsVisible="{Binding CurrentEvent, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <TreeView ItemsSource="{Binding ObservationIntensityGroups}"
+                          SelectionMode="Toggle"
+                          FontSize="13"
+                          Background="Transparent"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <TreeView.DataTemplates>
+                        <TreeDataTemplate DataType="models:ObservationIntensityGroup"
+                                          ItemsSource="{Binding PrefectureAreas}">
+                            <Border Padding="0,5,8,5">
+                                <controls:IntensityIcon Intensity="{Binding Intensity}"
+                                                        WideMode="True"
+                                                        Width="44" Height="26"
+                                                        HorizontalAlignment="Left" />
+                            </Border>
+                        </TreeDataTemplate>
+                        <TreeDataTemplate DataType="models:ObservationPrefectureArea"
+                                          ItemsSource="{Binding Areas}">
+                            <TextBlock Text="{Binding Name}"
+                                       FontWeight="SemiBold"
+                                       TextWrapping="Wrap"
+                                       Margin="2,5" />
+                        </TreeDataTemplate>
+                        <TreeDataTemplate DataType="models:ObservationMunicipalityArea"
+                                          ItemsSource="{Binding CityAreas}">
+                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" Margin="2,4" />
+                        </TreeDataTemplate>
+                        <TreeDataTemplate DataType="models:ObservationCityArea"
+                                          ItemsSource="{Binding Points}">
+                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" Margin="2,4" />
+                        </TreeDataTemplate>
+                        <DataTemplate DataType="models:ObservationPoint">
+                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" Margin="2,4" />
+                        </DataTemplate>
+                    </TreeView.DataTemplates>
+                </TreeView>
+                <TextBlock Text="{loc:Localized EarthquakeNoIntensityObservation}"
+                           IsVisible="{Binding !ObservationIntensityGroups.Length}"
+                           Foreground="{DynamicResource SubForegroundColor}"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Margin="16" />
+            </Grid>
+
+            <TextBlock Grid.Row="2"
+                       Text="{Binding TelegramProcessError}"
+                       IsVisible="{Binding TelegramProcessError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                       Foreground="{DynamicResource WarningForegroundColor}"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Top"
+                       Margin="8" />
+        </Grid>
+
+        <Border Name="HistoryFilterHost"
+                Grid.Row="1"
+                IsVisible="False"
+                Background="{DynamicResource MainBackgroundColor}">
+            <Grid RowDefinitions="Auto,*,Auto"
+                  RowSpacing="8"
+                  Margin="12,8,12,10">
+                <Grid ColumnDefinitions="*,44">
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="{loc:Localized HistoricalSearch}"
+                                   FontSize="18"
+                                   FontWeight="SemiBold" />
+                    </StackPanel>
+                    <Button Grid.Column="1"
+                            Width="44" Height="44"
+                            MinWidth="0" Padding="0"
+                            Background="Transparent"
+                            Click="CloseHistoryFilters_Click"
+                            AutomationProperties.Name="{loc:Localized Close}"
+                            ToolTip.Tip="{loc:Localized Close}">
+                        <TextBlock Text="&#xf00d;" Classes="icon" FontSize="15" />
+                    </Button>
+                </Grid>
+
+                <ScrollViewer Grid.Row="1"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="12" Margin="0,0,0,4">
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="{loc:Localized HistoricalStartDate}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource SubForegroundColor}" />
+                            <CalendarDatePicker Classes="mobileDate"
+                                                SelectedDate="{Binding HistoricalStartDate, Converter={StaticResource HistoricalDate}, Mode=TwoWay}"
+                                                SelectedDateFormat="Custom"
+                                                CustomDateFormatString="yyyy-MM-dd"
+                                                PlaceholderText="yyyy-MM-dd"
+                                                AutomationProperties.Name="{loc:Localized HistoricalStartDate}" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="{loc:Localized HistoricalEndDate}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource SubForegroundColor}" />
+                            <CalendarDatePicker Classes="mobileDate"
+                                                SelectedDate="{Binding HistoricalEndDate, Converter={StaticResource HistoricalDate}, Mode=TwoWay}"
+                                                SelectedDateFormat="Custom"
+                                                CustomDateFormatString="yyyy-MM-dd"
+                                                PlaceholderText="yyyy-MM-dd"
+                                                AutomationProperties.Name="{loc:Localized HistoricalEndDate}" />
+                        </StackPanel>
+
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                            <Button Content="{loc:Localized HistoricalRangeThreeMonths}"
+                                    Command="{Binding SetHistoricalRangeThreeMonthsCommand}"
+                                    Classes="mobileRange" />
+                            <Button Grid.Column="1"
+                                    Content="{loc:Localized HistoricalRangeOneYear}"
+                                    Command="{Binding SetHistoricalRangeOneYearCommand}"
+                                    Classes="mobileRange" />
+                            <Button Grid.Column="2"
+                                    Content="{loc:Localized HistoricalRangeFiveYears}"
+                                    Command="{Binding SetHistoricalRangeFiveYearsCommand}"
+                                    Classes="mobileRange" />
+                        </Grid>
+
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="{loc:Localized HistoricalMinimumIntensity}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource SubForegroundColor}" />
+                            <ComboBox Classes="mobileFilter"
+                                      ItemsSource="{x:Static earthquake:EarthquakeSeries.HistoricalMinimumIntensityOptions}"
+                                      SelectedValue="{Binding HistoricalMinimumIntensity}"
+                                      SelectedValueBinding="{ReflectionBinding Key}"
+                                      DisplayMemberBinding="{ReflectionBinding Value.Value}" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="{loc:Localized HistoricalMinimumMagnitude}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource SubForegroundColor}" />
+                            <ComboBox Classes="mobileFilter"
+                                      ItemsSource="{x:Static earthquake:EarthquakeSeries.HistoricalMinimumMagnitudeOptions}"
+                                      SelectedValue="{Binding HistoricalMinimumMagnitude}"
+                                      SelectedValueBinding="{ReflectionBinding Key}"
+                                      DisplayMemberBinding="{ReflectionBinding Value.Value}" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="{loc:Localized HistoricalReplayModeSelectorLabel}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource SubForegroundColor}" />
+                            <ComboBox Classes="mobileFilter"
+                                      ItemsSource="{x:Static earthquake:EarthquakeSeries.HistoricalReplayModeOptions}"
+                                      SelectedValue="{Binding SelectedHistoricalReplayMode}"
+                                      SelectedValueBinding="{ReflectionBinding Key}"
+                                      DisplayMemberBinding="{ReflectionBinding Value.Value}" />
+                        </StackPanel>
+
+                        <Button Command="{Binding PlayLocalTohokuCommand}"
+                                IsVisible="{Binding HasLocalTohokuData}"
+                                IsEnabled="{Binding !IsHistoricalSearchLoading}"
+                                Classes="mobileAction">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <TextBlock Text="&#xf04b;" Classes="icon" />
+                                <TextBlock Text="{loc:Localized HistoricalLocalTohokuReplay}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Command="{Binding ImportHistoricalWaveformsCommand}"
+                                IsVisible="{Binding CanImportHistoricalWaveforms}"
+                                IsEnabled="{Binding !IsHistoricalReplayLoading}"
+                                Classes="mobileAction">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <TextBlock Text="&#xf093;" Classes="icon" />
+                                <TextBlock Text="{loc:Localized HistoricalWaveformImport}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Button>
+
+                        <TextBlock Text="{Binding HistoricalWaveformImportStatus}"
+                                   IsVisible="{Binding HistoricalWaveformImportStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                   Foreground="{DynamicResource SubForegroundColor}"
+                                   TextWrapping="Wrap"
+                                   FontSize="11" />
+                        <TextBlock Text="{Binding HistoricalSearchError}"
+                                   IsVisible="{Binding HistoricalSearchError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                   Foreground="{DynamicResource WarningForegroundColor}"
+                                   TextWrapping="Wrap"
+                                   FontSize="11" />
+                        <TextBlock Text="{loc:Localized HistoricalSearchCancelled}"
+                                   IsVisible="{Binding HistoricalSearchWasCancelled}"
+                                   Foreground="{DynamicResource SubForegroundColor}"
+                                   TextWrapping="Wrap"
+                                   FontSize="11" />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <StackPanel Grid.Row="2" Spacing="6">
+                    <Button Content="{loc:Localized HistoricalSearch}"
+                            Command="{Binding SearchHistoricalEarthquakesCommand}"
+                            IsEnabled="{Binding !IsHistoricalSearchLoading}"
+                            Click="HistorySearch_Click"
+                            Classes="mobileAction" />
+                    <Button Command="{Binding CancelHistoricalSearchCommand}"
+                            IsVisible="{Binding IsHistoricalSearchLoading}"
+                            Classes="mobileAction">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <TextBlock Text="&#xf04d;" Classes="icon" />
+                            <TextBlock Text="{loc:Localized HistoricalSearchCancel}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

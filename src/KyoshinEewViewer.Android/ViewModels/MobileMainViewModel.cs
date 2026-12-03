@@ -9,7 +9,9 @@ using KyoshinEewViewer.Core.Models;
 using KyoshinEewViewer.Core.Models.Events;
 using KyoshinEewViewer.Events;
 using KyoshinEewViewer.Localization;
+using KyoshinEewViewer.Android.Controls;
 using KyoshinEewViewer.Android.Services;
+using KyoshinEewViewer.Series.Earthquake;
 using KyoshinEewViewer.Series;
 using KyoshinEewViewer.Series.KyoshinMonitor;
 using KyoshinEewViewer.Series.KyoshinMonitor.Models;
@@ -118,6 +120,25 @@ public partial class MobileMainViewModel : ViewModelBase
 
 	[ObservableProperty]
 	public partial MobileSeriesItem? SelectedSeries { get; set; }
+	partial void OnSelectedSeriesChanged(MobileSeriesItem? value)
+	{
+		OnPropertyChanged(nameof(IsEarthquakeSeries));
+		OnPropertyChanged(nameof(IsEarthquakeDetailVisible));
+		OnPropertyChanged(nameof(IsSeriesDetailSheetVisible));
+		OnPropertyChanged(nameof(IsMapOverlayVisible));
+		OnPropertyChanged(nameof(IsMapWorkspaceVisible));
+		OnPropertyChanged(nameof(IsVolumePanelVisible));
+		OnPropertyChanged(nameof(IsSeriesDescriptionVisible));
+	}
+
+	public bool IsEarthquakeSeries => SelectedSeries?.Series is EarthquakeSeries;
+	public bool IsEarthquakeDetailVisible => IsSeriesDetailOpen && IsEarthquakeSeries;
+	public bool IsSeriesDetailSheetVisible => IsSeriesDetailOpen && !IsEarthquakeSeries;
+	public bool IsMapOverlayVisible => !IsSeriesDetailOpen;
+	public bool IsMapWorkspaceVisible => !IsEarthquakeDetailVisible;
+	public bool IsVolumePanelVisible => IsVolumePanelOpen && IsMapOverlayVisible;
+	public bool IsSeriesDescriptionVisible => IsMapOverlayVisible &&
+		!string.IsNullOrEmpty(SelectedSeries?.Description);
 
 	[ObservableProperty]
 	public partial bool IsSettingsOpen { get; set; }
@@ -143,12 +164,23 @@ public partial class MobileMainViewModel : ViewModelBase
 
 	[ObservableProperty]
 	public partial bool IsVolumePanelOpen { get; set; }
+	partial void OnIsVolumePanelOpenChanged(bool value)
+		=> OnPropertyChanged(nameof(IsVolumePanelVisible));
 
 	[ObservableProperty]
 	public partial bool IsDashboardVisible { get; set; }
 
 	[ObservableProperty]
 	public partial bool IsSeriesDetailOpen { get; set; }
+	partial void OnIsSeriesDetailOpenChanged(bool value)
+	{
+		OnPropertyChanged(nameof(IsEarthquakeDetailVisible));
+		OnPropertyChanged(nameof(IsSeriesDetailSheetVisible));
+		OnPropertyChanged(nameof(IsMapOverlayVisible));
+		OnPropertyChanged(nameof(IsMapWorkspaceVisible));
+		OnPropertyChanged(nameof(IsVolumePanelVisible));
+		OnPropertyChanged(nameof(IsSeriesDescriptionVisible));
+	}
 
 	[ObservableProperty]
 	public partial string MobileTitle { get; set; } = "KEVi";
@@ -759,6 +791,9 @@ public partial class MobileMainViewModel : ViewModelBase
 			CloseDashboard();
 			return true;
 		}
+		if (IsEarthquakeDetailVisible &&
+			MobileEarthquakeView.Current?.HandleBackNavigation() == true)
+			return true;
 		if (IsSeriesDetailOpen)
 		{
 			CloseSeriesDetail();
@@ -825,18 +860,24 @@ public partial class MobileMainViewModel : ViewModelBase
 	public bool IsObservationPointEditor
 		=> SelectedSeries?.Series.Meta.Key == "observation-point-editor";
 	public Thickness SeriesDetailMargin
-		=> IsObservationPointEditor ? new(0) : new Thickness(8, 8, 8, 56);
+		=> IsObservationPointEditor || IsEarthquakeSeries ? new(0) : new Thickness(8, 8, 8, 56);
 	public CornerRadius SeriesDetailCornerRadius
-		=> IsObservationPointEditor ? new(0) : new CornerRadius(10);
+		=> IsObservationPointEditor || IsEarthquakeSeries ? new(0) : new CornerRadius(10);
 	public bool IsSeriesDetailFullscreen => IsObservationPointEditor;
 	public double SeriesDetailMinWidth
-		=> IsObservationPointEditor ? 0 : SelectedSeries?.Series.MinViewSize.Width ?? 0;
+		=> IsObservationPointEditor || IsEarthquakeSeries ? 0 : SelectedSeries?.Series.MinViewSize.Width ?? 0;
 	public double SeriesDetailMinHeight
-		=> IsObservationPointEditor ? 0 : SelectedSeries?.Series.MinViewSize.Height ?? 0;
+		=> IsObservationPointEditor || IsEarthquakeSeries ? 0 : SelectedSeries?.Series.MinViewSize.Height ?? 0;
 
 	private void NotifySeriesLayoutChanged()
 	{
 		OnPropertyChanged(nameof(IsObservationPointEditor));
+		OnPropertyChanged(nameof(IsMapOverlayVisible));
+		OnPropertyChanged(nameof(IsMapWorkspaceVisible));
+		OnPropertyChanged(nameof(IsEarthquakeDetailVisible));
+		OnPropertyChanged(nameof(IsSeriesDetailSheetVisible));
+		OnPropertyChanged(nameof(IsVolumePanelVisible));
+		OnPropertyChanged(nameof(IsSeriesDescriptionVisible));
 		OnPropertyChanged(nameof(SeriesDetailMargin));
 		OnPropertyChanged(nameof(SeriesDetailCornerRadius));
 		OnPropertyChanged(nameof(IsSeriesDetailFullscreen));
