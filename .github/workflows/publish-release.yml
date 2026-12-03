@@ -1,0 +1,68 @@
+name: publish-release
+
+permissions:
+  actions: read
+  contents: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag with an existing successful build run
+        required: true
+        type: string
+      source_run_id:
+        description: GitHub Actions run that contains the release-* artifacts
+        required: true
+        type: string
+      release_notes_path:
+        description: Repository-relative path to the Markdown release notes
+        required: true
+        type: string
+
+jobs:
+  publish-release:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Download release artifacts
+      env:
+        GH_TOKEN: ${{ github.token }}
+        SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+      run: |
+        mkdir -p downloaded release-assets
+        gh run download "$SOURCE_RUN_ID" \
+          --repo "$GITHUB_REPOSITORY" \
+          --pattern 'release-*' \
+          --dir downloaded
+        find downloaded -type f -exec cp -t release-assets -- {} +
+
+        test -f "release-assets/KEVi-${{ inputs.tag }}-android-arm64.apk"
+        test -f "release-assets/KEVi-${{ inputs.tag }}-android-x64.apk"
+        ls -lh release-assets
+        sha256sum release-assets/*
+
+    - name: Create or update release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RELEASE_TAG: ${{ inputs.tag }}
+        RELEASE_NOTES_PATH: ${{ inputs.release_notes_path }}
+      run: |
+        test -f "$RELEASE_NOTES_PATH"
+        if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          gh release upload "$RELEASE_TAG" release-assets/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --clobber
+          gh release edit "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "v$RELEASE_TAG" \
+            --notes-file "$RELEASE_NOTES_PATH" \
+            --latest
+        else
+          gh release create "$RELEASE_TAG" release-assets/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "v$RELEASE_TAG" \
+            --notes-file "$RELEASE_NOTES_PATH" \
+            --latest
+        fi
