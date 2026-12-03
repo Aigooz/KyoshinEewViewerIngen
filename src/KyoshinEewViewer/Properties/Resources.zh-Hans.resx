@@ -2186,6 +2186,10 @@ KyoshinEewViewer for ingen 可通过工作流动作，将触发器内容转换�
   <data name="MobileVersionDownload" xml:space="preserve"><value>下载 APK</value></data>
   <data name="MobileVersionInstall" xml:space="preserve"><value>打开安装器</value></data>
   <data name="MobileVersionDownloading" xml:space="preserve"><value>正在下载 {0} 的 APK...</value></data>
+  <data name="MobileVersionDownloadConnectingStatus" xml:space="preserve"><value>正在检查可用的 GitHub 下载源...</value></data>
+  <data name="MobileVersionDownloadConnecting" xml:space="preserve"><value>{0} / {1} · 正在连接 GitHub 下载源...</value></data>
+  <data name="MobileVersionDownloadProgress" xml:space="preserve"><value>{0} / {1} · {2} · {3} 路连接 · {4} 次重连</value></data>
+  <data name="MobileVersionDownloadProgressUnknown" xml:space="preserve"><value>{0} · {1} · {2} 路连接 · {3} 次重连</value></data>
   <data name="MobileVersionDownloadFailed" xml:space="preserve"><value>APK 下载失败。请检查网络后重试。</value></data>
   <data name="MobileVersionDownloadFailedDetail" xml:space="preserve"><value>APK 下载失败：{0}</value></data>
   <data name="MobileVersionDownloadCancelled" xml:space="preserve"><value>已取消 APK 下载。</value></data>

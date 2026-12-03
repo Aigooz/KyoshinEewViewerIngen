@@ -9,6 +9,7 @@ using KyoshinEewViewer.Android.Services;
 using Android.Content;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -16,6 +17,7 @@ using System.Net.Http;
 using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
+using Xamarin.Android.Net;
 
 namespace KyoshinEewViewer.Android.ViewModels;
 
@@ -31,15 +33,18 @@ public partial class MobileVersionViewModel : ObservableObject
 	private static readonly long AutomaticCheckIntervalSeconds = (long)TimeSpan.FromHours(1).TotalSeconds;
 	public const string ReleasesUrl = "https://github.com/Aigooz/KyoshinEewViewerIngen/releases";
 	public const string FallbackUrl = "https://ingen084.net/";
-	private readonly HttpClient _client = new(new SocketsHttpHandler {
+	private readonly HttpClient _client = new(new AndroidMessageHandler {
 		ConnectTimeout = TimeSpan.FromSeconds(20),
-		PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+		ReadTimeout = TimeSpan.FromSeconds(30),
+		AllowAutoRedirect = true,
+		UseProxy = true,
 	}) {
 		Timeout = Timeout.InfiniteTimeSpan,
 	};
 	private readonly SemaphoreSlim _checkLock = new(1, 1);
 	private long _lastAutomaticCheckUnixTime;
 	private UpdateCandidate? _availableUpdate;
+	private IReadOnlyList<GitHubReleaseDownloadSource>? _resolvedDownloadSources;
 	private string? _downloadedApkPath;
 	private string? _downloadedAssetName;
 	private string? _downloadedAssetDigest;
@@ -106,6 +111,9 @@ public partial class MobileVersionViewModel : ObservableObject
 
 	public MobileVersionViewModel()
 	{
+		_client.DefaultRequestHeaders.TryAddWithoutValidation(
+			"User-Agent",
+			$"KEVi-Android/{AppVersion}");
 		CheckForUpdatesCommand = new AsyncRelayCommand(() => CheckForUpdatesAsync(automatic: false));
 		DownloadUpdateCommand = new AsyncRelayCommand(DownloadUpdateAsync);
 		CancelDownloadCommand = new RelayCommand(CancelDownload);
@@ -172,9 +180,6 @@ public partial class MobileVersionViewModel : ObservableObject
 				SetStatus("MobileVersionChecking");
 			else
 				IsBusy = true;
-			_client.DefaultRequestHeaders.TryAddWithoutValidation(
-				"User-Agent",
-				$"KEVi-Android/{AppVersion}");
 			var currentVersion = ParseVersion(AppVersion);
 			var assetSuffix = $"-android-{MainActivity.RequiredApkRuntime}.apk";
 			var releases = await GitHubRelease.GetReleasesAsync(_client, ReleasesApiUrl);
@@ -298,7 +303,6 @@ public partial class MobileVersionViewModel : ObservableObject
 		DownloadProgressMax = 0;
 		DownloadProgressText = string.Empty;
 		IsDownloadIndeterminate = true;
-		SetStatus("MobileVersionDownloading", candidate.Release.TagName);
 
 		var downloadCancellation = new CancellationTokenSource();
 		_downloadCancellation = downloadCancellation;
@@ -316,9 +320,18 @@ public partial class MobileVersionViewModel : ObservableObject
 			DownloadProgressMax = candidate.Asset.Size;
 			IsDownloadIndeterminate = DownloadProgressMax <= 0;
 			DownloadProgressText = string.Format(
-				CultureInfo.CurrentCulture,
-				"0.0 / {0:0.0} MB · GitHub",
-				candidate.Asset.Size / 1024d / 1024d);
+				LocalizedExtension.Get("MobileVersionDownloadConnecting"),
+				FormatByteCount(0),
+				FormatByteCount(candidate.Asset.Size));
+			SetStatus("MobileVersionDownloadConnectingStatus");
+			_resolvedDownloadSources = await GitHubReleaseDownloadSourceResolver.ResolveAsync(
+				_client,
+				candidate.Asset,
+				downloadCancellation.Token);
+			global::Android.Util.Log.Info(
+				"KEViUpdate",
+				$"Android update sources ready: {string.Join(", ", _resolvedDownloadSources.Select(source => source.Name))}");
+			SetStatus("MobileVersionDownloading", candidate.Release.TagName);
 			await GitHubReleaseDownloader.DownloadAsync(
 				_client,
 				candidate.Asset,
@@ -326,22 +339,27 @@ public partial class MobileVersionViewModel : ObservableObject
 				new Progress<GitHubReleaseDownloadProgress>(value =>
 				{
 					DownloadProgress = value.BytesReceived;
+					var sourceName = string.IsNullOrWhiteSpace(value.SourceName)
+						? "GitHub"
+						: value.SourceName;
+					var receivedText = FormatByteCount(value.BytesReceived);
 					DownloadProgressText = value.TotalBytes is { } total
 						? string.Format(
-							CultureInfo.CurrentCulture,
-							"{0:0.0} / {1:0.0} MB · {2} 路连接 · {3} 次重连",
-							value.BytesReceived / 1024d / 1024d,
-							total / 1024d / 1024d,
+							LocalizedExtension.Get("MobileVersionDownloadProgress"),
+							receivedText,
+							FormatByteCount(total),
+							sourceName,
 							value.ActiveSegments,
 							value.ReconnectCount)
 						: string.Format(
-							CultureInfo.CurrentCulture,
-							"{0:0.0} MB · {1} 路连接 · {2} 次重连",
-							value.BytesReceived / 1024d / 1024d,
+							LocalizedExtension.Get("MobileVersionDownloadProgressUnknown"),
+							receivedText,
+							sourceName,
 							value.ActiveSegments,
 							value.ReconnectCount);
 				}),
-				downloadCancellation.Token);
+				downloadCancellation.Token,
+				_resolvedDownloadSources);
 
 			var expectedHash = candidate.Asset.GetSha256Hash();
 			if (!string.IsNullOrWhiteSpace(expectedHash))
@@ -388,6 +406,7 @@ public partial class MobileVersionViewModel : ObservableObject
 			if (!IsUpdateReady)
 				DeleteFileIfExists(tempPath);
 			downloadCancellation.Dispose();
+			_resolvedDownloadSources = null;
 			if (ReferenceEquals(_downloadCancellation, downloadCancellation))
 				_downloadCancellation = null;
 			IsDownloading = false;
@@ -494,6 +513,15 @@ public partial class MobileVersionViewModel : ObservableObject
 	{
 		await using var stream = File.OpenRead(filePath);
 		return Convert.ToHexStringLower(await SHA256.HashDataAsync(stream));
+	}
+
+	private static string FormatByteCount(long bytes)
+	{
+		if (bytes >= 1024 * 1024)
+			return string.Format(CultureInfo.CurrentCulture, "{0:0.0} MB", bytes / 1024d / 1024d);
+		if (bytes >= 1024)
+			return string.Format(CultureInfo.CurrentCulture, "{0:0.0} KB", bytes / 1024d);
+		return string.Format(CultureInfo.CurrentCulture, "{0} B", bytes);
 	}
 
 	private static void DeleteFileIfExists(string path)

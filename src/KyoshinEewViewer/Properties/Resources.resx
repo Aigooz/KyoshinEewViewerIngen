@@ -2495,6 +2495,10 @@ KyoshinEewViewer for ingen では、ワークフローのアクションとし�
   <data name="MobileVersionDownload" xml:space="preserve"><value>APK をダウンロード</value></data>
   <data name="MobileVersionInstall" xml:space="preserve"><value>インストーラーを開く</value></data>
   <data name="MobileVersionDownloading" xml:space="preserve"><value>{0} の APK をダウンロードしています...</value></data>
+  <data name="MobileVersionDownloadConnectingStatus" xml:space="preserve"><value>GitHub のダウンロード元を確認しています...</value></data>
+  <data name="MobileVersionDownloadConnecting" xml:space="preserve"><value>{0} / {1} · GitHub のダウンロード元に接続しています...</value></data>
+  <data name="MobileVersionDownloadProgress" xml:space="preserve"><value>{0} / {1} · {2} · 接続 {3} · 再接続 {4} 回</value></data>
+  <data name="MobileVersionDownloadProgressUnknown" xml:space="preserve"><value>{0} · {1} · 接続 {2} · 再接続 {3} 回</value></data>
   <data name="MobileVersionDownloadFailed" xml:space="preserve"><value>APK をダウンロードできませんでした。ネットワークを確認して再試行してください。</value></data>
   <data name="MobileVersionDownloadFailedDetail" xml:space="preserve"><value>APK をダウンロードできませんでした: {0}</value></data>
   <data name="MobileVersionDownloadCancelled" xml:space="preserve"><value>APK のダウンロードをキャンセルしました。</value></data>

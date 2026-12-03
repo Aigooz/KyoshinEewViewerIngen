@@ -54,11 +54,11 @@ public class MainActivity : AvaloniaMainActivity
 				var packageInfo = context.PackageManager?.GetPackageInfo(
 					context.PackageName ?? string.Empty,
 					(PackageInfoFlags)0);
-				return packageInfo?.VersionName ?? "1.2.5";
+				return packageInfo?.VersionName ?? "1.2.6";
 			}
 			catch
 			{
-				return "1.2.5";
+				return "1.2.6";
 			}
 		}
 	}
@@ -491,9 +491,9 @@ public class MainActivity : AvaloniaMainActivity
 
 	public static string GetApkUpdateDirectory()
 	{
-		if (Current?.CacheDir?.AbsolutePath is not { } cachePath)
+		if (Current?.FilesDir?.AbsolutePath is not { } filesPath)
 			throw new InvalidOperationException("The Android activity is not available.");
-		var updateDirectory = Path.Combine(cachePath, "updates");
+		var updateDirectory = Path.Combine(filesPath, "updates");
 		Directory.CreateDirectory(updateDirectory);
 		return updateDirectory;
 	}
