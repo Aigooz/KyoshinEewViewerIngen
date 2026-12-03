@@ -2187,8 +2187,12 @@ KyoshinEewViewer for ingen 可通过工作流动作，将触发器内容转换�
   <data name="MobileVersionInstall" xml:space="preserve"><value>打开安装器</value></data>
   <data name="MobileVersionDownloading" xml:space="preserve"><value>正在下载 {0} 的 APK...</value></data>
   <data name="MobileVersionDownloadFailed" xml:space="preserve"><value>APK 下载失败。请检查网络后重试。</value></data>
+  <data name="MobileVersionDownloadFailedDetail" xml:space="preserve"><value>APK 下载失败：{0}</value></data>
+  <data name="MobileVersionDownloadCancelled" xml:space="preserve"><value>已取消 APK 下载。</value></data>
+  <data name="MobileVersionCancelDownload" xml:space="preserve"><value>取消下载</value></data>
   <data name="MobileVersionVerifying" xml:space="preserve"><value>正在校验下载的 APK...</value></data>
   <data name="MobileVersionReadyToInstall" xml:space="preserve"><value>{0} 的 APK 已下载完成，请打开安装器完成更新。</value></data>
+  <data name="MobileVersionPendingInstall" xml:space="preserve"><value>{0} 的 APK 已下载，可继续打开系统安装器完成更新。</value></data>
   <data name="MobileVersionInstallerOpened" xml:space="preserve"><value>已打开 Android 系统安装器。</value></data>
   <data name="MobileVersionInstallPermission" xml:space="preserve"><value>请先允许此应用安装 APK，然后再次点击“打开安装器”。</value></data>
   <data name="MobileVersionInstallFileMissing" xml:space="preserve"><value>找不到已下载的 APK，请重新下载。</value></data>

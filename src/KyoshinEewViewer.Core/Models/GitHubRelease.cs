@@ -38,6 +38,10 @@ public class GitHubRelease
 
 public class GitHubReleaseAsset
 {
+	[JsonPropertyName("id")]
+	public long Id { get; set; }
+	[JsonPropertyName("url")]
+	public string Url { get; set; }
 	[JsonPropertyName("name")]
 	public string Name { get; set; }
 	[JsonPropertyName("label")]
@@ -47,7 +51,7 @@ public class GitHubReleaseAsset
 	[JsonPropertyName("state")]
 	public string State { get; set; }
 	[JsonPropertyName("size")]
-	public int Size { get; set; }
+	public long Size { get; set; }
 	[JsonPropertyName("download_count")]
 	public int DownloadCount { get; set; }
 	[JsonPropertyName("created_at")]

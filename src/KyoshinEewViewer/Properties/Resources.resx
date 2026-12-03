@@ -2496,8 +2496,12 @@ KyoshinEewViewer for ingen では、ワークフローのアクションとし�
   <data name="MobileVersionInstall" xml:space="preserve"><value>インストーラーを開く</value></data>
   <data name="MobileVersionDownloading" xml:space="preserve"><value>{0} の APK をダウンロードしています...</value></data>
   <data name="MobileVersionDownloadFailed" xml:space="preserve"><value>APK をダウンロードできませんでした。ネットワークを確認して再試行してください。</value></data>
+  <data name="MobileVersionDownloadFailedDetail" xml:space="preserve"><value>APK をダウンロードできませんでした: {0}</value></data>
+  <data name="MobileVersionDownloadCancelled" xml:space="preserve"><value>APK のダウンロードをキャンセルしました。</value></data>
+  <data name="MobileVersionCancelDownload" xml:space="preserve"><value>ダウンロードをキャンセル</value></data>
   <data name="MobileVersionVerifying" xml:space="preserve"><value>ダウンロードした APK を検証しています...</value></data>
   <data name="MobileVersionReadyToInstall" xml:space="preserve"><value>{0} の APK をダウンロードしました。インストーラーを開いて更新してください。</value></data>
+  <data name="MobileVersionPendingInstall" xml:space="preserve"><value>{0} の APK はダウンロード済みです。インストーラーを開いて更新を続行できます。</value></data>
   <data name="MobileVersionInstallerOpened" xml:space="preserve"><value>Android のインストーラーを開きました。</value></data>
   <data name="MobileVersionInstallPermission" xml:space="preserve"><value>このアプリからの APK インストールを許可してから、もう一度「インストーラーを開く」を押してください。</value></data>
   <data name="MobileVersionInstallFileMissing" xml:space="preserve"><value>ダウンロードした APK が見つかりません。再ダウンロードしてください。</value></data>

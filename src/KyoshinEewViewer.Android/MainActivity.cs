@@ -54,11 +54,11 @@ public class MainActivity : AvaloniaMainActivity
 				var packageInfo = context.PackageManager?.GetPackageInfo(
 					context.PackageName ?? string.Empty,
 					(PackageInfoFlags)0);
-				return packageInfo?.VersionName ?? "1.2.4";
+				return packageInfo?.VersionName ?? "1.2.5";
 			}
 			catch
 			{
-				return "1.2.4";
+				return "1.2.5";
 			}
 		}
 	}
@@ -187,6 +187,9 @@ public class MainActivity : AvaloniaMainActivity
 			EnsureMonitoringServiceStarted();
 			Dispatcher.UIThread.Post(
 				() => App.MobileViewModel?.Version.StartAutomaticUpdateCheck(),
+				DispatcherPriority.Background);
+			Dispatcher.UIThread.Post(
+				() => App.MobileViewModel?.Version.OnAppResumed(),
 				DispatcherPriority.Background);
 		}
 	}

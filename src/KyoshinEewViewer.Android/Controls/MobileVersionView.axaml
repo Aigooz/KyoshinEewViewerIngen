@@ -56,6 +56,9 @@
                                        Foreground="{DynamicResource SubForegroundColor}"
                                        TextWrapping="Wrap" />
                         </StackPanel>
+                        <Button Content="{loc:Localized MobileVersionOpenReleases}"
+                                Command="{Binding OpenReleasesCommand}"
+                                HorizontalAlignment="Stretch" />
                     </StackPanel>
                 </Border>
 
@@ -108,15 +111,16 @@
                         Classes="accent"
                         Command="{Binding DownloadUpdateCommand}"
                         IsEnabled="{Binding !IsBusy}"
-                        IsVisible="{Binding HasAvailableUpdate}"
+                        IsVisible="{Binding CanDownloadUpdate}"
+                        HorizontalAlignment="Stretch" />
+                <Button Content="{loc:Localized MobileVersionCancelDownload}"
+                        Command="{Binding CancelDownloadCommand}"
+                        IsVisible="{Binding IsDownloading}"
                         HorizontalAlignment="Stretch" />
                 <Button Content="{loc:Localized MobileVersionInstall}"
                         Classes="accent"
                         Command="{Binding InstallUpdateCommand}"
-                        IsVisible="{Binding IsUpdateReady}"
-                        HorizontalAlignment="Stretch" />
-                <Button Content="{loc:Localized MobileVersionOpenReleases}"
-                        Command="{Binding OpenReleasesCommand}"
+                        IsVisible="{Binding CanInstallUpdate}"
                         HorizontalAlignment="Stretch" />
                 <Button Content="{loc:Localized MobileVersionCopy}"
                         Command="{Binding CopyVersionCommand}"

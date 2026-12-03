@@ -1,7 +1,7 @@
 # KEVi Android 版
 
 Android 版复用桌面端的 Avalonia 界面和共享业务层，包名为
-`net.ingen084.kyoshineewviewer`。当前版本为 `1.2.4`（versionCode 10204），
+`net.ingen084.kyoshineewviewer`。当前版本为 `1.2.5`（versionCode 10205），
 最低支持 Android 6.0（API 23），目标 API 36。
 
 ## 功能范围
@@ -41,10 +41,15 @@ Release 工作流会为每个标签生成两个 APK：
 触发自动检查；同一进程最多每小时检查一次。发现新版本后会发送应用更新通知，
 点击通知直接打开版本页。
 
-更新下载使用流式 HTTP 下载：
+更新下载使用 GitHub Release Asset API 和分段 Range 请求：
 
 - `HttpClient.Timeout` 设为 `Timeout.InfiniteTimeSpan`，不设置应用层下载总时长。
-- 不设置失败次数上限、退避策略或下载熔断；失败后可立即重新下载。
+- 每段从最后成功字节续传，最多使用 6 路并发连接；连接 30 秒没有读取进展时
+  只重连该分段。
+- 瞬时网络错误和 `408`/`429` 持续重试，单次退避上限 5 秒；不设置总失败次数
+  上限或下载熔断。
+- 下载完成后立即持久化待安装 APK，即使应用进程被系统回收，也能在版本页
+  重新打开系统安装器。
 - GitHub 提供 SHA-256 digest 时会先校验 APK，再交给 Android 安装器。
 - 下载完成后由系统安装器显示最终安装确认，应用不会静默安装。
 
@@ -65,9 +70,9 @@ Release 工作流要求以下四个 GitHub Actions Secrets 全部存在：
 同一个发行密钥，Android 才允许覆盖安装并保留应用数据。早期 `1.2.1` Release
 曾使用调试签名，切换到固定发行签名时需要卸载旧版并安装一次新 APK。
 
-标签需匹配 `MAJOR.MINOR.PATCH`，例如 `1.2.4`。工作流使用标签解析
+标签需匹配 `MAJOR.MINOR.PATCH`，例如 `1.2.5`。工作流使用标签解析
 `versionName`，并按 `MAJOR * 10000 + MINOR * 100 + PATCH` 生成确定性的
-`versionCode`（`1.2.4` 对应 `10204`），然后将 `draft: false` 的 Release
+`versionCode`（`1.2.5` 对应 `10205`），然后将 `draft: false` 的 Release
 连同桌面端和 Android APK 一起发布。构建前后都会校验包名、版本号、ABI
 以及 APK Signature Scheme v2/v3；调试签名会被拒绝。
 
@@ -103,9 +108,13 @@ adb install -r out\android-arm64\*-Signed.apk
 重新寻找安装包。首次使用应用内安装时，Android 可能要求允许 KEVi 安装未知
 应用；该权限只能由用户在系统设置中确认。
 
+1.2.4 的更新器会卡在 `0 KB`，因此升级到 1.2.5 必须手动安装一次 1.2.5 APK。
+从 1.2.5 开始，后续版本可以使用应用内下载和安装更新；更新源固定为 GitHub
+Releases，不使用下载熔断。
+
 ## 已验证
 
-- 当前 1.2.4 x64 构建在 Android 15（API 35）x86_64 模拟器上完成构建和运行复查。
+- 当前 1.2.5 x64 构建在 Android 15（API 35）x86_64 模拟器上完成构建和运行复查。
 - 地震情报历史列表、震度数据库筛选页、各地の震度树形列表和 Android
   分层返回行为已在 1080 x 2340 竖屏模拟器中验证；页面与底部导航没有重叠。
 - 实时 EEW 顶部警报条已在模拟器中验证 `第03報` 到 `第04報・最終` 的更新，
@@ -115,7 +124,8 @@ adb install -r out\android-arm64\*-Signed.apk
 - “关于此应用”和“许可证”使用手机宽度阅读布局，长句自动换行且无右侧裁切。
 - 底部一级导航仅包含“功能 / 地图 / 设置”，系统手势安全区和页面标题不重叠。
 - 全量共享业务层测试 526 项通过。
-- 更新检查、ABI 资产选择、流式下载、无超时配置和安装器入口已完成代码路径审查。
+- 更新检查、ABI 资产选择、Asset API 分段下载、断线续传、SHA-256 校验和安装器入口
+  已完成代码路径审查。
 
 本地截图和构建产物保存在 `KEVI-validation/`；该目录已整体加入 `.gitignore`，
 不会推送到 GitHub。

@@ -3,8 +3,10 @@ using CommunityToolkit.Mvvm.Input;
 using Avalonia.Threading;
 using KyoshinEewViewer.Core;
 using KyoshinEewViewer.Core.Models;
+using KyoshinEewViewer.Core.Services;
 using KyoshinEewViewer.Localization;
 using KyoshinEewViewer.Android.Services;
+using Android.Content;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Globalization;
@@ -21,17 +23,29 @@ public partial class MobileVersionViewModel : ObservableObject
 {
 	private const string ReleasesApiUrl = "https://api.github.com/repos/Aigooz/KyoshinEewViewerIngen/releases?per_page=20";
 	private const string LastNotifiedReleaseKey = "last-notified-android-release";
+	private const string PendingInstallPathKey = "pending-android-update-path";
+	private const string PendingInstallReleaseKey = "pending-android-update-release";
+	private const string PendingInstallAssetNameKey = "pending-android-update-asset";
+	private const string PendingInstallDigestKey = "pending-android-update-digest";
 	private const string UpdateMimeType = "application/vnd.android.package-archive";
 	private static readonly long AutomaticCheckIntervalSeconds = (long)TimeSpan.FromHours(1).TotalSeconds;
 	public const string ReleasesUrl = "https://github.com/Aigooz/KyoshinEewViewerIngen/releases";
 	public const string FallbackUrl = "https://ingen084.net/";
-	private readonly HttpClient _client = new() { Timeout = Timeout.InfiniteTimeSpan };
+	private readonly HttpClient _client = new(new SocketsHttpHandler {
+		ConnectTimeout = TimeSpan.FromSeconds(20),
+		PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+	}) {
+		Timeout = Timeout.InfiniteTimeSpan,
+	};
 	private readonly SemaphoreSlim _checkLock = new(1, 1);
 	private long _lastAutomaticCheckUnixTime;
 	private UpdateCandidate? _availableUpdate;
 	private string? _downloadedApkPath;
+	private string? _downloadedAssetName;
+	private string? _downloadedAssetDigest;
 	private string? _lastStatusResourceKey;
 	private object?[] _lastStatusArguments = [];
+	private CancellationTokenSource? _downloadCancellation;
 
 	public string AppVersion => MainActivity.AppVersionText;
 	public string AndroidVersion => MainActivity.AndroidVersionText;
@@ -66,6 +80,9 @@ public partial class MobileVersionViewModel : ObservableObject
 	public partial bool HasAvailableUpdate { get; set; }
 
 	[ObservableProperty]
+	public partial bool CanDownloadUpdate { get; set; }
+
+	[ObservableProperty]
 	public partial string? AvailableReleaseTag { get; set; }
 
 	[ObservableProperty]
@@ -75,10 +92,14 @@ public partial class MobileVersionViewModel : ObservableObject
 	public partial bool IsUpdateReady { get; set; }
 
 	[ObservableProperty]
+	public partial bool CanInstallUpdate { get; set; }
+
+	[ObservableProperty]
 	public partial string? ReadyReleaseTag { get; set; }
 
 	public IAsyncRelayCommand CheckForUpdatesCommand { get; }
 	public IAsyncRelayCommand DownloadUpdateCommand { get; }
+	public IRelayCommand CancelDownloadCommand { get; }
 	public IRelayCommand InstallUpdateCommand { get; }
 	public IRelayCommand OpenReleasesCommand { get; }
 	public IRelayCommand CopyVersionCommand { get; }
@@ -87,6 +108,7 @@ public partial class MobileVersionViewModel : ObservableObject
 	{
 		CheckForUpdatesCommand = new AsyncRelayCommand(() => CheckForUpdatesAsync(automatic: false));
 		DownloadUpdateCommand = new AsyncRelayCommand(DownloadUpdateAsync);
+		CancelDownloadCommand = new RelayCommand(CancelDownload);
 		InstallUpdateCommand = new RelayCommand(InstallDownloadedUpdate);
 		OpenReleasesCommand = new RelayCommand(() => UrlOpener.OpenUrl(ReleasesUrl));
 		CopyVersionCommand = new RelayCommand(() =>
@@ -97,6 +119,7 @@ public partial class MobileVersionViewModel : ObservableObject
 			SetStatus("MobileVersionCopied");
 		});
 		LocalizationCulture.LanguageChanged += OnLanguageChanged;
+		RestorePendingInstall();
 	}
 
 	public void StartAutomaticUpdateCheck()
@@ -115,6 +138,29 @@ public partial class MobileVersionViewModel : ObservableObject
 		_ = CheckForUpdatesAsync(automatic: true);
 	}
 
+	public void OnAppResumed()
+	{
+		if (string.IsNullOrWhiteSpace(_downloadedApkPath))
+			return;
+		if (!File.Exists(_downloadedApkPath))
+		{
+			_downloadedApkPath = null;
+			ReadyReleaseTag = null;
+			IsUpdateReady = false;
+			CanDownloadUpdate = _availableUpdate != null;
+			CanInstallUpdate = false;
+			DeletePendingInstallState();
+			return;
+		}
+
+		IsUpdateReady = true;
+		CanDownloadUpdate = false;
+		CanInstallUpdate = true;
+		if (IsDownloading)
+			return;
+		SetStatus("MobileVersionPendingInstall", ReadyReleaseTag ?? string.Empty);
+	}
+
 	private async Task CheckForUpdatesAsync(bool automatic)
 	{
 		if (!await _checkLock.WaitAsync(0))
@@ -122,10 +168,10 @@ public partial class MobileVersionViewModel : ObservableObject
 
 		try
 		{
-			IsBusy = true;
 			if (!automatic)
 				SetStatus("MobileVersionChecking");
-
+			else
+				IsBusy = true;
 			_client.DefaultRequestHeaders.TryAddWithoutValidation(
 				"User-Agent",
 				$"KEVi-Android/{AppVersion}");
@@ -148,19 +194,70 @@ public partial class MobileVersionViewModel : ObservableObject
 
 			_availableUpdate = latest;
 			HasAvailableUpdate = latest != null;
+			CanDownloadUpdate = latest != null && !IsUpdateReady && !IsDownloading;
 			AvailableReleaseTag = latest?.Release.TagName;
 			AvailableAssetName = latest?.Asset?.Name;
 			if (latest == null)
 			{
 				IsUpdateReady = false;
+				CanDownloadUpdate = false;
+				CanInstallUpdate = false;
 				ReadyReleaseTag = null;
 				_downloadedApkPath = null;
+				_downloadedAssetName = null;
+				_downloadedAssetDigest = null;
+				DeletePendingInstallState();
 				CleanupDownloadedUpdates();
 				if (!automatic)
 					SetStatus("MobileVersionLatest");
 				return;
 			}
 
+			if (IsUpdateReady &&
+				string.Equals(ReadyReleaseTag, latest.Release.TagName, StringComparison.OrdinalIgnoreCase))
+			{
+				if (string.Equals(
+					_downloadedAssetName,
+					latest.Asset?.Name,
+					StringComparison.OrdinalIgnoreCase))
+				{
+					CanDownloadUpdate = false;
+					CanInstallUpdate = true;
+					SetStatus("MobileVersionPendingInstall", latest.Release.TagName);
+					return;
+				}
+
+				_downloadedApkPath = null;
+				_downloadedAssetName = null;
+				_downloadedAssetDigest = null;
+				ReadyReleaseTag = null;
+				IsUpdateReady = false;
+				CanInstallUpdate = false;
+				DeletePendingInstallState();
+				CleanupDownloadedUpdates();
+			}
+			else if (IsUpdateReady &&
+				string.Equals(
+					_downloadedAssetDigest,
+					latest.Asset?.Digest,
+					StringComparison.OrdinalIgnoreCase))
+			{
+				CanDownloadUpdate = false;
+				CanInstallUpdate = true;
+				SetStatus("MobileVersionPendingInstall", latest.Release.TagName);
+				return;
+			}
+			else if (IsUpdateReady)
+			{
+				IsUpdateReady = false;
+				CanInstallUpdate = false;
+				_downloadedApkPath = null;
+				_downloadedAssetName = null;
+				_downloadedAssetDigest = null;
+				DeletePendingInstallState();
+				CleanupDownloadedUpdates();
+			}
+			CanDownloadUpdate = true;
 			SetStatus("MobileVersionAvailable", latest.Release.TagName);
 			if (!string.Equals(
 				CurrentReleaseTag,
@@ -176,6 +273,7 @@ public partial class MobileVersionViewModel : ObservableObject
 		catch (Exception ex)
 		{
 			global::Android.Util.Log.Warn("KEViUpdate", $"Android update check failed: {ex.Message}");
+			CanDownloadUpdate = _availableUpdate != null && !IsUpdateReady && !IsDownloading;
 			if (!automatic)
 				SetStatus("MobileVersionCheckFailed");
 		}
@@ -194,59 +292,56 @@ public partial class MobileVersionViewModel : ObservableObject
 		IsBusy = true;
 		IsDownloading = true;
 		IsUpdateReady = false;
+		CanDownloadUpdate = false;
+		CanInstallUpdate = false;
 		DownloadProgress = 0;
 		DownloadProgressMax = 0;
 		DownloadProgressText = string.Empty;
 		IsDownloadIndeterminate = true;
 		SetStatus("MobileVersionDownloading", candidate.Release.TagName);
 
-		string? tempPath = null;
+		var downloadCancellation = new CancellationTokenSource();
+		_downloadCancellation = downloadCancellation;
+		var tempPath = Path.Combine(
+			MainActivity.GetApkUpdateDirectory(),
+			Path.GetFileName(candidate.Asset!.Name) + ".download");
 		try
 		{
 			var updateDirectory = MainActivity.GetApkUpdateDirectory();
 			Directory.CreateDirectory(updateDirectory);
 			var fileName = Path.GetFileName(candidate.Asset!.Name);
 			var targetPath = Path.Combine(updateDirectory, fileName);
-			tempPath = targetPath + ".download";
 			DeleteFileIfExists(tempPath);
 
-			using var response = await _client.SendAsync(
-				new HttpRequestMessage(HttpMethod.Get, candidate.Asset.BrowserDownloadUrl),
-				HttpCompletionOption.ResponseHeadersRead);
-			response.EnsureSuccessStatusCode();
-
-			var contentLength = response.Content.Headers.ContentLength;
-			DownloadProgressMax = contentLength is > 0 ? contentLength.Value : 0;
+			DownloadProgressMax = candidate.Asset.Size;
 			IsDownloadIndeterminate = DownloadProgressMax <= 0;
-			await using (var source = await response.Content.ReadAsStreamAsync())
-			await using (var destination = new FileStream(
+			DownloadProgressText = string.Format(
+				CultureInfo.CurrentCulture,
+				"0.0 / {0:0.0} MB · GitHub",
+				candidate.Asset.Size / 1024d / 1024d);
+			await GitHubReleaseDownloader.DownloadAsync(
+				_client,
+				candidate.Asset,
 				tempPath,
-				FileMode.Create,
-				FileAccess.Write,
-				FileShare.None,
-				81920,
-				FileOptions.Asynchronous | FileOptions.SequentialScan))
-			{
-				var buffer = new byte[81920];
-				long downloaded = 0;
-				int read;
-				while ((read = await source.ReadAsync(buffer)) > 0)
+				new Progress<GitHubReleaseDownloadProgress>(value =>
 				{
-					await destination.WriteAsync(buffer.AsMemory(0, read));
-					downloaded += read;
-					DownloadProgress = downloaded;
-					DownloadProgressText = contentLength is > 0
+					DownloadProgress = value.BytesReceived;
+					DownloadProgressText = value.TotalBytes is { } total
 						? string.Format(
 							CultureInfo.CurrentCulture,
-							"{0:0.0} / {1:0.0} MB",
-							downloaded / 1024d / 1024d,
-							contentLength.Value / 1024d / 1024d)
+							"{0:0.0} / {1:0.0} MB · {2} 路连接 · {3} 次重连",
+							value.BytesReceived / 1024d / 1024d,
+							total / 1024d / 1024d,
+							value.ActiveSegments,
+							value.ReconnectCount)
 						: string.Format(
 							CultureInfo.CurrentCulture,
-							"{0:0.0} MB",
-							downloaded / 1024d / 1024d);
-				}
-			}
+							"{0:0.0} MB · {1} 路连接 · {2} 次重连",
+							value.BytesReceived / 1024d / 1024d,
+							value.ActiveSegments,
+							value.ReconnectCount);
+				}),
+				downloadCancellation.Token);
 
 			var expectedHash = candidate.Asset.GetSha256Hash();
 			if (!string.IsNullOrWhiteSpace(expectedHash))
@@ -258,25 +353,54 @@ public partial class MobileVersionViewModel : ObservableObject
 			}
 
 			File.Move(tempPath, targetPath, overwrite: true);
-			tempPath = null;
 			_downloadedApkPath = targetPath;
+			_downloadedAssetName = candidate.Asset.Name;
+			_downloadedAssetDigest = candidate.Asset.Digest;
 			ReadyReleaseTag = candidate.Release.TagName;
+			PersistPendingInstall();
 			IsUpdateReady = true;
+			CanDownloadUpdate = false;
+			CanInstallUpdate = true;
 			SetStatus("MobileVersionReadyToInstall", candidate.Release.TagName);
+		}
+		catch (OperationCanceledException) when (downloadCancellation.IsCancellationRequested)
+		{
+			CanDownloadUpdate = _availableUpdate != null;
+			SetStatus("MobileVersionDownloadCancelled");
 		}
 		catch (Exception ex)
 		{
 			global::Android.Util.Log.Error("KEViUpdate", $"Android APK download failed: {ex}");
-			SetStatus("MobileVersionDownloadFailed");
+			_downloadedApkPath = null;
+			_downloadedAssetName = null;
+			_downloadedAssetDigest = null;
+			ReadyReleaseTag = null;
+			IsUpdateReady = false;
+			CanDownloadUpdate = _availableUpdate != null;
+			CanInstallUpdate = false;
+			DeletePendingInstallState();
+			SetStatus(
+				"MobileVersionDownloadFailedDetail",
+				ex.GetBaseException().Message);
 		}
 		finally
 		{
-			if (tempPath != null)
+			if (!IsUpdateReady)
 				DeleteFileIfExists(tempPath);
+			downloadCancellation.Dispose();
+			if (ReferenceEquals(_downloadCancellation, downloadCancellation))
+				_downloadCancellation = null;
 			IsDownloading = false;
 			IsBusy = false;
 			IsDownloadIndeterminate = false;
 		}
+	}
+
+	private void CancelDownload()
+	{
+		if (!IsDownloading || _downloadCancellation is not { } cancellation)
+			return;
+		cancellation.Cancel();
 	}
 
 	private void InstallDownloadedUpdate()
@@ -284,6 +408,7 @@ public partial class MobileVersionViewModel : ObservableObject
 		if (!IsUpdateReady || string.IsNullOrWhiteSpace(_downloadedApkPath))
 			return;
 
+		PersistPendingInstall();
 		var result = MainActivity.InstallApk(_downloadedApkPath, UpdateMimeType);
 		SetStatus(result switch
 		{
@@ -292,6 +417,51 @@ public partial class MobileVersionViewModel : ObservableObject
 			ApkInstallResult.FileMissing => "MobileVersionInstallFileMissing",
 			_ => "MobileVersionInstallFailed",
 		});
+	}
+
+	private void RestorePendingInstall()
+	{
+		var preferences = global::Android.App.Application.Context
+			.GetSharedPreferences("kevi", FileCreationMode.Private);
+		var path = preferences?.GetString(PendingInstallPathKey, null);
+		var releaseTag = preferences?.GetString(PendingInstallReleaseKey, null);
+		var assetName = preferences?.GetString(PendingInstallAssetNameKey, null);
+		var digest = preferences?.GetString(PendingInstallDigestKey, null);
+		if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+		{
+			DeletePendingInstallState();
+			return;
+		}
+		if (!string.IsNullOrWhiteSpace(releaseTag) &&
+			ParseVersion(AppVersion) >= ParseVersion(releaseTag))
+		{
+			DeleteFileIfExists(path);
+			DeletePendingInstallState();
+			return;
+		}
+
+		_downloadedApkPath = path;
+		_downloadedAssetName = assetName ?? Path.GetFileName(path);
+		_downloadedAssetDigest = digest;
+		ReadyReleaseTag = releaseTag;
+		IsUpdateReady = true;
+		CanDownloadUpdate = false;
+		CanInstallUpdate = true;
+		SetStatus("MobileVersionPendingInstall", releaseTag ?? string.Empty);
+	}
+
+	private void PersistPendingInstall()
+	{
+		if (string.IsNullOrWhiteSpace(_downloadedApkPath))
+			return;
+		var preferences = global::Android.App.Application.Context
+			.GetSharedPreferences("kevi", FileCreationMode.Private);
+		preferences?.Edit()?
+			.PutString(PendingInstallPathKey, _downloadedApkPath)?
+			.PutString(PendingInstallReleaseKey, ReadyReleaseTag)?
+			.PutString(PendingInstallAssetNameKey, _downloadedAssetName)?
+			.PutString(PendingInstallDigestKey, _downloadedAssetDigest)?
+			.Apply();
 	}
 
 	private void SetStatus(string resourceKey, params object?[] arguments)
@@ -337,6 +507,18 @@ public partial class MobileVersionViewModel : ObservableObject
 		{
 			// A stale download is harmless; the next attempt can replace it.
 		}
+	}
+
+	private static void DeletePendingInstallState()
+	{
+		var preferences = global::Android.App.Application.Context
+			.GetSharedPreferences("kevi", FileCreationMode.Private);
+		preferences?.Edit()?
+			.Remove(PendingInstallPathKey)?
+			.Remove(PendingInstallReleaseKey)?
+			.Remove(PendingInstallAssetNameKey)?
+			.Remove(PendingInstallDigestKey)?
+			.Apply();
 	}
 
 	private static void CleanupDownloadedUpdates()
