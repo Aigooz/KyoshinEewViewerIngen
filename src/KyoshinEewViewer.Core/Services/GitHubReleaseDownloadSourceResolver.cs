@@ -15,11 +15,18 @@ public sealed record GitHubReleaseDownloadSource(Uri Uri, string Name);
 
 public static class GitHubReleaseDownloadSourceResolver
 {
-	private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(20);
+	private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(12);
+
+	// GitHub 加速镜像（前缀式代理），用于网络受限地区加速 Release 资产下载。
+	// 只有在 GitHub 提供该资产的 SHA-256 digest 时才会启用，下载完成后仍会强制校验。
+	// 注意：清华 TUNA 等高校镜像只镜像白名单仓库，实测本仓库会返回 404，因此不在此列。
+	// 列表按实测速度排列；探测阶段会并行测速，并优先选用响应最快的可用源。
 	private static readonly (string Prefix, string Name)[] GitHubMirrors = [
-		("https://ghproxy.net/", "ghproxy.net"),
-		("https://ghfast.top/", "ghfast.top"),
 		("https://gh-proxy.com/", "gh-proxy.com"),
+		("https://ghproxy.net/", "ghproxy.net"),
+		("https://gh.nxnow.top/", "gh.nxnow.top"),
+		("https://gh.monlor.com/", "gh.monlor.com"),
+		("https://ghfast.top/", "ghfast.top"),
 	];
 
 	public static IReadOnlyList<GitHubReleaseDownloadSource> GetCandidates(GitHubReleaseAsset asset)
@@ -66,54 +73,23 @@ public static class GitHubReleaseDownloadSourceResolver
 
 		var sources = GetCandidates(asset);
 		var probeEnd = Math.Min(1023, asset.Size - 1);
-		var probes = sources.Select(async (source, index) =>
-		{
-			using var linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-			linkedCancellation.CancelAfter(ProbeTimeout);
-			try
-			{
-				using var response = await SendRangeRequestAsync(
-					client,
-					source,
-					0,
-					probeEnd,
-					asset.Size,
-					linkedCancellation.Token)
-					.ConfigureAwait(false);
-				var probeBytes = await response.Content
-					.ReadAsByteArrayAsync(linkedCancellation.Token)
-					.ConfigureAwait(false);
-				if (probeBytes.Length != probeEnd + 1)
-					throw new ProbeRejectedException(
-						$"The download source {source.Name} returned {probeBytes.Length} bytes " +
-						$"for a {probeEnd + 1}-byte range probe.");
-				return new ProbeResult(index, source, ProbeState.Ready);
-			}
-			catch (ProbeRejectedException)
-			{
-				return new ProbeResult(index, source, ProbeState.Rejected);
-			}
-			catch (HttpRequestException ex)
-				when (ex.StatusCode is HttpStatusCode statusCode &&
-					(int)statusCode is >= 400 and < 500)
-			{
-				return new ProbeResult(index, source, ProbeState.Rejected);
-			}
-			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-			{
-				throw;
-			}
-			catch (Exception)
-			{
-				// Connection problems must not permanently discard a source.
-				return new ProbeResult(index, source, ProbeState.TransientFailure);
-			}
-		}).ToArray();
+		var probes = sources
+			.Select((source, index) => ProbeSourceAsync(
+				client,
+				source,
+				index,
+				probeEnd,
+				asset.Size,
+				cancellationToken))
+			.ToArray();
 
 		var probeResults = await Task.WhenAll(probes).ConfigureAwait(false);
 		var workingSources = probeResults
 			.Where(result => result.State != ProbeState.Rejected)
 			.OrderBy(result => result.State == ProbeState.Ready ? 0 : 1)
+			// 以 100ms 为粒度按实测响应速度排序：明显更快的镜像优先；
+			// 相近的源仍按声明顺序，保持官方源在同等条件下的优先级。
+			.ThenBy(result => (long)(result.Elapsed.TotalMilliseconds / 100))
 			.ThenBy(result => result.Index)
 			.Select(result => result.Source)
 			.ToList();
@@ -123,6 +99,57 @@ public static class GitHubReleaseDownloadSourceResolver
 				$"No GitHub release download source passed the 1 KB range probe. " +
 				$"Tried {string.Join(", ", sources.Select(source => source.Name))}.");
 		return workingSources;
+	}
+
+	private static async Task<ProbeResult> ProbeSourceAsync(
+		HttpClient client,
+		GitHubReleaseDownloadSource source,
+		int index,
+		long probeEnd,
+		long assetSize,
+		CancellationToken cancellationToken)
+	{
+		using var linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+		linkedCancellation.CancelAfter(ProbeTimeout);
+		var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+		try
+		{
+			using var response = await SendRangeRequestAsync(
+				client,
+				source,
+				0,
+				probeEnd,
+				assetSize,
+				linkedCancellation.Token)
+				.ConfigureAwait(false);
+			var probeBytes = await response.Content
+				.ReadAsByteArrayAsync(linkedCancellation.Token)
+				.ConfigureAwait(false);
+			if (probeBytes.Length != probeEnd + 1)
+				throw new ProbeRejectedException(
+					$"The download source {source.Name} returned {probeBytes.Length} bytes " +
+					$"for a {probeEnd + 1}-byte range probe.");
+			return new ProbeResult(index, source, ProbeState.Ready, stopwatch.Elapsed);
+		}
+		catch (ProbeRejectedException)
+		{
+			return new ProbeResult(index, source, ProbeState.Rejected, stopwatch.Elapsed);
+		}
+		catch (HttpRequestException ex)
+			when (ex.StatusCode is HttpStatusCode statusCode &&
+				(int)statusCode is >= 400 and < 500)
+		{
+			return new ProbeResult(index, source, ProbeState.Rejected, stopwatch.Elapsed);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			throw;
+		}
+		catch (Exception)
+		{
+			// Connection problems must not permanently discard a source.
+			return new ProbeResult(index, source, ProbeState.TransientFailure, stopwatch.Elapsed);
+		}
 	}
 
 	private static async Task<HttpResponseMessage> SendRangeRequestAsync(
@@ -183,7 +210,8 @@ public static class GitHubReleaseDownloadSourceResolver
 	private sealed record ProbeResult(
 		int Index,
 		GitHubReleaseDownloadSource Source,
-		ProbeState State);
+		ProbeState State,
+		TimeSpan Elapsed);
 
 	private static Uri? TryResolveAssetApiUrl(GitHubReleaseAsset asset)
 	{

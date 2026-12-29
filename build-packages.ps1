@@ -10,13 +10,13 @@
 .EXAMPLE
   pwsh -File .\build-packages.ps1
   pwsh -File .\build-packages.ps1 -Target android
-  pwsh -File .\build-packages.ps1 -Version 1.2.7 -UpdateRoot
+  pwsh -File .\build-packages.ps1 -Version 1.2.8 -UpdateRoot
 #>
 [CmdletBinding()]
 param(
     [ValidateSet('both', 'windows', 'android')]
     [string]$Target = 'both',
-    [string]$Version = '1.2.7',
+    [string]$Version = '1.2.8',
     [switch]$UpdateRoot
 )
 

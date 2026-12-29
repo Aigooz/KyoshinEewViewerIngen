@@ -4,9 +4,9 @@
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
-| Windows | `dist/windows/KyoshinEewViewer.exe` | x64，自包含单文件，免安装，双击即用（当前 1.2.7） |
-| Android 真机 | `dist/android/KEVi-1.2.7-android-arm64.apk` | arm64-v8a |
-| Android 模拟器 | `dist/android/KEVi-1.2.7-android-x64.apk` | x86_64 |
+| Windows | `dist/windows/KyoshinEewViewer.exe` | x64，自包含单文件，免安装，双击即用（当前 1.2.8） |
+| Android 真机 | `dist/android/KEVi-1.2.8-android-arm64.apk` | arm64-v8a |
+| Android 模拟器 | `dist/android/KEVi-1.2.8-android-x64.apk` | x86_64 |
 
 ## 源码位置
 
@@ -34,7 +34,7 @@ pwsh -File .\build-packages.ps1 -Target android
 改版本号、并同时刷新仓库根的正式 exe：
 
 ```powershell
-pwsh -File .\build-packages.ps1 -Version 1.2.7 -UpdateRoot
+pwsh -File .\build-packages.ps1 -Version 1.2.8 -UpdateRoot
 ```
 
 脚本使用共享 Android SDK `D:\Android\Sdk`，产物覆盖 `dist\windows` 与 `dist\android`。

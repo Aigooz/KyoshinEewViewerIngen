@@ -1,7 +1,7 @@
 # KEVi Android 版
 
 Android 版复用桌面端的 Avalonia 界面和共享业务层，包名为
-`net.ingen084.kyoshineewviewer`。当前版本为 `1.2.7`（versionCode 10207），
+`net.ingen084.kyoshineewviewer`。当前版本为 `1.2.8`（versionCode 10208），
 最低支持 Android 6.0（API 23），目标 API 36。
 
 ## 功能范围
@@ -46,8 +46,12 @@ Release 工作流会为每个标签生成两个 APK：
 官方网页下载与镜像备用源：
 
 - `HttpClient.Timeout` 设为 `Timeout.InfiniteTimeSpan`，不设置应用层下载总时长。
-- 下载前并行探测各源 1 KB Range；探测失败不会永久淘汰源。官方 JSON API
-  明确返回 4xx 时才跳过该源；镜像仅在有 SHA-256 digest 时启用。
+- 内置 GitHub 加速镜像 `gh-proxy.com`、`ghproxy.net`、`gh.nxnow.top`、
+  `gh.monlor.com`、`ghfast.top`，用于网络受限地区加速下载。清华 TUNA 等高校
+  镜像只镜像白名单仓库、实测不覆盖本仓库，因此未接入。
+- 下载前并行探测各源 1 KB Range（单源超时 12 秒），按实测响应速度优先选用最快的
+  可用源；探测失败不会永久淘汰源。官方 JSON API 明确返回 4xx 时才跳过该源；
+  镜像仅在有 SHA-256 digest 时启用。
 - 首轮使用标准完整 `GET`，要求 HTTP 200、资产字节总数匹配且无
   `Content-Encoding`；断线后才用 `Range: bytes=N-` 从实际落盘长度续传，
   并要求 HTTP 206、`Content-Range` 起点和总长完全匹配。
@@ -76,9 +80,9 @@ Release 工作流要求以下四个 GitHub Actions Secrets 全部存在：
 同一个发行密钥，Android 才允许覆盖安装并保留应用数据。早期 `1.2.1` Release
 曾使用调试签名，切换到固定发行签名时需要卸载旧版并安装一次新 APK。
 
-标签需匹配 `MAJOR.MINOR.PATCH`，例如 `1.2.7`。工作流使用标签解析
+标签需匹配 `MAJOR.MINOR.PATCH`，例如 `1.2.8`。工作流使用标签解析
 `versionName`，并按 `MAJOR * 10000 + MINOR * 100 + PATCH` 生成确定性的
-`versionCode`（`1.2.7` 对应 `10207`），然后将 `draft: false` 的 Release
+`versionCode`（`1.2.8` 对应 `10208`），然后将 `draft: false` 的 Release
 连同桌面端和 Android APK 一起发布。构建前后都会校验包名、版本号、ABI
 以及 APK Signature Scheme v2/v3；调试签名会被拒绝。
 
@@ -121,7 +125,7 @@ adb install -r out\android-arm64\*-Signed.apk
 
 ## 已验证
 
-- 当前 1.2.7 x64 构建在 Android 15（API 35）x86_64 模拟器上完成构建和运行复查。
+- 当前 1.2.8 x64 构建在 Android 15（API 35）x86_64 模拟器上完成构建和运行复查。
 - 地震情报历史列表、震度数据库筛选页、各地の震度树形列表和 Android
   分层返回行为已在 1080 x 2340 竖屏模拟器中验证；页面与底部导航没有重叠。
 - 实时 EEW 顶部警报条已在模拟器中验证 `第03報` 到 `第04報・最終` 的更新，

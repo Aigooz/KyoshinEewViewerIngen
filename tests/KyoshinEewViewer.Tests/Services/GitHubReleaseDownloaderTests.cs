@@ -214,7 +214,7 @@ public class GitHubReleaseDownloaderTests
 			Assert.True(handler.ForbiddenResponseCount >= 2);
 			Assert.Contains(
 				handler.RequestedHosts,
-				host => host is "ghproxy.net" or "ghfast.top" or "gh-proxy.com");
+				host => host is "gh-proxy.com" or "ghproxy.net" or "gh.nxnow.top" or "gh.monlor.com" or "ghfast.top");
 		}
 		finally
 		{
@@ -258,7 +258,10 @@ public class GitHubReleaseDownloaderTests
 			Assert.NotNull(request.RequestUri);
 			Assert.Contains(
 				request.RequestUri.Host,
-				new[] { "api.github.com", "github.com", "ghproxy.net", "ghfast.top", "gh-proxy.com" });
+				new[] {
+					"api.github.com", "github.com",
+					"gh-proxy.com", "ghproxy.net", "gh.nxnow.top", "gh.monlor.com", "ghfast.top",
+				});
 			lock (_requestedHostsLock)
 				RequestedHosts.Add(request.RequestUri.Host);
 			LastRequestUri = request.RequestUri;
