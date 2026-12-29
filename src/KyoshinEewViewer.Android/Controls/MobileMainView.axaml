@@ -18,117 +18,159 @@
         <Style Selector="TextBlock.icon">
             <Setter Property="FontFamily" Value="{DynamicResource IconFont}" />
         </Style>
+        <!-- M3 icon button: 48dp touch target with circular press state -->
         <Style Selector="Button.mobileToolButton">
-            <Setter Property="Width" Value="44" />
-            <Setter Property="Height" Value="44" />
+            <Setter Property="Width" Value="48" />
+            <Setter Property="Height" Value="48" />
             <Setter Property="Padding" Value="0" />
-            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="CornerRadius" Value="24" />
             <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
+        <Style Selector="Button.mobileToolButton:pointerover">
+            <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
+        </Style>
+        <Style Selector="Button.mobileToolButton:pressed">
+            <Setter Property="Background" Value="{DynamicResource EmphasisForegroundColor}" />
+            <Setter Property="Opacity" Value="0.85" />
+        </Style>
+        <!-- M3 navigation bar item (3-5 destinations, always labeled) -->
         <Style Selector="Button.bottomNav">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="6,4" />
-            <Setter Property="Margin" Value="3,2" />
-            <Setter Property="Height" Value="58" />
+            <Setter Property="Padding" Value="2,4" />
+            <Setter Property="Height" Value="64" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="VerticalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="CornerRadius" Value="12" />
         </Style>
         <Style Selector="Button.bottomNav:pointerover">
             <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
         </Style>
         <Style Selector="Button.bottomNav:pressed">
-            <Setter Property="Background" Value="{DynamicResource EmphasisForegroundColor}" />
-            <Setter Property="Opacity" Value="0.82" />
+            <Setter Property="Opacity" Value="0.8" />
         </Style>
-        <Style Selector="Button.bottomNav.active">
-            <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
-            <Setter Property="Foreground" Value="{DynamicResource EmphasisForegroundColor}" />
-        </Style>
-        <Style Selector="Button.seriesItem">
+        <!-- active indicator pill behind the selected icon -->
+        <Style Selector="Border.navPill">
+            <Setter Property="Width" Value="60" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="CornerRadius" Value="15" />
             <Setter Property="Background" Value="Transparent" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.navPill.active">
+            <Setter Property="Background" Value="{DynamicResource EmphasisForegroundColor}" />
+        </Style>
+        <Style Selector="TextBlock.navIcon">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource SubForegroundColor}" />
+        </Style>
+        <Style Selector="TextBlock.navIcon.active">
+            <Setter Property="Foreground" Value="{DynamicResource MainBackgroundColor}" />
+        </Style>
+        <Style Selector="TextBlock.navLabel">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource SubForegroundColor}" />
+        </Style>
+        <Style Selector="TextBlock.navLabel.active">
+            <Setter Property="Foreground" Value="{DynamicResource EmphasisForegroundColor}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <!-- Card-style list item -->
+        <Style Selector="Button.seriesItem">
+            <Setter Property="Background" Value="{DynamicResource DockBackgroundColor}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="MinHeight" Value="66" />
-            <Setter Property="Padding" Value="12,8" />
-            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="MinHeight" Value="62" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="CornerRadius" Value="12" />
         </Style>
         <Style Selector="Button.seriesItem:pointerover">
             <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
         </Style>
         <Style Selector="Button.seriesItem.selected">
-            <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource EmphasisForegroundColor}" />
+            <Setter Property="BorderThickness" Value="2" />
         </Style>
         <Style Selector="Button.eewBanner">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="Padding" Value="2" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         </Style>
         <Style Selector="Button.eewBanner:pointerover">
-            <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
+            <Setter Property="Opacity" Value="0.94" />
         </Style>
         <Style Selector="Button.eewBanner:pressed">
-            <Setter Property="Opacity" Value="0.82" />
+            <Setter Property="Opacity" Value="0.85" />
         </Style>
     </UserControl.Styles>
 
     <Grid RowDefinitions="Auto,Auto,*,Auto"
           ClipToBounds="True"
           TopLevel.AutoSafeAreaPadding="True">
-        <!-- Compact application header -->
+        <!-- Material 3 small top app bar -->
         <Border Grid.Row="0"
                 Background="{DynamicResource TitleBackgroundColor}"
                 BorderBrush="{DynamicResource DockTitleBackgroundColor}"
                 BorderThickness="0,0,0,1"
-                Padding="8,6">
-            <Grid ColumnDefinitions="44,*,44">
+                Padding="4,4">
+            <Grid ColumnDefinitions="Auto,*,Auto" Height="48">
                 <Button Grid.Column="0"
                         Classes="mobileToolButton"
-                        HorizontalAlignment="Center"
+                        HorizontalAlignment="Left"
                         IsVisible="{Binding IsEarthquakeDetailVisible}"
                         Click="CloseSeriesDetail_Click"
                         AutomationProperties.Name="{loc:Localized TemplateEditorBack}"
                         ToolTip.Tip="{loc:Localized TemplateEditorBack}">
-                    <TextBlock Classes="icon" Text="&#xf060;" FontSize="17" />
+                    <TextBlock Classes="icon" Text="&#xf060;" FontSize="18" />
                 </Button>
                 <StackPanel Grid.Column="1"
                             Orientation="Horizontal"
-                            Spacing="7"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center">
-                    <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource EmphasisForegroundColor}" />
+                            Spacing="8"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Margin="4,0,0,0">
+                    <Border Width="9" Height="9" CornerRadius="4.5" Background="{DynamicResource EmphasisForegroundColor}" VerticalAlignment="Center" />
                     <TextBlock Text="{Binding MobileTitle}"
-                               FontSize="17"
+                               FontSize="18"
                                FontWeight="SemiBold"
+                               VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis"
-                               MaxWidth="220" />
+                               MaxWidth="240" />
                 </StackPanel>
 
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right">
-                    <Button Classes="mobileToolButton"
-                            Command="{Binding ToggleSettingsCommand}"
-                            ToolTip.Tip="{loc:Localized MobileSettings}">
-                        <TextBlock Classes="icon" Text="&#xf013;" FontSize="18" />
-                    </Button>
-                </StackPanel>
+                <Button Grid.Column="2"
+                        Classes="mobileToolButton"
+                        HorizontalAlignment="Right"
+                        Command="{Binding ToggleSettingsCommand}"
+                        ToolTip.Tip="{loc:Localized MobileSettings}">
+                    <TextBlock Classes="icon" Text="&#xf013;" FontSize="19" />
+                </Button>
             </Grid>
         </Border>
 
         <!-- The current EEW remains visible above every in-app workspace. -->
         <Border Grid.Row="1"
+                Margin="8,8,8,2"
                 Background="{DynamicResource WarningBackgroundColor}"
                 BorderBrush="{DynamicResource WarningForegroundColor}"
-                BorderThickness="0,0,0,1"
-                Padding="10,8,10,9"
+                BorderThickness="1"
+                CornerRadius="14"
+                Padding="10,9"
                 IsVisible="{Binding IsEewSummaryVisible}">
             <Button Classes="eewBanner" Click="OpenEew_Click">
                 <Grid RowDefinitions="Auto,Auto,Auto"
@@ -408,40 +450,43 @@
             </Grid>
         </Panel>
 
-        <!-- Bottom navigation -->
+        <!-- Bottom navigation (Material 3 navigation bar) -->
         <Border Grid.Row="3"
                 Background="{DynamicResource TitleBackgroundColor}"
                 BorderBrush="{DynamicResource DockTitleBackgroundColor}"
                 BorderThickness="0,1,0,0"
-                Padding="6,2,6,0">
+                Padding="8,4,8,4">
             <Grid ColumnDefinitions="*,*,*"
-                  ColumnSpacing="2"
-                  Height="62">
+                  ColumnSpacing="6"
+                  Height="64">
                 <Button Grid.Column="0"
                         Classes="bottomNav"
-                        Classes.active="{Binding IsFeaturesTabActive}"
                         Command="{Binding OpenDashboardCommand}">
-                    <StackPanel Spacing="1" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Classes="icon" Text="&#xf00a;" FontSize="19" HorizontalAlignment="Center" />
-                        <TextBlock Text="{loc:Localized MobileFeatures}" FontSize="11" HorizontalAlignment="Center" />
+                    <StackPanel Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Border Classes="navPill" Classes.active="{Binding IsFeaturesTabActive}">
+                            <TextBlock Classes="icon navIcon" Classes.active="{Binding IsFeaturesTabActive}" Text="&#xf00a;" />
+                        </Border>
+                        <TextBlock Classes="navLabel" Classes.active="{Binding IsFeaturesTabActive}" Text="{loc:Localized MobileFeatures}" />
                     </StackPanel>
                 </Button>
                 <Button Grid.Column="1"
                         Classes="bottomNav"
-                        Classes.active="{Binding IsMapTabActive}"
                         Command="{Binding ShowMapCommand}">
-                    <StackPanel Spacing="1" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Classes="icon" Text="&#xf279;" FontSize="19" HorizontalAlignment="Center" />
-                        <TextBlock Text="{loc:Localized MobileMap}" FontSize="11" HorizontalAlignment="Center" />
+                    <StackPanel Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Border Classes="navPill" Classes.active="{Binding IsMapTabActive}">
+                            <TextBlock Classes="icon navIcon" Classes.active="{Binding IsMapTabActive}" Text="&#xf279;" />
+                        </Border>
+                        <TextBlock Classes="navLabel" Classes.active="{Binding IsMapTabActive}" Text="{loc:Localized MobileMap}" />
                     </StackPanel>
                 </Button>
                 <Button Grid.Column="2"
                         Classes="bottomNav"
-                        Classes.active="{Binding IsSettingsTabActive}"
                         Command="{Binding ToggleSettingsCommand}">
-                    <StackPanel Spacing="1" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Classes="icon" Text="&#xf013;" FontSize="19" HorizontalAlignment="Center" />
-                        <TextBlock Text="{loc:Localized MobileSettings}" FontSize="11" HorizontalAlignment="Center" />
+                    <StackPanel Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Border Classes="navPill" Classes.active="{Binding IsSettingsTabActive}">
+                            <TextBlock Classes="icon navIcon" Classes.active="{Binding IsSettingsTabActive}" Text="&#xf013;" />
+                        </Border>
+                        <TextBlock Classes="navLabel" Classes.active="{Binding IsSettingsTabActive}" Text="{loc:Localized MobileSettings}" />
                     </StackPanel>
                 </Button>
             </Grid>

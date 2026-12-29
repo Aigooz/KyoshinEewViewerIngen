@@ -355,6 +355,7 @@ sounds/
 HistoricalData/
 # 发布产物与本地构建成品
 发布版/
+/dist/
 *.exe
 *.lnk
 # 工作区本地数据与记忆
