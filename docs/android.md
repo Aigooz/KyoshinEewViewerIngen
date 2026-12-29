@@ -1,7 +1,7 @@
 # KEVi Android 版
 
 Android 版复用桌面端的 Avalonia 界面和共享业务层，包名为
-`net.ingen084.kyoshineewviewer`。当前版本为 `1.2.6`（versionCode 10206），
+`net.ingen084.kyoshineewviewer`。当前版本为 `1.2.7`（versionCode 10207），
 最低支持 Android 6.0（API 23），目标 API 36。
 
 ## 功能范围
@@ -10,7 +10,8 @@ Android 版复用桌面端的 Avalonia 界面和共享业务层，包名为
 地震情报、津波情报、雨云雷达、QZSS 灾危通报、地图、系列详情、声音、
 通知与设置。移动壳层额外提供：
 
-- “功能 / 地图 / 设置”三项底部导航，声音控制不占用一级导航。
+- “功能 / 地图 / 设置”三项 Material 3 底部导航（图标胶囊激活态、始终显示文字、
+  48dp 触达），声音控制不占用一级导航。
 - 全屏手机设置页，覆盖外观、功能、通知、声音、地图、强震监测和高级设置。
 - 地图缩放、复位、当前位置保存和图片分享。
 - 历史地震回放、观测点编辑、NIED CSV 导入、反馈和诊断日志分享。
@@ -75,9 +76,9 @@ Release 工作流要求以下四个 GitHub Actions Secrets 全部存在：
 同一个发行密钥，Android 才允许覆盖安装并保留应用数据。早期 `1.2.1` Release
 曾使用调试签名，切换到固定发行签名时需要卸载旧版并安装一次新 APK。
 
-标签需匹配 `MAJOR.MINOR.PATCH`，例如 `1.2.6`。工作流使用标签解析
+标签需匹配 `MAJOR.MINOR.PATCH`，例如 `1.2.7`。工作流使用标签解析
 `versionName`，并按 `MAJOR * 10000 + MINOR * 100 + PATCH` 生成确定性的
-`versionCode`（`1.2.6` 对应 `10206`），然后将 `draft: false` 的 Release
+`versionCode`（`1.2.7` 对应 `10207`），然后将 `draft: false` 的 Release
 连同桌面端和 Android APK 一起发布。构建前后都会校验包名、版本号、ABI
 以及 APK Signature Scheme v2/v3；调试签名会被拒绝。
 
@@ -120,7 +121,7 @@ adb install -r out\android-arm64\*-Signed.apk
 
 ## 已验证
 
-- 当前 1.2.6 x64 构建在 Android 15（API 35）x86_64 模拟器上完成构建和运行复查。
+- 当前 1.2.7 x64 构建在 Android 15（API 35）x86_64 模拟器上完成构建和运行复查。
 - 地震情报历史列表、震度数据库筛选页、各地の震度树形列表和 Android
   分层返回行为已在 1080 x 2340 竖屏模拟器中验证；页面与底部导航没有重叠。
 - 实时 EEW 顶部警报条已在模拟器中验证 `第03報` 到 `第04報・最終` 的更新，

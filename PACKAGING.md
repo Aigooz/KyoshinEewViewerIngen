@@ -4,9 +4,9 @@
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
-| Windows | `dist/windows/KyoshinEewViewer.exe` | x64，自包含单文件，免安装，双击即用（当前 1.2.6） |
-| Android 真机 | `dist/android/KEVi-1.2.6-android-arm64.apk` | arm64-v8a |
-| Android 模拟器 | `dist/android/KEVi-1.2.6-android-x64.apk` | x86_64 |
+| Windows | `dist/windows/KyoshinEewViewer.exe` | x64，自包含单文件，免安装，双击即用（当前 1.2.7） |
+| Android 真机 | `dist/android/KEVi-1.2.7-android-arm64.apk` | arm64-v8a |
+| Android 模拟器 | `dist/android/KEVi-1.2.7-android-x64.apk` | x86_64 |
 
 ## 源码位置
 
