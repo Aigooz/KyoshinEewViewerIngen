@@ -51,6 +51,9 @@ public partial class MobileVersionViewModel : ObservableObject
 	private string? _lastStatusResourceKey;
 	private object?[] _lastStatusArguments = [];
 	private CancellationTokenSource? _downloadCancellation;
+	// Track releases already surfaced through the in-app dialog so the automatic
+	// check does not re-open the popup for the same release within a session.
+	private readonly HashSet<string> _promptedUpdateReleases = new(StringComparer.OrdinalIgnoreCase);
 
 	public string AppVersion => MainActivity.AppVersionText;
 	public string AndroidVersion => MainActivity.AndroidVersionText;
@@ -101,6 +104,16 @@ public partial class MobileVersionViewModel : ObservableObject
 
 	[ObservableProperty]
 	public partial string? ReadyReleaseTag { get; set; }
+
+	[ObservableProperty]
+	public partial bool IsUpdatePromptVisible { get; set; }
+
+	public string UpdatePromptMessage
+		=> AvailableReleaseTag is { Length: > 0 } tag
+			? string.Format(LocalizedExtension.Get("MobileVersionAvailable"), tag)
+			: LocalizedExtension.Get("UpdateAvailable");
+	partial void OnAvailableReleaseTagChanged(string? value)
+		=> OnPropertyChanged(nameof(UpdatePromptMessage));
 
 	public IAsyncRelayCommand CheckForUpdatesCommand { get; }
 	public IAsyncRelayCommand DownloadUpdateCommand { get; }
@@ -207,6 +220,7 @@ public partial class MobileVersionViewModel : ObservableObject
 				IsUpdateReady = false;
 				CanDownloadUpdate = false;
 				CanInstallUpdate = false;
+				IsUpdatePromptVisible = false;
 				ReadyReleaseTag = null;
 				_downloadedApkPath = null;
 				_downloadedAssetName = null;
@@ -274,6 +288,10 @@ public partial class MobileVersionViewModel : ObservableObject
 					latest.Release.TagName);
 				SetLastNotifiedRelease(latest.Release.TagName);
 			}
+			// 自動チェックで新しいリリースを見つけたら、アプリ内ダイアログでも通知する。
+			// 同じリリースではセッション中に一度だけ表示する。
+			if (automatic && _promptedUpdateReleases.Add(latest.Release.TagName))
+				IsUpdatePromptVisible = true;
 		}
 		catch (Exception ex)
 		{
@@ -422,11 +440,21 @@ public partial class MobileVersionViewModel : ObservableObject
 		cancellation.Cancel();
 	}
 
+	[RelayCommand]
+	private void DismissUpdatePrompt()
+	{
+		IsUpdatePromptVisible = false;
+		// 「後で」を選んだリリースは、このセッション中は自動ダイアログを出さない。
+		if (AvailableReleaseTag is { Length: > 0 } tag)
+			_promptedUpdateReleases.Add(tag);
+	}
+
 	private void InstallDownloadedUpdate()
 	{
 		if (!IsUpdateReady || string.IsNullOrWhiteSpace(_downloadedApkPath))
 			return;
 
+		IsUpdatePromptVisible = false;
 		PersistPendingInstall();
 		var result = MainActivity.InstallApk(_downloadedApkPath, UpdateMimeType);
 		SetStatus(result switch
@@ -496,6 +524,7 @@ public partial class MobileVersionViewModel : ObservableObject
 	{
 		OnPropertyChanged(nameof(UpdateDescription));
 		OnPropertyChanged(nameof(InstallationDescription));
+		OnPropertyChanged(nameof(UpdatePromptMessage));
 		if (_lastStatusResourceKey is { } resourceKey && CheckStatus is not null)
 			SetStatus(resourceKey, _lastStatusArguments);
 	}

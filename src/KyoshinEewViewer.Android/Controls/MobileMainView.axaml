@@ -1163,5 +1163,68 @@
                Background="{DynamicResource MainBackgroundColor}">
             <controls:MobileSetupWizardView DataContext="{Binding SetupWizard}" />
         </Panel>
+
+        <!-- 自動更新チェックで新しいリリースが見つかったときのアプリ内ダイアログ -->
+        <Panel Grid.RowSpan="4"
+               IsVisible="{Binding Version.IsUpdatePromptVisible}"
+               Background="#66000000">
+            <Border MaxWidth="360"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Margin="24"
+                    Padding="20"
+                    CornerRadius="16"
+                    Background="{DynamicResource DockBackgroundColor}"
+                    BorderBrush="{DynamicResource DockTitleBackgroundColor}"
+                    BorderThickness="1">
+                <StackPanel Spacing="12" DataContext="{Binding Version}">
+                    <TextBlock Text="{loc:Localized UpdateAvailable}"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding UpdatePromptMessage}"
+                               FontSize="14"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource SubForegroundColor}" />
+                    <ProgressBar Value="{Binding DownloadProgress}"
+                                 Maximum="{Binding DownloadProgressMax}"
+                                 IsIndeterminate="{Binding IsDownloadIndeterminate}"
+                                 IsVisible="{Binding IsDownloading}"
+                                 Height="6" />
+                    <TextBlock Text="{Binding DownloadProgressText}"
+                               IsVisible="{Binding IsDownloading}"
+                               FontSize="12"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource SubForegroundColor}" />
+                    <TextBlock Text="{Binding CheckStatus}"
+                               IsVisible="{Binding CheckStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                               FontSize="12"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource SubForegroundColor}" />
+                    <Button Content="{loc:Localized MobileVersionDownload}"
+                            Command="{Binding DownloadUpdateCommand}"
+                            IsVisible="{Binding CanDownloadUpdate}"
+                            Classes="accent"
+                            HorizontalAlignment="Stretch"
+                            MinHeight="48" />
+                    <Button Content="{loc:Localized MobileVersionInstall}"
+                            Command="{Binding InstallUpdateCommand}"
+                            IsVisible="{Binding IsUpdateReady}"
+                            Classes="accent"
+                            HorizontalAlignment="Stretch"
+                            MinHeight="48" />
+                    <Button Content="{loc:Localized MobileVersionCancelDownload}"
+                            Command="{Binding CancelDownloadCommand}"
+                            IsVisible="{Binding IsDownloading}"
+                            HorizontalAlignment="Stretch"
+                            MinHeight="48" />
+                    <Button Content="{loc:Localized Close}"
+                            Command="{Binding DismissUpdatePromptCommand}"
+                            IsVisible="{Binding !IsDownloading}"
+                            HorizontalAlignment="Stretch"
+                            MinHeight="48" />
+                </StackPanel>
+            </Border>
+        </Panel>
     </Grid>
 </UserControl>
