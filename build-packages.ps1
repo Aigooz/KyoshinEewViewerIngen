@@ -23,6 +23,11 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 
+# 语义化版本强制：MAJOR.MINOR.PATCH（三段纯数字，禁止前导零）。
+if ($Version -notmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
+    throw "版本号 '$Version' 必须遵循语义化版本规范 MAJOR.MINOR.PATCH（例如 1.2.10）。"
+}
+
 $env:ANDROID_HOME = 'D:\Android\Sdk'
 $env:ANDROID_SDK_ROOT = 'D:\Android\Sdk'
 $env:ANDROID_AVD_HOME = 'D:\Android\Avd'

@@ -11,6 +11,7 @@
         <ApplicationId>net.ingen084.kyoshineewviewer</ApplicationId>
         <ApplicationVersion>10210</ApplicationVersion>
         <ApplicationDisplayVersion>1.2.10</ApplicationDisplayVersion>
+        <ValidateApplicationDisplayVersion>true</ValidateApplicationDisplayVersion>
         <AndroidPackageFormat>apk</AndroidPackageFormat>
         <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
         <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>

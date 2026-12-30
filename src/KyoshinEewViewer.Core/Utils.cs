@@ -116,6 +116,19 @@ public static class Utils
 	}
 
 	/// <summary>
+	/// 语义化版本（Semantic Versioning）强制格式：主版本号.次版本号.修订号，
+	/// 即 MAJOR.MINOR.PATCH（三段纯数字，例如 1.2.10）。
+	/// 整个项目、构建与发布流程都必须遵守该格式，详见 docs/versioning.md。
+	/// </summary>
+	public const string SemanticVersionPattern =
+		@"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$";
+
+	/// <summary>判断版本字符串是否符合语义化版本 MAJOR.MINOR.PATCH 格式。</summary>
+	public static bool IsSemanticVersion(string? value)
+		=> !string.IsNullOrWhiteSpace(value) &&
+			System.Text.RegularExpressions.Regex.IsMatch(value, SemanticVersionPattern);
+
+	/// <summary>
 	/// suffixの優先度を取得する
 	/// </summary>
 	/// <param name="suffix">suffix文字列</param>

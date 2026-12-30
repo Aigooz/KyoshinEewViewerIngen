@@ -84,7 +84,7 @@ Release 工作流要求以下四个 GitHub Actions Secrets 全部存在：
 同一个发行密钥，Android 才允许覆盖安装并保留应用数据。早期 `1.2.1` Release
 曾使用调试签名，切换到固定发行签名时需要卸载旧版并安装一次新 APK。
 
-标签需匹配 `MAJOR.MINOR.PATCH`，例如 `1.2.8`。工作流使用标签解析
+标签必须匹配语义化版本 `MAJOR.MINOR.PATCH`，例如 `1.2.10`（规范与强制校验见 `docs/versioning.md`）。工作流使用标签解析
 `versionName`，并按 `MAJOR * 10000 + MINOR * 100 + PATCH` 生成确定性的
 `versionCode`（`1.2.8` 对应 `10208`），然后将 `draft: false` 的 Release
 连同桌面端和 Android APK 一起发布。构建前后都会校验包名、版本号、ABI

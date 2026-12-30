@@ -2,6 +2,8 @@
 
 `dist/` 存放可直接安装/分发的成品（已加入 `.gitignore`，不进版本库）：
 
+> 版本号规范：所有版本必须为语义化版本 `MAJOR.MINOR.PATCH`（如 `1.2.10`），并已写死进构建与发布流程，详见 `docs/versioning.md`。
+
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
 | Windows | `dist/windows/KyoshinEewViewer.exe` | x64，自包含单文件，免安装，双击即用（当前 1.2.8） |
