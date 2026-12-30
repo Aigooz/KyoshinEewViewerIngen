@@ -5,8 +5,14 @@ using CommunityToolkit.Mvvm.Input;
 using KyoshinEewViewer.Core.Models;
 using KyoshinEewViewer.Localization;
 using KyoshinEewViewer.Series;
+using KyoshinEewViewer.Series.Earthquake.SettingPages;
 using KyoshinEewViewer.Series.KyoshinMonitor.SettingPages;
+using KyoshinEewViewer.Series.Qzss.SettingPages;
+using KyoshinEewViewer.Series.Radar;
+using KyoshinEewViewer.Series.Tsunami.SettingPages;
+using KyoshinEewViewer.Services.ExternalPublishers.Axis;
 using KyoshinEewViewer.Services.Feedback;
+using KyoshinEewViewer.Services.TelegramPublishers.Dmdata;
 using KyoshinEewViewer.ViewModels;
 using KyoshinEewViewer.Views;
 using KyoshinEewViewer.Views.SettingPages;
@@ -26,6 +32,14 @@ public enum MobileSettingsPageKind
 	Sound,
 	Map,
 	KyoshinMonitor,
+	Dmdata,
+	Axis,
+	Voicevox,
+	Earthquake,
+	Tsunami,
+	Radar,
+	ObservationPoints,
+	Replay,
 	Advanced,
 }
 
@@ -58,6 +72,15 @@ public partial class MobileSettingsViewModel : ObservableObject
 	public IReadOnlyList<SeriesViewModel> FeatureSeries { get; }
 	public KyoshinEewViewerConfiguration Config => Source.Config;
 
+	// Pages that ship their own view model. The native mobile pages bind directly
+	// against these instances so account status, commands and statistics keep working.
+	public DmdataSettingPage? DmdataPage { get; }
+	public AxisSettingPage? AxisPage { get; }
+	public KyoshinMonitorReplaySettingPage? ReplayPage { get; }
+	private ObservationPointsDataPageViewModel? _observationPointsPage;
+	public ObservationPointsDataPageViewModel? ObservationPointsPage
+		=> _observationPointsPage ??= CreateObservationPointsPage();
+
 	[ObservableProperty]
 	public partial MobileSettingEntry? SelectedEntry { get; set; }
 
@@ -86,6 +109,14 @@ public partial class MobileSettingsViewModel : ObservableObject
 	public bool IsSoundPage => CurrentPage == MobileSettingsPageKind.Sound;
 	public bool IsMapPage => CurrentPage == MobileSettingsPageKind.Map;
 	public bool IsKyoshinMonitorPage => CurrentPage == MobileSettingsPageKind.KyoshinMonitor;
+	public bool IsDmdataPage => CurrentPage == MobileSettingsPageKind.Dmdata;
+	public bool IsAxisPage => CurrentPage == MobileSettingsPageKind.Axis;
+	public bool IsVoicevoxPage => CurrentPage == MobileSettingsPageKind.Voicevox;
+	public bool IsEarthquakePage => CurrentPage == MobileSettingsPageKind.Earthquake;
+	public bool IsTsunamiPage => CurrentPage == MobileSettingsPageKind.Tsunami;
+	public bool IsRadarPage => CurrentPage == MobileSettingsPageKind.Radar;
+	public bool IsObservationPointsPage => CurrentPage == MobileSettingsPageKind.ObservationPoints;
+	public bool IsReplayPage => CurrentPage == MobileSettingsPageKind.Replay;
 	public bool IsAdvancedPage => CurrentPage == MobileSettingsPageKind.Advanced;
 	public bool IsMarkdownPage => MarkdownContent != null || MarkdownSource != null;
 	public bool IsAdvancedListVisible =>
@@ -101,6 +132,9 @@ public partial class MobileSettingsViewModel : ObservableObject
 		FeatureSeries = source.Series
 			.Where(series => MobileMainViewModel.IsSupportedMobileSeries(series.Meta))
 			.ToArray();
+		DmdataPage = FindPage<DmdataSettingPage>(source.SettingPages);
+		AxisPage = FindPage<AxisSettingPage>(source.SettingPages);
+		ReplayPage = FindPage<KyoshinMonitorReplaySettingPage>(source.SettingPages);
 		BuildEntries();
 		PageTitle = LocalizedExtension.Get("MobileSettings");
 		LocalizationCulture.LanguageChanged += OnLanguageChanged;
@@ -113,7 +147,10 @@ public partial class MobileSettingsViewModel : ObservableObject
 		{
 			if (CurrentPage != MobileSettingsPageKind.Advanced)
 				CurrentPage = MobileSettingsPageKind.Advanced;
-			value.DisplayControl.DataContext = Source;
+			// Pages with their own view model (DM-D.S.S/Axis/replay/observation points) must
+			// keep their self-assigned DataContext instead of being rebound to the desktop VM.
+			if (value.DisplayControl.DataContext is null)
+				value.DisplayControl.DataContext = Source;
 			SelectedControl = IsMarkdownPage ? null : value.DisplayControl;
 			PageTitle = value.Title;
 		}
@@ -141,6 +178,14 @@ public partial class MobileSettingsViewModel : ObservableObject
 			nameof(IsSoundPage),
 			nameof(IsMapPage),
 			nameof(IsKyoshinMonitorPage),
+			nameof(IsDmdataPage),
+			nameof(IsAxisPage),
+			nameof(IsVoicevoxPage),
+			nameof(IsEarthquakePage),
+			nameof(IsTsunamiPage),
+			nameof(IsRadarPage),
+			nameof(IsObservationPointsPage),
+			nameof(IsReplayPage),
 			nameof(IsAdvancedPage),
 			nameof(IsMarkdownPage),
 			nameof(IsAdvancedListVisible),
@@ -162,17 +207,23 @@ public partial class MobileSettingsViewModel : ObservableObject
 
 	public void OpenAdvancedEntry(MobileSettingEntry entry)
 	{
+		// Settings with a native mobile page open as a first-class sub page instead of
+		// embedding the desktop control inside a horizontally scrolling container.
+		if (TryGetNativePageKind(entry.Page, out var kind))
+		{
+			SelectedEntry = null;
+			CurrentPage = kind;
+			PageTitle = entry.Title;
+			return;
+		}
 		CurrentPage = MobileSettingsPageKind.Advanced;
 		SelectedEntry = entry;
 	}
 
 	public void Back()
 	{
-		if (SelectedEntry != null)
-		{
-			SelectedEntry = null;
-			return;
-		}
+		// Android settings are a single level deep: any sub page (native or markdown)
+		// returns straight to the settings home list.
 		BackToList();
 	}
 
@@ -204,7 +255,7 @@ public partial class MobileSettingsViewModel : ObservableObject
 				AddPage(child);
 			return;
 		}
-		if (!page.IsVisible || IsHandledByMobilePage(page))
+		if (!page.IsVisible || IsHandledByMobilePage(page) || IsDesktopOnlyPage(page))
 			return;
 		Entries.Add(new MobileSettingEntry(page, 0));
 	}
@@ -251,6 +302,68 @@ public partial class MobileSettingsViewModel : ObservableObject
 			or BasicSettingPage<KyoshinMonitorMapPage>
 			or BasicSettingPage<KyoshinMonitorEewPage>;
 
+	// Desktop-only power tools that do not translate to a touch-first phone UI.
+	private static bool IsDesktopOnlyPage(ISettingPage page)
+		=> page is BasicSettingPage<WorkflowPage> or QzssSettingPage;
+
+	private static bool TryGetNativePageKind(ISettingPage page, out MobileSettingsPageKind kind)
+	{
+		switch (page)
+		{
+			case DmdataSettingPage:
+				kind = MobileSettingsPageKind.Dmdata;
+				return true;
+			case AxisSettingPage:
+				kind = MobileSettingsPageKind.Axis;
+				return true;
+			case KyoshinMonitorReplaySettingPage:
+				kind = MobileSettingsPageKind.Replay;
+				return true;
+			case BasicSettingPage<VoicevoxPage>:
+				kind = MobileSettingsPageKind.Voicevox;
+				return true;
+			case BasicSettingPage<EarthquakePage>:
+				kind = MobileSettingsPageKind.Earthquake;
+				return true;
+			case BasicSettingPage<TsunamiPage>:
+				kind = MobileSettingsPageKind.Tsunami;
+				return true;
+			case BasicSettingPage<RadarPage>:
+				kind = MobileSettingsPageKind.Radar;
+				return true;
+			case BasicSettingPage<ObservationPointsDataPage>:
+				kind = MobileSettingsPageKind.ObservationPoints;
+				return true;
+			default:
+				kind = MobileSettingsPageKind.None;
+				return false;
+		}
+	}
+
+	private static T? FindPage<T>(IEnumerable<ISettingPage> pages) where T : class, ISettingPage
+	{
+		foreach (var page in pages)
+		{
+			if (page is T match)
+				return match;
+			if (page.SubPages.Length > 0 && FindPage<T>(page.SubPages) is { } nested)
+				return nested;
+		}
+		return null;
+	}
+
+	private static ObservationPointsDataPageViewModel? CreateObservationPointsPage()
+	{
+		try
+		{
+			return new ObservationPointsDataPageViewModel();
+		}
+		catch
+		{
+			return null;
+		}
+	}
+
 	private static string GetPageTitle(MobileSettingsPageKind page)
 		=> page switch
 		{
@@ -260,6 +373,14 @@ public partial class MobileSettingsViewModel : ObservableObject
 			MobileSettingsPageKind.Sound => LocalizedExtension.Get("SettingsSound"),
 			MobileSettingsPageKind.Map => LocalizedExtension.Get("SettingsMap"),
 			MobileSettingsPageKind.KyoshinMonitor => LocalizedExtension.Get("SettingPage_KyoshinMonitor"),
+			MobileSettingsPageKind.Dmdata => "DM-D.S.S",
+			MobileSettingsPageKind.Axis => LocalizedExtension.Get("AxisSettingTitle"),
+			MobileSettingsPageKind.Voicevox => "VOICEVOX",
+			MobileSettingsPageKind.Earthquake => LocalizedExtension.Get("SettingPage_Earthquake"),
+			MobileSettingsPageKind.Tsunami => LocalizedExtension.Get("SettingPage_Tsunami"),
+			MobileSettingsPageKind.Radar => LocalizedExtension.Get("SettingPage_Radar"),
+			MobileSettingsPageKind.ObservationPoints => LocalizedExtension.Get("SettingPage_ObservationPoints"),
+			MobileSettingsPageKind.Replay => LocalizedExtension.Get("ReplayTitle"),
 			MobileSettingsPageKind.Advanced => LocalizedExtension.Get("MobileSettingsAdvanced"),
 			_ => LocalizedExtension.Get("MobileSettings"),
 		};

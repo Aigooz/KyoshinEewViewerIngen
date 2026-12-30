@@ -9,14 +9,20 @@
              xmlns:vm="using:KyoshinEewViewer.Android.ViewModels"
              xmlns:desktopvm="using:KyoshinEewViewer.ViewModels"
              xmlns:loc="using:KyoshinEewViewer.Localization"
+             xmlns:dmconv="using:KyoshinEewViewer.Services.TelegramPublishers.Dmdata.Converters"
              mc:Ignorable="d"
              d:DesignWidth="390"
              d:DesignHeight="844"
              x:Class="KyoshinEewViewer.Android.Controls.MobileSettingsView"
+             x:Name="Root"
              x:DataType="vm:MobileMainViewModel"
              x:CompileBindings="False"
              Background="{DynamicResource MainBackgroundColor}"
              Foreground="{DynamicResource MainForegroundColor}">
+    <UserControl.Resources>
+        <dmconv:RedundancyStatusToStringConverter x:Key="RedundancyStatusToStringConverter" />
+        <dmconv:EndpointsToStringConverter x:Key="EndpointsToStringConverter" />
+    </UserControl.Resources>
     <UserControl.Styles>
         <Style Selector="Button.settingsRow">
             <Setter Property="Background" Value="Transparent" />
@@ -38,16 +44,16 @@
         <Style Selector="Border.settingsCard">
             <Setter Property="Background" Value="{DynamicResource DockBackgroundColor}" />
             <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Padding" Value="12,10" />
-            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="Padding" Value="12,12" />
+            <Setter Property="Margin" Value="0,0,0,8" />
         </Style>
         <Style Selector="Border.settingsGroup">
-            <Setter Property="Background" Value="{DynamicResource DockBackgroundColor}" />
+            <Setter Property="Background" Value="Transparent" />
             <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="Margin" Value="0,0,0,8" />
         </Style>
         <Style Selector="TextBlock.settingsHeading">
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{DynamicResource SubForegroundColor}" />
             <Setter Property="Margin" Value="4,12,4,5" />
@@ -58,7 +64,7 @@
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
         <Style Selector="TextBlock.fieldDescription">
-            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontSize" Value="12" />
             <Setter Property="Foreground" Value="{DynamicResource SubForegroundColor}" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
@@ -73,17 +79,28 @@
         <Style Selector="Button.mobileAction">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="Height" Value="42" />
-            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="CornerRadius" Value="8" />
         </Style>
         <Style Selector="Button.iconAction">
-            <Setter Property="Width" Value="40" />
-            <Setter Property="Height" Value="40" />
+            <Setter Property="Width" Value="48" />
+            <Setter Property="Height" Value="48" />
             <Setter Property="Padding" Value="0" />
-            <Setter Property="CornerRadius" Value="20" />
+            <Setter Property="CornerRadius" Value="24" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.danger">
+            <Setter Property="Background" Value="{DynamicResource WarningBackgroundColor}" />
+            <Setter Property="Foreground" Value="{DynamicResource WarningForegroundColor}" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="MinHeight" Value="48" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="MinHeight" Value="48" />
         </Style>
         <Style Selector="Button.settingAction">
             <Setter Property="Background" Value="Transparent" />
@@ -112,38 +129,42 @@
                 BorderBrush="{DynamicResource DockTitleBackgroundColor}"
                 BorderThickness="0,0,0,1"
                 Padding="8,6">
-            <Grid ColumnDefinitions="44,*,44">
-                <Button Width="44"
-                        Height="44"
+            <Grid ColumnDefinitions="48,*,48">
+                <Button Width="48"
+                        Height="48"
                         Padding="0"
-                        CornerRadius="22"
+                        CornerRadius="24"
                         Background="Transparent"
                         IsVisible="{Binding Settings.IsPageOpen}"
                         Click="Back_Click"
-                        ToolTip.Tip="{loc:Localized Close}">
+                        ToolTip.Tip="{loc:Localized TemplateEditorBack}"
+                        AutomationProperties.Name="{loc:Localized TemplateEditorBack}">
                     <TextBlock Text="&#xf060;"
                                FontFamily="{DynamicResource IconFont}"
-                               FontSize="17" />
+                               FontSize="18" />
                 </Button>
                 <TextBlock Grid.Column="1"
                            Text="{Binding Settings.PageTitle}"
-                           FontSize="17"
+                           FontSize="18"
                            FontWeight="SemiBold"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis"
-                           Margin="6,0" />
+                           Margin="6,0"
+                           AutomationProperties.Name="{Binding Settings.PageTitle}" />
                 <Button Grid.Column="2"
-                        Width="44"
-                        Height="44"
+                        Width="48"
+                        Height="48"
                         Padding="0"
-                        CornerRadius="22"
+                        CornerRadius="24"
                         Background="Transparent"
+                        IsVisible="{Binding Settings.IsSettingsRoot}"
                         Click="Close_Click"
-                        ToolTip.Tip="{loc:Localized Close}">
+                        ToolTip.Tip="{loc:Localized Close}"
+                        AutomationProperties.Name="{loc:Localized Close}">
                     <TextBlock Text="&#xf00d;"
                                FontFamily="{DynamicResource IconFont}"
-                               FontSize="17" />
+                               FontSize="18" />
                 </Button>
             </Grid>
         </Border>
@@ -209,13 +230,11 @@
                             <Button Content="{loc:Localized MobileStartMonitoring}"
                                     Command="{Binding StartMonitoringCommand}"
                                     IsVisible="{Binding IsMonitoringStopped}"
-                                    Classes="mobileAction"
-                                    Height="38" />
+                                    Classes="mobileAction" />
                             <Button Content="{loc:Localized MobileRestartMonitoring}"
                                     Command="{Binding RestartMonitoringCommand}"
                                     IsVisible="{Binding IsMonitoringRunning}"
-                                    Classes="mobileAction"
-                                    Height="38" />
+                                    Classes="mobileAction" />
                         </StackPanel>
                     </Border>
 
@@ -464,7 +483,7 @@
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Theme.Name}" />
                                             <TextBlock Text="{Binding Meta.DisplayName}"
-                                                       FontSize="11"
+                                                       FontSize="12"
                                                        Foreground="{DynamicResource SubForegroundColor}" />
                                         </StackPanel>
                                     </DataTemplate>
@@ -490,7 +509,7 @@
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Theme.Name}" />
                                             <TextBlock Text="{Binding Meta.DisplayName}"
-                                                       FontSize="11"
+                                                       FontSize="12"
                                                        Foreground="{DynamicResource SubForegroundColor}" />
                                         </StackPanel>
                                     </DataTemplate>
@@ -765,15 +784,17 @@
                                Classes="settingsHeading" />
                     <Border Classes="settingsCard">
                         <StackPanel Spacing="7">
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                                <Button Width="38"
-                                        Height="38"
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" MinHeight="48">
+                                <Button Width="48"
+                                        Height="48"
                                         Padding="0"
+                                        CornerRadius="24"
                                         Command="{Binding ToggleMuteCommand}"
-                                        ToolTip.Tip="{loc:Localized SoundMute}">
+                                        ToolTip.Tip="{loc:Localized SoundMute}"
+                                        AutomationProperties.Name="{loc:Localized SoundMute}">
                                     <TextBlock Text="{Binding MuteIcon}"
                                                FontFamily="{DynamicResource IconFont}"
-                                               FontSize="15" />
+                                               FontSize="18" />
                                 </Button>
                                 <Slider Grid.Column="1"
                                         Minimum="0"
@@ -803,16 +824,20 @@
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <Expander Classes="soundItem"
-                                                          IsExpanded="{Binding Config.Enabled}">
+                                                          IsExpanded="False">
                                                     <Expander.Header>
-                                                        <CheckBox IsChecked="{Binding Config.Enabled}"
-                                                                  Content="{Binding LocalizedDisplayName}" />
+                                                        <TextBlock Text="{Binding LocalizedDisplayName}"
+                                                                   FontWeight="SemiBold" />
                                                     </Expander.Header>
-                                                    <StackPanel Spacing="7">
+                                                    <StackPanel Spacing="8">
+                                                        <CheckBox IsChecked="{Binding Config.Enabled}"
+                                                                  Content="{loc:Localized Enabled}"
+                                                                  MinHeight="48" />
                                                         <TextBlock Text="{Binding LocalizedDescription}"
                                                                    Classes="fieldDescription" />
                                                         <Grid ColumnDefinitions="*,52"
-                                                              ColumnSpacing="8">
+                                                              ColumnSpacing="8"
+                                                              MinHeight="48">
                                                             <Slider Value="{Binding Config.Volume}"
                                                                     Minimum="0"
                                                                     Maximum="1"
@@ -824,23 +849,24 @@
                                                                        VerticalAlignment="Center" />
                                                         </Grid>
                                                         <CheckBox Content="{loc:Localized SoundAllowOverlap}"
-                                                                  IsChecked="{Binding Config.AllowMultiPlay}" />
+                                                                  IsChecked="{Binding Config.AllowMultiPlay}"
+                                                                  MinHeight="48" />
                                                         <TextBox Text="{Binding Config.FilePath}"
                                                                  HorizontalAlignment="Stretch"
-                                                                 FontSize="11" />
-                                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                            <Button Content="{loc:Localized MobileOpenSoundFile}"
+                                                                 FontSize="12" />
+                                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                            <Button Content="{loc:Localized MobileOpenSoundFile}"
                                                                     Click="OpenSoundFile_Click"
-                                                                    HorizontalAlignment="Stretch" />
+                                                                    HorizontalAlignment="Stretch"
+                                                                    MinHeight="48" />
                                                             <Button Grid.Column="1"
-                                                                    Width="42"
-                                                                    Height="38"
-                                                                    Padding="0"
+                                                                    Classes="iconAction"
                                                                     Command="{Binding PlayFromGui}"
-                                                                    ToolTip.Tip="{loc:Localized VoicevoxPlayTest}">
+                                                                    ToolTip.Tip="{loc:Localized VoicevoxPlayTest}"
+                                                                    AutomationProperties.Name="{loc:Localized VoicevoxPlayTest}">
                                                                 <TextBlock Text="&#xf04b;"
                                                                            FontFamily="{DynamicResource IconFont}"
-                                                                           FontSize="14" />
+                                                                            FontSize="16" />
                                                             </Button>
                                                         </Grid>
                                                     </StackPanel>
@@ -1129,6 +1155,558 @@
                 </StackPanel>
             </ScrollViewer>
 
+            <!-- DM-D.S.S (native mobile page) -->
+            <ScrollViewer IsVisible="{Binding #Root.DataContext.Settings.IsDmdataPage}"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalContentAlignment="Stretch"
+                          DataContext="{Binding Settings.DmdataPage}">
+                <StackPanel Margin="12,8,12,24" Spacing="8">
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{loc:Localized DmdataAboutTitle}" Classes="fieldTitle" />
+                            <control:MarkdownViewer HorizontalAlignment="Stretch"
+                                                    Markdown="{loc:Localized DmdataAboutMarkdown}" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{loc:Localized DmdataStatusHeading}" Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="10">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized DmdataStatusHeading}" Classes="fieldTitle" />
+                                <TextBlock Text="{Binding DmdataStatusString}" Classes="fieldDescription" />
+                            </StackPanel>
+                            <Button Content="{loc:Localized DmdataAccountLink}"
+                                    Classes="mobileAction"
+                                    Command="{Binding AuthorizeDmdata}"
+                                    IsVisible="{Binding Config.Dmdata.RefreshToken, Converter={x:Static ObjectConverters.IsNull}}" />
+                            <Button Content="{loc:Localized DmdataCancelLink}"
+                                    Classes="mobileAction"
+                                    Command="{Binding CancelAuthorizeDmdata}"
+                                    IsVisible="{Binding AuthorizeCancellationTokenSource, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <Button Content="{loc:Localized DmdataUnlink}"
+                                    Classes="mobileAction danger"
+                                    Command="{Binding UnauthorizeDmdata}"
+                                    IsVisible="{Binding Config.Dmdata.RefreshToken, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{loc:Localized DmdataSettingsHeading}" Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="48">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized DmdataWebSocket}" Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized DmdataWebSocketDescription}" Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                          AutomationProperties.Name="{loc:Localized DmdataWebSocket}"
+                                          IsChecked="{Binding Config.Dmdata.UseWebSocket}" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:Localized DmdataPullInterval}" Classes="fieldTitle" />
+                                <TextBlock Grid.Column="1" VerticalAlignment="Center" TextAlignment="Right"
+                                           Text="{Binding Config.Dmdata.PullMultiply, StringFormat={}{0:0.0}x}" />
+                            </Grid>
+                            <TextBlock Text="{loc:Localized DmdataPullIntervalDescription}" Classes="fieldDescription" />
+                            <Slider Minimum="1" Maximum="2" TickFrequency="0.1" IsSnapToTickEnabled="True"
+                                    MinHeight="48" Value="{Binding Config.Dmdata.PullMultiply}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="48">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized DmdataTraining}" Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized DmdataTrainingDescription}" Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                          AutomationProperties.Name="{loc:Localized DmdataTraining}"
+                                          IsChecked="{Binding Config.Dmdata.ReceiveTraining}" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="48">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized DmdataRedundancy}" Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized DmdataRedundancyDescription}" Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                          AutomationProperties.Name="{loc:Localized DmdataRedundancy}"
+                                          IsChecked="{Binding Config.Dmdata.UseRedundancy}" />
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Spacing="8" IsVisible="{Binding Config.Dmdata.RefreshToken, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <TextBlock Text="{loc:Localized DmdataStatisticsHeading}" Classes="settingsHeading" />
+                        <Border Classes="settingsCard">
+                            <StackPanel Spacing="10">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <TextBlock Text="{loc:Localized DmdataConnectionStatus}" Classes="fieldTitle" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Right"
+                                               Text="{Binding DmdataRedundantTelegramPublisher.RedundancyStatus, Converter={StaticResource RedundancyStatusToStringConverter}}" />
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <TextBlock Text="{loc:Localized DmdataActiveConnections}" Classes="fieldDescription" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" TextAlignment="Right"
+                                               Text="{Binding DmdataRedundantTelegramPublisher.ActiveConnectionCount}" />
+                                </Grid>
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{loc:Localized DmdataEndpoint}" Classes="fieldDescription" />
+                                    <TextBlock TextWrapping="Wrap"
+                                               Text="{Binding DmdataRedundantTelegramPublisher.ConnectedEndpoints, Converter={StaticResource EndpointsToStringConverter}}" />
+                                </StackPanel>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <TextBlock Text="{loc:Localized DmdataReceivedMessages}" Classes="fieldDescription" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" TextAlignment="Right"
+                                               Text="{Binding DmdataRedundantTelegramPublisher.TotalMessagesReceived}" />
+                                </Grid>
+                                <Button Content="{loc:Localized DmdataReconnectNow}"
+                                        Classes="mobileAction"
+                                        Command="{Binding ReconnectImmediately}"
+                                        IsVisible="{Binding !IsWebSocketConnected}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Axis / streaming service (native mobile page) -->
+            <ScrollViewer IsVisible="{Binding #Root.DataContext.Settings.IsAxisPage}"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalContentAlignment="Stretch"
+                          DataContext="{Binding Settings.AxisPage}">
+                <StackPanel Margin="12,8,12,24" Spacing="8">
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{loc:Localized AxisAbout}" Classes="fieldTitle" />
+                            <control:MarkdownViewer HorizontalAlignment="Stretch"
+                                                    Markdown="{loc:Localized AxisAboutMarkdown}" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{loc:Localized Status}" Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{Binding Client.CurrentStatus}" Classes="fieldTitle" TextWrapping="Wrap" />
+                            <TextBlock Text="{loc:Localized AxisUnavailableDescription}" Classes="fieldDescription" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{loc:Localized ConnectionInfo}" Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{loc:Localized AccessToken}" Classes="fieldTitle" />
+                            <TextBox Text="{Binding Config.Axis.Jwt}"
+                                     IsEnabled="{Binding !Config.Axis.Enable}"
+                                     HorizontalAlignment="Stretch"
+                                     TextWrapping="Wrap" />
+                            <StackPanel Spacing="4" IsVisible="{Binding Client.CurrentPayload, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <TextBlock Text="{loc:Localized TokenInfo}" Classes="fieldDescription" />
+                                <Grid ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+                                    <TextBlock Text="{loc:Localized UserName}" Classes="fieldDescription" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Client.CurrentPayload.User.Id}" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Row="1" Text="{loc:Localized Channel}" Classes="fieldDescription" />
+                                    <ItemsControl Grid.Row="1" Grid.Column="2" ItemsSource="{Binding Client.CurrentPayload.Channels}" />
+                                    <TextBlock Grid.Row="2" Text="{loc:Localized Expiration}" Classes="fieldDescription" />
+                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Client.CurrentPayload.ExpDateTime, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" />
+                                </Grid>
+                            </StackPanel>
+                            <TextBlock Text="{Binding Client.PayloadErrorMessage}"
+                                       IsVisible="{Binding Client.PayloadErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                       Foreground="{DynamicResource WarningForegroundColor}"
+                                       TextWrapping="Wrap" />
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="48">
+                                <TextBlock Text="{loc:Localized StartReceiving}" Classes="fieldTitle" VerticalAlignment="Center" />
+                                <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                              AutomationProperties.Name="{loc:Localized StartReceiving}"
+                                              IsChecked="{Binding Config.Axis.Enable}"
+                                              IsEnabled="{Binding Client.PayloadErrorMessage, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- VOICEVOX (native mobile page) -->
+            <ScrollViewer IsVisible="{Binding #Root.DataContext.Settings.IsVoicevoxPage}"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalContentAlignment="Stretch"
+                          DataContext="{Binding Settings.Source}">
+                <StackPanel Margin="12,8,12,24" Spacing="8">
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{loc:Localized VoicevoxAbout}" Classes="fieldTitle" />
+                            <control:MarkdownViewer HorizontalAlignment="Stretch"
+                                                    Markdown="{loc:Localized VoicevoxAboutMarkdown}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="48">
+                            <TextBlock Text="{loc:Localized VoicevoxEnable}" Classes="fieldTitle" VerticalAlignment="Center" />
+                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                          AutomationProperties.Name="{loc:Localized VoicevoxEnable}"
+                                          IsChecked="{Binding Config.Voicevox.Enabled}" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{loc:Localized VoicevoxBaseUrl}" Classes="fieldTitle" />
+                            <TextBox Text="{Binding Config.Voicevox.Address}" HorizontalAlignment="Stretch" />
+                            <TextBlock Text="{loc:Localized VoicevoxBaseUrlDescription}" Classes="fieldDescription" />
+                            <TextBlock Text="{loc:Localized MobileVoicevoxAddressDescription}" Classes="fieldDescription" IsVisible="{Binding IsAndroid}" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{loc:Localized VoicevoxSpeakerSelection}" Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="8">
+                            <ComboBox ItemsSource="{Binding VoicevoxService.Speakers}"
+                                      DisplayMemberBinding="{ReflectionBinding Name}"
+                                      SelectionChanged="VoicevoxSpeaker_SelectionChanged"
+                                      HorizontalAlignment="Stretch"
+                                      MinHeight="48"
+                                      AutomationProperties.Name="{loc:Localized VoicevoxSpeakerSelection}" />
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                <TextBlock Text="{Binding VoicevoxSpeakerName}" Classes="fieldDescription" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                <Button Grid.Column="1" Classes="iconAction"
+                                        Command="{Binding PlayVoicevoxTestSound}"
+                                        ToolTip.Tip="{loc:Localized VoicevoxPlayTest}"
+                                        AutomationProperties.Name="{loc:Localized VoicevoxPlayTest}">
+                                    <TextBlock Text="&#xf04b;" FontFamily="{DynamicResource IconFont}" FontSize="16" />
+                                </Button>
+                                <Button Grid.Column="2" Classes="iconAction"
+                                        Command="{Binding UpdateVoicevoxSpeakers}"
+                                        ToolTip.Tip="{loc:Localized VoicevoxRefreshSpeakers}"
+                                        AutomationProperties.Name="{loc:Localized VoicevoxRefreshSpeakers}">
+                                    <TextBlock Text="&#xf2f1;" FontFamily="{DynamicResource IconFont}" FontSize="16" />
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:Localized VoicevoxSpeed}" Classes="fieldTitle" />
+                                <TextBlock Grid.Column="1" Text="{Binding Config.Voicevox.SpeedScale, StringFormat={}{0:0.00}}" TextAlignment="Right" />
+                            </Grid>
+                            <Slider Minimum="0.5" Maximum="2" TickFrequency="0.01" IsSnapToTickEnabled="True" MinHeight="48" Value="{Binding Config.Voicevox.SpeedScale}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:Localized VoicevoxPitch}" Classes="fieldTitle" />
+                                <TextBlock Grid.Column="1" Text="{Binding Config.Voicevox.PitchScale, StringFormat={}{0:0.00}}" TextAlignment="Right" />
+                            </Grid>
+                            <Slider Minimum="-0.15" Maximum="0.15" TickFrequency="0.01" IsSnapToTickEnabled="True" MinHeight="48" Value="{Binding Config.Voicevox.PitchScale}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:Localized VoicevoxIntonation}" Classes="fieldTitle" />
+                                <TextBlock Grid.Column="1" Text="{Binding Config.Voicevox.IntonationScale, StringFormat={}{0:0.00}}" TextAlignment="Right" />
+                            </Grid>
+                            <Slider Minimum="0" Maximum="2" TickFrequency="0.01" IsSnapToTickEnabled="True" MinHeight="48" Value="{Binding Config.Voicevox.IntonationScale}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:Localized VoicevoxVolume}" Classes="fieldTitle" />
+                                <TextBlock Grid.Column="1" Text="{Binding Config.Voicevox.VolumeScale, StringFormat={}{0:0.00}}" TextAlignment="Right" />
+                            </Grid>
+                            <Slider Minimum="0" Maximum="2" TickFrequency="0.01" IsSnapToTickEnabled="True" MinHeight="48" Value="{Binding Config.Voicevox.VolumeScale}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:Localized VoicevoxPauseLength}" Classes="fieldTitle" />
+                                <TextBlock Grid.Column="1" Text="{Binding Config.Voicevox.PauseLengthScale, StringFormat={}{0:0.00}}" TextAlignment="Right" />
+                            </Grid>
+                            <Slider Minimum="0" Maximum="2" TickFrequency="0.01" IsSnapToTickEnabled="True" MinHeight="48" Value="{Binding Config.Voicevox.PauseLengthScale}" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="{loc:Localized VoicevoxCacheManagement}" Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="48">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{loc:Localized VoicevoxDisableCache}" Classes="fieldTitle" />
+                                    <TextBlock Text="{loc:Localized VoicevoxDisableCacheDescription}" Classes="fieldDescription" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding Config.Voicevox.ClearCacheImmediately}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="48">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{loc:Localized VoicevoxAutoCleanup}" Classes="fieldTitle" />
+                                    <TextBlock Text="{loc:Localized VoicevoxAutoCleanupDescription}" Classes="fieldDescription" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding Config.Voicevox.EnableAutoCacheCleanup}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="48">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{loc:Localized VoicevoxCacheRetention}" Classes="fieldTitle" />
+                                    <TextBlock Text="{loc:Localized VoicevoxCacheRetentionDescription}" Classes="fieldDescription" />
+                                </StackPanel>
+                                <NumericUpDown Grid.Column="1" VerticalAlignment="Center" MinHeight="48"
+                                               Value="{Binding Config.Voicevox.CacheMaxDays}" Minimum="1" Maximum="30" />
+                            </Grid>
+                            <Button Content="{loc:Localized VoicevoxClearAllCache}" Classes="mobileAction" Command="{Binding ClearVoicevoxCache}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Earthquake (native mobile page) -->
+            <ScrollViewer IsVisible="{Binding #Root.DataContext.Settings.IsEarthquakePage}"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalContentAlignment="Stretch"
+                          DataContext="{Binding Settings.Source}">
+                <StackPanel Margin="12,8,12,24" Spacing="8">
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="48">
+                            <TextBlock Text="{loc:Localized EarthquakeSwitchOnUpdate}" Classes="fieldTitle" VerticalAlignment="Center" />
+                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding Config.Earthquake.SwitchAtUpdate}" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="48">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized EarthquakeIntensityLegend}" Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized EarthquakeIntensityLegendDescription}" Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding Config.Earthquake.ShowIntensityLegend}" />
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="{loc:Localized Intensity速報}" Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="48">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized EarthquakeFillArea}" Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized FillIntensity速報Description}" Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding Config.Earthquake.FillSokuhou}" />
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="{loc:Localized EpicenterIntensityInfo}" Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="48">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized EarthquakeFillArea}" Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized EarthquakeFillDetailDescription}" Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding Config.Earthquake.FillDetail}" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Tsunami (native mobile page) -->
+            <ScrollViewer IsVisible="{Binding #Root.DataContext.Settings.IsTsunamiPage}"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalContentAlignment="Stretch"
+                          DataContext="{Binding Settings.Source}">
+                <StackPanel Margin="12,8,12,24" Spacing="8">
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="48">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized TsunamiAutoSwitch}" Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized TsunamiAutoSwitchDescription}" Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding Config.Tsunami.SwitchAtUpdate}" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Radar (native mobile page) -->
+            <ScrollViewer IsVisible="{Binding #Root.DataContext.Settings.IsRadarPage}"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalContentAlignment="Stretch"
+                          DataContext="{Binding Settings.Source}">
+                <StackPanel Margin="12,8,12,24" Spacing="8">
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="48">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized AutoUpdate}" Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized AutoUpdateEveryMinute}" Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding Config.Radar.AutoUpdate}" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="48">
+                            <TextBlock Text="{loc:Localized InformationSource}" Classes="fieldTitle" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{loc:Localized JapanMeteorologicalAgency}" Classes="fieldDescription" VerticalAlignment="Center" TextAlignment="Right" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Observation point data (native mobile page) -->
+            <ScrollViewer IsVisible="{Binding #Root.DataContext.Settings.IsObservationPointsPage}"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalContentAlignment="Stretch"
+                          DataContext="{Binding Settings.ObservationPointsPage}">
+                <StackPanel Margin="12,8,12,24" Spacing="8">
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="48">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized ObservationDataAutoUpdate}" Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized DownloadObservationDataDescription}" Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                          AutomationProperties.Name="{loc:Localized ObservationDataAutoUpdate}"
+                                          IsChecked="{Binding Config.KyoshinMonitor.AutoUpdateObservationPoints}" />
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="{loc:Localized CurrentDataInfo}" Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:Localized DataVersion}" Classes="fieldDescription" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding DataVersion}" TextAlignment="Right" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:Localized CreatedAt}" Classes="fieldDescription" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding PackedAt}" TextAlignment="Right" />
+                            </Grid>
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized DataSource}" Classes="fieldDescription" />
+                                <TextBlock Text="{Binding Source}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:Localized ObservationPointCount}" Classes="fieldDescription" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding ObservationPointsCount}" TextAlignment="Right" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="{loc:Localized Update}" Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{loc:Localized ManualUpdateDescription}" Classes="fieldDescription" />
+                            <TextBlock Text="{Binding UpdateStatus}" Foreground="{DynamicResource EmphasisForegroundColor}" TextWrapping="Wrap" />
+                            <Button Content="{loc:Localized Update}" Classes="mobileAction"
+                                    Command="{Binding ManualUpdateCommand}" IsEnabled="{Binding !IsUpdating}" />
+                            <TextBlock Text="{loc:Localized RestartRequiredForUpdate}" Classes="fieldDescription" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Historical replay settings (native mobile page) -->
+            <ScrollViewer IsVisible="{Binding #Root.DataContext.Settings.IsReplayPage}"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalContentAlignment="Stretch"
+                          DataContext="{Binding Settings.ReplayPage}">
+                <StackPanel Margin="12,8,12,24" Spacing="8">
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="fieldDescription" TextWrapping="Wrap">
+                                <Run Text="{loc:Localized CurrentDisplayInfo}" />
+                                <Run Text="{Binding Series.CurrentInformationHost.ReplayDescription}" />
+                            </TextBlock>
+                            <Button Content="{loc:Localized ReturnToRealtime}" Classes="mobileAction"
+                                    Command="{Binding Series.ReturnToRealtimeCommand}"
+                                    IsVisible="{Binding Series.NowReplaying}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="48">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized ReplayKeepReceiving}" Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized ReplayKeepReceivingDescription}" Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding Config.KyoshinMonitor.KeepReceiveDuringReplay}" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="48">
+                            <TextBlock Text="{loc:Localized ReplayReturnOnShake}" Classes="fieldTitle" VerticalAlignment="Center" />
+                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding Config.KyoshinMonitor.ReturnToRealtimeAtShakeDetected}" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="48">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Localized ReplayReturnOnEew}" Classes="fieldTitle" />
+                                <TextBlock Text="{loc:Localized ReplayReturnOnEewDescription}" Classes="fieldDescription" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding Config.KyoshinMonitor.ReturnToRealtimeAtEewReceived}" />
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Text="{loc:Localized ReplayStart}" Classes="settingsHeading" />
+                    <Border Classes="settingsCard">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:Localized Timeshift}" Classes="fieldTitle" />
+                                <TextBlock Grid.Column="1" Text="{Binding TimeshiftSecondsString}" TextAlignment="Right" />
+                            </Grid>
+                            <TextBlock Text="{loc:Localized TimeshiftDescription}" Classes="fieldDescription" />
+                            <TextBlock Text="{Binding TimeshiftedDateTime, StringFormat={}{0:yyyy/MM/dd HH:mm:ss}}" Classes="fieldDescription" />
+                            <Slider Minimum="0" Maximum="10800" MinHeight="48" Value="{Binding TimeshiftSeconds}" />
+                            <WrapPanel>
+                                <Button Content="+10m" Command="{Binding OffsetTimeshiftSeconds}" CommandParameter="-600" MinHeight="48" MinWidth="66" Margin="0,0,8,8" />
+                                <Button Content="+1m" Command="{Binding OffsetTimeshiftSeconds}" CommandParameter="-60" MinHeight="48" MinWidth="58" Margin="0,0,8,8" />
+                                <Button Content="+30s" Command="{Binding OffsetTimeshiftSeconds}" CommandParameter="-30" MinHeight="48" MinWidth="58" Margin="0,0,8,8" />
+                                <Button Content="+10s" Command="{Binding OffsetTimeshiftSeconds}" CommandParameter="-10" MinHeight="48" MinWidth="58" Margin="0,0,8,8" />
+                                <Button Content="-10s" Command="{Binding OffsetTimeshiftSeconds}" CommandParameter="10" MinHeight="48" MinWidth="58" Margin="0,0,8,8" />
+                                <Button Content="-30s" Command="{Binding OffsetTimeshiftSeconds}" CommandParameter="30" MinHeight="48" MinWidth="58" Margin="0,0,8,8" />
+                                <Button Content="-1m" Command="{Binding OffsetTimeshiftSeconds}" CommandParameter="60" MinHeight="48" MinWidth="58" Margin="0,0,8,8" />
+                                <Button Content="-10m" Command="{Binding OffsetTimeshiftSeconds}" CommandParameter="600" MinHeight="48" MinWidth="66" Margin="0,0,8,8" />
+                            </WrapPanel>
+                            <Button Content="{loc:Localized StartTimeshift}" Classes="mobileAction" Command="{Binding Series.StartTimeshift}" />
+                            <TextBlock Text="{loc:Localized TimeshiftEewWarning}" Classes="fieldDescription" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="settingsCard" IsVisible="{Binding IsReplayFileImportVisible}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{loc:Localized ReplayFilePlay}" Classes="fieldTitle" />
+                            <TextBlock Text="{loc:Localized ReplayFilePlayDescription}" Classes="fieldDescription" />
+                            <Button Content="{loc:Localized LoadFile}" Classes="mobileAction" Command="{Binding OpenReplayFile}" />
+                            <StackPanel Spacing="4" IsVisible="{Binding Series.ReplayFileInformationHost.LoadedData, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <TextBlock Text="{loc:Localized LoadedFileInfo}" Classes="settingsHeading" />
+                                <Grid ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+                                    <TextBlock Text="{loc:Localized Version}" Classes="fieldDescription" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Series.ReplayFileInformationHost.LoadedHeader.Version}" />
+                                    <TextBlock Grid.Row="1" Text="{loc:Localized StartTime}" Classes="fieldDescription" />
+                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding Series.ReplayFileInformationHost.LoadedHeader.StartTime, StringFormat={}{0:yyyy/MM/dd HH:mm:ss}}" />
+                                    <TextBlock Grid.Row="2" Text="{loc:Localized EndTime}" Classes="fieldDescription" />
+                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Series.ReplayFileInformationHost.LoadedHeader.EndTime, StringFormat={}{0:yyyy/MM/dd HH:mm:ss}}" />
+                                </Grid>
+                                <TextBlock Text="{loc:Localized PlaybackSettings}" Classes="settingsHeading" />
+                                <TextBlock Text="{loc:Localized PlaybackSpeedWarning}" Classes="fieldDescription" />
+                                <Slider Minimum="0.1" Maximum="30" TickFrequency="0.1" IsSnapToTickEnabled="True" MinHeight="48"
+                                        Value="{Binding Series.ReplayFileInformationHost.SpeedMultiplier}" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                    <Button Content="{loc:Localized StartPlayback}" Classes="mobileAction"
+                                            Command="{Binding Series.StartReplayFileCommand}"
+                                            IsEnabled="{Binding Series.ReplayFileInformationHost.LoadedData, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                    <Button Grid.Column="1" Content="{loc:Localized ResetPlaybackSpeed}" Classes="mobileAction"
+                                            Command="{Binding Series.ReplayFileInformationHost.ResetSpeedMultiplierCommand}" />
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
             <!-- Markdown settings use a phone-width reading column instead of desktop horizontal scrolling. -->
             <ScrollViewer IsVisible="{Binding Settings.IsMarkdownPage}"
                           HorizontalScrollBarVisibility="Disabled"
@@ -1151,15 +1729,6 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <!-- Advanced desktop pages remain scrollable instead of being squeezed into phone width. -->
-            <ScrollViewer IsVisible="{Binding Settings.IsAdvancedControlVisible}"
-                          HorizontalScrollBarVisibility="Auto"
-                          VerticalScrollBarVisibility="Auto">
-                <ContentControl Content="{Binding Settings.SelectedControl}"
-                                Margin="10,6,10,24"
-                                MinWidth="0"
-                                HorizontalAlignment="Left" />
-            </ScrollViewer>
         </Grid>
     </Grid>
 </UserControl>

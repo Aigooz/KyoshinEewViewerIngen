@@ -55,4 +55,11 @@ public partial class MobileSettingsView : UserControl
 
 	private void OpenVersion_Click(object? sender, RoutedEventArgs e)
 		=> ViewModel?.OpenVersion();
+
+	private void VoicevoxSpeaker_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+	{
+		if (sender is ComboBox { SelectedItem: { } speaker } &&
+			ViewModel?.Settings?.Source is { } source)
+			source.UpdateVoicevoxSpeaker(speaker);
+	}
 }
