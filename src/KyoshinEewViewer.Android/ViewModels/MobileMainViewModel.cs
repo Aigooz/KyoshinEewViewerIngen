@@ -12,6 +12,7 @@ using KyoshinEewViewer.Localization;
 using KyoshinEewViewer.Android.Controls;
 using KyoshinEewViewer.Android.Services;
 using KyoshinEewViewer.Series.Earthquake;
+using KyoshinEewViewer.Series.Tsunami;
 using KyoshinEewViewer.Series;
 using KyoshinEewViewer.Series.KyoshinMonitor;
 using KyoshinEewViewer.Series.KyoshinMonitor.Models;
@@ -123,7 +124,11 @@ public partial class MobileMainViewModel : ViewModelBase
 	partial void OnSelectedSeriesChanged(MobileSeriesItem? value)
 	{
 		OnPropertyChanged(nameof(IsEarthquakeSeries));
+		OnPropertyChanged(nameof(IsTsunamiSeries));
+		OnPropertyChanged(nameof(IsNativeSeriesDetail));
 		OnPropertyChanged(nameof(IsEarthquakeDetailVisible));
+		OnPropertyChanged(nameof(IsTsunamiDetailVisible));
+		OnPropertyChanged(nameof(IsSeriesDetailWithBackVisible));
 		OnPropertyChanged(nameof(IsSeriesDetailSheetVisible));
 		OnPropertyChanged(nameof(IsMapOverlayVisible));
 		OnPropertyChanged(nameof(IsMapWorkspaceVisible));
@@ -132,10 +137,15 @@ public partial class MobileMainViewModel : ViewModelBase
 	}
 
 	public bool IsEarthquakeSeries => SelectedSeries?.Series is EarthquakeSeries;
+	public bool IsTsunamiSeries => SelectedSeries?.Series is TsunamiSeries;
+	/// <summary>Series whose phone UI is drawn by a native mobile control instead of the shared desktop control.</summary>
+	public bool IsNativeSeriesDetail => IsEarthquakeSeries || IsTsunamiSeries;
 	public bool IsEarthquakeDetailVisible => IsSeriesDetailOpen && IsEarthquakeSeries;
-	public bool IsSeriesDetailSheetVisible => IsSeriesDetailOpen && !IsEarthquakeSeries;
+	public bool IsTsunamiDetailVisible => IsSeriesDetailOpen && IsTsunamiSeries;
+	public bool IsSeriesDetailWithBackVisible => IsSeriesDetailOpen && IsNativeSeriesDetail;
+	public bool IsSeriesDetailSheetVisible => IsSeriesDetailOpen && !IsNativeSeriesDetail;
 	public bool IsMapOverlayVisible => !IsSeriesDetailOpen;
-	public bool IsMapWorkspaceVisible => !IsEarthquakeDetailVisible;
+	public bool IsMapWorkspaceVisible => !IsEarthquakeDetailVisible && !IsTsunamiDetailVisible;
 	public bool IsVolumePanelVisible => IsVolumePanelOpen && IsMapOverlayVisible;
 	public bool IsSeriesDescriptionVisible => IsMapOverlayVisible &&
 		!string.IsNullOrEmpty(SelectedSeries?.Description);
@@ -175,6 +185,8 @@ public partial class MobileMainViewModel : ViewModelBase
 	partial void OnIsSeriesDetailOpenChanged(bool value)
 	{
 		OnPropertyChanged(nameof(IsEarthquakeDetailVisible));
+		OnPropertyChanged(nameof(IsTsunamiDetailVisible));
+		OnPropertyChanged(nameof(IsSeriesDetailWithBackVisible));
 		OnPropertyChanged(nameof(IsSeriesDetailSheetVisible));
 		OnPropertyChanged(nameof(IsMapOverlayVisible));
 		OnPropertyChanged(nameof(IsMapWorkspaceVisible));
@@ -184,6 +196,13 @@ public partial class MobileMainViewModel : ViewModelBase
 
 	[ObservableProperty]
 	public partial string MobileTitle { get; set; } = "KEVi";
+	partial void OnMobileTitleChanged(string value)
+		=> OnPropertyChanged(nameof(AppBarTitle));
+
+	// The features hub is a top-level destination, so the app bar should name the
+	// destination instead of the previously selected series.
+	public string AppBarTitle =>
+		IsDashboardVisible ? LocalizedExtension.Get("MobileFeatures") : MobileTitle;
 
 	[ObservableProperty]
 	public partial bool IsSetupWizardOpen { get; set; }
@@ -872,9 +891,13 @@ public partial class MobileMainViewModel : ViewModelBase
 	private void NotifySeriesLayoutChanged()
 	{
 		OnPropertyChanged(nameof(IsObservationPointEditor));
+		OnPropertyChanged(nameof(IsTsunamiSeries));
+		OnPropertyChanged(nameof(IsNativeSeriesDetail));
 		OnPropertyChanged(nameof(IsMapOverlayVisible));
 		OnPropertyChanged(nameof(IsMapWorkspaceVisible));
 		OnPropertyChanged(nameof(IsEarthquakeDetailVisible));
+		OnPropertyChanged(nameof(IsTsunamiDetailVisible));
+		OnPropertyChanged(nameof(IsSeriesDetailWithBackVisible));
 		OnPropertyChanged(nameof(IsSeriesDetailSheetVisible));
 		OnPropertyChanged(nameof(IsVolumePanelVisible));
 		OnPropertyChanged(nameof(IsSeriesDescriptionVisible));
@@ -898,7 +921,10 @@ public partial class MobileMainViewModel : ViewModelBase
 	}
 
 	partial void OnIsDashboardVisibleChanged(bool value)
-		=> NotifyNavigationSelectionChanged();
+	{
+		OnPropertyChanged(nameof(AppBarTitle));
+		NotifyNavigationSelectionChanged();
+	}
 
 	partial void OnIsMapVisibleChanged(bool value)
 		=> NotifyNavigationSelectionChanged();

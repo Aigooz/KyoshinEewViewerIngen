@@ -16,7 +16,7 @@
 param(
     [ValidateSet('both', 'windows', 'android')]
     [string]$Target = 'both',
-    [string]$Version = '1.2.8',
+    [string]$Version = '1.2.9',
     [switch]$UpdateRoot
 )
 

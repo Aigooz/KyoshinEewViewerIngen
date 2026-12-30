@@ -1,0 +1,279 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:models="clr-namespace:KyoshinEewViewer.Series.Tsunami.Models;assembly=KyoshinEewViewer"
+             xmlns:tsunami="clr-namespace:KyoshinEewViewer.Series.Tsunami;assembly=KyoshinEewViewer"
+             xmlns:loc="using:KyoshinEewViewer.Localization"
+             mc:Ignorable="d" d:DesignWidth="390" d:DesignHeight="760"
+             x:Class="KyoshinEewViewer.Android.Controls.MobileTsunamiView"
+             x:DataType="tsunami:TsunamiSeries"
+             x:CompileBindings="False"
+             MinWidth="0" MinHeight="0"
+             Background="{DynamicResource MainBackgroundColor}"
+             Foreground="{DynamicResource MainForegroundColor}">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.icon">
+            <Setter Property="FontFamily" Value="{DynamicResource IconFont}" />
+        </Style>
+        <Style Selector="Border.tsunamiSection">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="ClipToBounds" Value="True" />
+        </Style>
+        <Style Selector="TextBlock.sectionTitle">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Margin" Value="12,9" />
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="TsunamiAreaTemplate" x:DataType="models:TsunamiWarningArea">
+            <Border Background="{DynamicResource DockBackgroundColor}"
+                    CornerRadius="8"
+                    Padding="10,8"
+                    Margin="0,0,0,6">
+                <StackPanel Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBlock Text="{Binding Name}"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap"
+                                   VerticalAlignment="Center" />
+                        <Border Grid.Column="1"
+                                Background="{DynamicResource MainBackgroundColor}"
+                                CornerRadius="6"
+                                Padding="8,2"
+                                VerticalAlignment="Center"
+                                IsVisible="{Binding Height, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <TextBlock Text="{Binding Height}"
+                                       FontSize="13"
+                                       FontWeight="Bold" />
+                        </Border>
+                    </Grid>
+                    <TextBlock Text="{Binding State}"
+                               FontSize="12"
+                               Foreground="{DynamicResource SubForegroundColor}"
+                               TextWrapping="Wrap"
+                               IsVisible="{Binding State, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <ItemsControl ItemsSource="{Binding Stations}" Margin="0,2,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:TsunamiObservationStation">
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,2,0,0">
+                                    <TextBlock Text="{Binding Name}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource SubForegroundColor}"
+                                               TextTrimming="CharacterEllipsis"
+                                               MaxLines="1"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding FirstHeightDetail}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource SubForegroundColor}"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding MaxHeight, StringFormat={}{0:0.0}m}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center"
+                                               IsVisible="{Binding MaxHeight, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <!-- Announced tsunami information, adapted to a single scrolling phone column. -->
+        <ScrollViewer IsVisible="{Binding DisplayCurrent, Converter={x:Static ObjectConverters.IsNotNull}}"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="10" Margin="12,10,12,16">
+                <!-- Report summary -->
+                <Border Background="{DynamicResource DockTitleBackgroundColor}"
+                        CornerRadius="10"
+                        Padding="12,10">
+                    <StackPanel Spacing="4">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{loc:Localized TsunamiInfo}"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       IsVisible="{Binding DisplayCurrent.SpecialState, Converter={x:Static ObjectConverters.IsNull}}" />
+                            <TextBlock Text="{Binding DisplayCurrent.SpecialState, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=TsunamiInfoSpecialStateFormat}"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       IsVisible="{Binding DisplayCurrent.SpecialState, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding DisplayCurrent.ReportedAt, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=TsunamiReportDateFormat}"
+                                   FontSize="13"
+                                   Foreground="{DynamicResource SubForegroundColor}" />
+                        <TextBlock Text="{Binding DisplayCurrent.ExpireAt, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=TsunamiExpiresFormat}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource SubForegroundColor}"
+                                   IsVisible="{Binding DisplayCurrent.ExpireAt, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Major tsunami warning -->
+                <Border Classes="tsunamiSection"
+                        Background="{DynamicResource TsunamiMajorWarningColor}"
+                        IsVisible="{Binding DisplayCurrent.MajorWarningAreas, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <StackPanel>
+                        <TextBlock Classes="sectionTitle"
+                                   Text="{loc:Localized TsunamiMajorWarning}"
+                                   Foreground="{DynamicResource TsunamiMajorWarningForegroundColor}" />
+                        <ItemsControl ItemsSource="{Binding DisplayCurrent.MajorWarningAreas}"
+                                      ItemTemplate="{StaticResource TsunamiAreaTemplate}"
+                                      Margin="8,0,8,8" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Tsunami warning -->
+                <Border Classes="tsunamiSection"
+                        Background="{DynamicResource TsunamiWarningColor}"
+                        IsVisible="{Binding DisplayCurrent.WarningAreas, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <StackPanel>
+                        <TextBlock Classes="sectionTitle"
+                                   Text="{loc:Localized TsunamiWarning}"
+                                   Foreground="{DynamicResource TsunamiWarningForegroundColor}" />
+                        <ItemsControl ItemsSource="{Binding DisplayCurrent.WarningAreas}"
+                                      ItemTemplate="{StaticResource TsunamiAreaTemplate}"
+                                      Margin="8,0,8,8" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Tsunami advisory -->
+                <Border Classes="tsunamiSection"
+                        Background="{DynamicResource TsunamiAdvisoryColor}"
+                        IsVisible="{Binding DisplayCurrent.AdvisoryAreas, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <StackPanel>
+                        <TextBlock Classes="sectionTitle"
+                                   Text="{loc:Localized TsunamiAdvisory}"
+                                   Foreground="{DynamicResource TsunamiAdvisoryForegroundColor}" />
+                        <ItemsControl ItemsSource="{Binding DisplayCurrent.AdvisoryAreas}"
+                                      ItemTemplate="{StaticResource TsunamiAreaTemplate}"
+                                      Margin="8,0,8,8" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Tsunami forecast -->
+                <Border Classes="tsunamiSection"
+                        Background="{DynamicResource TsunamiForecastColor}"
+                        IsVisible="{Binding DisplayCurrent.ForecastAreas, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <StackPanel>
+                        <TextBlock Classes="sectionTitle"
+                                   Text="{loc:Localized TsunamiForecast}"
+                                   Foreground="{DynamicResource TsunamiForecastForegroundColor}" />
+                        <ItemsControl ItemsSource="{Binding DisplayCurrent.ForecastAreas}"
+                                      ItemTemplate="{StaticResource TsunamiAreaTemplate}"
+                                      Margin="8,0,8,8" />
+                    </StackPanel>
+                </Border>
+
+                <!-- All warnings cleared -->
+                <Border Classes="tsunamiSection"
+                        Background="{DynamicResource DockTitleBackgroundColor}">
+                    <Border.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="DisplayCurrent.MajorWarningAreas" Converter="{x:Static ObjectConverters.IsNull}" />
+                            <Binding Path="DisplayCurrent.WarningAreas" Converter="{x:Static ObjectConverters.IsNull}" />
+                            <Binding Path="DisplayCurrent.AdvisoryAreas" Converter="{x:Static ObjectConverters.IsNull}" />
+                            <Binding Path="DisplayCurrent.ForecastAreas" Converter="{x:Static ObjectConverters.IsNull}" />
+                        </MultiBinding>
+                    </Border.IsVisible>
+                    <StackPanel Margin="12,10" Spacing="3">
+                        <TextBlock Text="{loc:Localized TsunamiWarningsCleared}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding DisplayCurrent.ExpireAt, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=TsunamiExpiresFormat}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource SubForegroundColor}"
+                                   IsVisible="{Binding DisplayCurrent.ExpireAt, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Observed areas without a forecast -->
+                <Border Classes="tsunamiSection"
+                        Background="{DynamicResource DockTitleBackgroundColor}"
+                        IsVisible="{Binding DisplayCurrent.NoTsunamiAreas, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <StackPanel>
+                        <TextBlock Classes="sectionTitle" Text="{loc:Localized TsunamiNone}" />
+                        <ItemsControl ItemsSource="{Binding DisplayCurrent.NoTsunamiAreas}"
+                                      ItemTemplate="{StaticResource TsunamiAreaTemplate}"
+                                      Margin="8,0,8,8" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{Binding SourceName, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=ConnectedFormat}"
+                           FontSize="11"
+                           Foreground="{DynamicResource SubForegroundColor}"
+                           HorizontalAlignment="Right"
+                           Margin="0,2,0,0"
+                           IsVisible="{Binding SourceName, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- No data states -->
+        <Grid IsVisible="{Binding DisplayCurrent, Converter={x:Static ObjectConverters.IsNull}}">
+            <StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="10"
+                        IsVisible="{Binding ShowFetching}">
+                <TextBlock Classes="icon"
+                           Text="&#xf7a9;"
+                           FontSize="30"
+                           HorizontalAlignment="Center"
+                           Foreground="{DynamicResource SubForegroundColor}" />
+                <TextBlock Text="{loc:Localized Fetching}"
+                           FontSize="13"
+                           HorizontalAlignment="Center"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center" />
+                <ProgressBar Width="180" Height="3" IsIndeterminate="True" />
+            </StackPanel>
+
+            <StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="10"
+                        IsVisible="{Binding ShowFetchError}">
+                <TextBlock Classes="icon"
+                           Text="&#xf7a9;"
+                           FontSize="30"
+                           HorizontalAlignment="Center"
+                           Foreground="{DynamicResource WarningForegroundColor}" />
+                <TextBlock Text="{loc:Localized DataFetchProblem}"
+                           FontSize="13"
+                           HorizontalAlignment="Center"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"
+                           MaxWidth="260" />
+                <Button Content="{loc:Localized Retry}"
+                        Click="Restart_Click"
+                        HorizontalAlignment="Center" />
+            </StackPanel>
+
+            <StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="10"
+                        IsVisible="{Binding IsDisplayReady}">
+                <TextBlock Classes="icon"
+                           Text="&#xe515;"
+                           FontSize="34"
+                           HorizontalAlignment="Center"
+                           Foreground="{DynamicResource SubForegroundColor}" />
+                <TextBlock Text="{loc:Localized TsunamiNotAnnounced}"
+                           FontSize="14"
+                           HorizontalAlignment="Center"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"
+                           MaxWidth="260" />
+                <TextBlock Text="{Binding SourceName, Converter={x:Static loc:LocalizedFormatConverter.Instance}, ConverterParameter=ConnectedFormat}"
+                           FontSize="11"
+                           HorizontalAlignment="Center"
+                           Foreground="{DynamicResource SubForegroundColor}"
+                           IsVisible="{Binding SourceName, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>
