@@ -17,7 +17,7 @@
              x:Name="Root"
              x:DataType="vm:MobileMainViewModel"
              x:CompileBindings="False"
-             Background="{DynamicResource MainBackgroundColor}"
+             Background="{DynamicResource TitleBackgroundColor}"
              Foreground="{DynamicResource MainForegroundColor}">
     <UserControl.Resources>
         <dmconv:RedundancyStatusToStringConverter x:Key="RedundancyStatusToStringConverter" />
@@ -30,8 +30,8 @@
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="MinHeight" Value="56" />
-            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="MinHeight" Value="60" />
+            <Setter Property="Padding" Value="16,10" />
             <Setter Property="CornerRadius" Value="0" />
         </Style>
         <Style Selector="Button.settingsRow:pointerover">
@@ -41,25 +41,63 @@
             <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
             <Setter Property="Opacity" Value="0.82" />
         </Style>
+        <!-- Rounded surface shared by form cards and grouped lists -->
         <Style Selector="Border.settingsCard">
             <Setter Property="Background" Value="{DynamicResource DockBackgroundColor}" />
-            <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Padding" Value="12,12" />
-            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Margin" Value="0,0,0,12" />
         </Style>
         <Style Selector="Border.settingsGroup">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="Background" Value="{DynamicResource DockBackgroundColor}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="ClipToBounds" Value="True" />
+            <Setter Property="Margin" Value="0,0,0,16" />
+        </Style>
+        <!-- Rounded tonal chip behind a row's leading icon -->
+        <Style Selector="Border.iconChip">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.iconChip > TextBlock">
+            <Setter Property="FontFamily" Value="{DynamicResource IconFont}" />
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="Foreground" Value="{DynamicResource MainForegroundColor}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.rowDivider">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource DockTitleBackgroundColor}" />
+            <Setter Property="Margin" Value="16,0,16,0" />
+        </Style>
+        <Style Selector="TextBlock.rowTitle">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.rowChevron">
+            <Setter Property="FontFamily" Value="{DynamicResource IconFont}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource SubForegroundColor}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style Selector="TextBlock.settingsHeading">
             <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{DynamicResource SubForegroundColor}" />
-            <Setter Property="Margin" Value="4,12,4,5" />
+            <Setter Property="Margin" Value="6,16,6,8" />
         </Style>
         <Style Selector="TextBlock.fieldTitle">
-            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontSize" Value="15" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
@@ -80,8 +118,9 @@
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="MinHeight" Value="48" />
-            <Setter Property="Padding" Value="12,10" />
-            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="16,10" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="Button.iconAction">
             <Setter Property="Width" Value="48" />
@@ -126,7 +165,7 @@
 
     <Grid RowDefinitions="Auto,*">
         <Border Background="{DynamicResource TitleBackgroundColor}"
-                BorderBrush="{DynamicResource DockTitleBackgroundColor}"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
                 BorderThickness="0,0,0,1"
                 Padding="8,6">
             <Grid ColumnDefinitions="48,*,48">
@@ -145,7 +184,7 @@
                 </Button>
                 <TextBlock Grid.Column="1"
                            Text="{Binding Settings.PageTitle}"
-                           FontSize="18"
+                           FontSize="20"
                            FontWeight="SemiBold"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"
@@ -173,7 +212,7 @@
             <!-- Mobile settings home -->
             <ScrollViewer IsVisible="{Binding Settings.IsSettingsRoot}"
                           VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="10,6,10,24" Spacing="4">
+                <StackPanel Margin="12,8,12,28" Spacing="0">
                     <TextBlock Text="{loc:Localized MobileSettingsDescription}"
                                FontSize="12"
                                Foreground="{DynamicResource SubForegroundColor}"
@@ -245,54 +284,45 @@
                             <Button Classes="settingsRow"
                                     Command="{Binding Settings.OpenPageCommand}"
                                     CommandParameter="{x:Static vm:MobileSettingsPageKind.General}">
-                                <Grid ColumnDefinitions="40,*,Auto">
-                                    <TextBlock Text="&#xf53f;"
-                                               FontFamily="{DynamicResource IconFont}"
-                                               FontSize="18"
-                                               VerticalAlignment="Center" />
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                    <Border Classes="iconChip">
+                                        <TextBlock Text="&#xf53f;" />
+                                    </Border>
                                     <TextBlock Grid.Column="1"
                                                Text="{loc:Localized SettingsGeneral}"
-                                               FontSize="15"
-                                               VerticalAlignment="Center" />
+                                               Classes="rowTitle" />
                                     <TextBlock Grid.Column="2"
                                                Text="&#xf054;"
-                                               FontFamily="{DynamicResource IconFont}"
-                                               FontSize="13"
-                                               Foreground="{DynamicResource SubForegroundColor}"
-                                               VerticalAlignment="Center" />
+                                               Classes="rowChevron" />
                                 </Grid>
                             </Button>
+                            <Border Classes="rowDivider" />
                             <Button Classes="settingsRow"
                                     Command="{Binding Settings.OpenPageCommand}"
                                     CommandParameter="{x:Static vm:MobileSettingsPageKind.Features}">
-                                <Grid ColumnDefinitions="40,*,Auto">
-                                    <TextBlock Text="&#xf085;"
-                                               FontFamily="{DynamicResource IconFont}"
-                                               FontSize="18"
-                                               VerticalAlignment="Center" />
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                    <Border Classes="iconChip">
+                                        <TextBlock Text="&#xf085;" />
+                                    </Border>
                                     <TextBlock Grid.Column="1"
                                                Text="{loc:Localized SettingsFeatures}"
-                                               FontSize="15"
-                                               VerticalAlignment="Center" />
+                                               Classes="rowTitle" />
                                     <TextBlock Grid.Column="2"
                                                Text="&#xf054;"
-                                               FontFamily="{DynamicResource IconFont}"
-                                               FontSize="13"
-                                               Foreground="{DynamicResource SubForegroundColor}"
-                                               VerticalAlignment="Center" />
+                                               Classes="rowChevron" />
                                 </Grid>
                             </Button>
+                            <Border Classes="rowDivider" />
                             <Button Classes="settingsRow"
                                     Command="{Binding Settings.OpenPageCommand}"
                                     CommandParameter="{x:Static vm:MobileSettingsPageKind.Notifications}">
-                                <Grid ColumnDefinitions="40,*,Auto">
-                                    <TextBlock Text="&#xf0f3;"
-                                               FontFamily="{DynamicResource IconFont}"
-                                               FontSize="18"
-                                               VerticalAlignment="Center" />
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                    <Border Classes="iconChip">
+                                        <TextBlock Text="&#xf0f3;" />
+                                    </Border>
                                     <StackPanel Grid.Column="1" Spacing="2">
                                         <TextBlock Text="{loc:Localized SettingsNotifications}"
-                                                   FontSize="15" />
+                                                   Classes="rowTitle" />
                                         <TextBlock Text="{loc:Localized MobileNotificationChannelMissing}"
                                                    IsVisible="{Binding !AreNotificationChannelsEnabled}"
                                                    Classes="fieldDescription"
@@ -300,70 +330,55 @@
                                     </StackPanel>
                                     <TextBlock Grid.Column="2"
                                                Text="&#xf054;"
-                                               FontFamily="{DynamicResource IconFont}"
-                                               FontSize="13"
-                                               Foreground="{DynamicResource SubForegroundColor}"
-                                               VerticalAlignment="Center" />
+                                               Classes="rowChevron" />
                                 </Grid>
                             </Button>
+                            <Border Classes="rowDivider" />
                             <Button Classes="settingsRow"
                                     Command="{Binding Settings.OpenPageCommand}"
                                     CommandParameter="{x:Static vm:MobileSettingsPageKind.Sound}">
-                                <Grid ColumnDefinitions="40,*,Auto">
-                                    <TextBlock Text="&#xf028;"
-                                               FontFamily="{DynamicResource IconFont}"
-                                               FontSize="18"
-                                               VerticalAlignment="Center" />
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                    <Border Classes="iconChip">
+                                        <TextBlock Text="&#xf028;" />
+                                    </Border>
                                     <TextBlock Grid.Column="1"
                                                Text="{loc:Localized SettingsSound}"
-                                               FontSize="15"
-                                               VerticalAlignment="Center" />
+                                               Classes="rowTitle" />
                                     <TextBlock Grid.Column="2"
                                                Text="&#xf054;"
-                                               FontFamily="{DynamicResource IconFont}"
-                                               FontSize="13"
-                                               Foreground="{DynamicResource SubForegroundColor}"
-                                               VerticalAlignment="Center" />
+                                               Classes="rowChevron" />
                                 </Grid>
                             </Button>
+                            <Border Classes="rowDivider" />
                             <Button Classes="settingsRow"
                                     Command="{Binding Settings.OpenPageCommand}"
                                     CommandParameter="{x:Static vm:MobileSettingsPageKind.Map}">
-                                <Grid ColumnDefinitions="40,*,Auto">
-                                    <TextBlock Text="&#xf279;"
-                                               FontFamily="{DynamicResource IconFont}"
-                                               FontSize="18"
-                                               VerticalAlignment="Center" />
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                    <Border Classes="iconChip">
+                                        <TextBlock Text="&#xf279;" />
+                                    </Border>
                                     <TextBlock Grid.Column="1"
                                                Text="{loc:Localized SettingsMap}"
-                                               FontSize="15"
-                                               VerticalAlignment="Center" />
+                                               Classes="rowTitle" />
                                     <TextBlock Grid.Column="2"
                                                Text="&#xf054;"
-                                               FontFamily="{DynamicResource IconFont}"
-                                               FontSize="13"
-                                               Foreground="{DynamicResource SubForegroundColor}"
-                                               VerticalAlignment="Center" />
+                                               Classes="rowChevron" />
                                 </Grid>
                             </Button>
+                            <Border Classes="rowDivider" />
                             <Button Classes="settingsRow"
                                     Command="{Binding Settings.OpenPageCommand}"
                                     CommandParameter="{x:Static vm:MobileSettingsPageKind.KyoshinMonitor}">
-                                <Grid ColumnDefinitions="40,*,Auto">
-                                    <TextBlock Text="&#xf108;"
-                                               FontFamily="{DynamicResource IconFont}"
-                                               FontSize="18"
-                                               VerticalAlignment="Center" />
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                    <Border Classes="iconChip">
+                                        <TextBlock Text="&#xf108;" />
+                                    </Border>
                                     <TextBlock Grid.Column="1"
                                                Text="{loc:Localized SettingPage_KyoshinMonitor}"
-                                               FontSize="15"
-                                               VerticalAlignment="Center" />
+                                               Classes="rowTitle" />
                                     <TextBlock Grid.Column="2"
                                                Text="&#xf054;"
-                                               FontFamily="{DynamicResource IconFont}"
-                                               FontSize="13"
-                                               Foreground="{DynamicResource SubForegroundColor}"
-                                               VerticalAlignment="Center" />
+                                               Classes="rowChevron" />
                                 </Grid>
                             </Button>
                         </StackPanel>
@@ -378,61 +393,50 @@
                                     <DataTemplate>
                                         <Button Classes="settingsRow"
                                                 Click="OpenAdvancedEntry_Click">
-                                            <Grid ColumnDefinitions="36,*,Auto">
-                                                <TextBlock Text="{Binding Icon}"
-                                                           FontFamily="{DynamicResource IconFont}"
-                                                           FontSize="16"
-                                                           VerticalAlignment="Center" />
+                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                                <Border Classes="iconChip">
+                                                    <TextBlock Text="{Binding Icon}" />
+                                                </Border>
                                                 <TextBlock Grid.Column="1"
                                                            Text="{Binding Title}"
-                                                           FontSize="14"
-                                                           VerticalAlignment="Center"
-                                                           TextWrapping="Wrap" />
+                                                           Classes="rowTitle"
+                                                           FontSize="14" />
                                                 <TextBlock Grid.Column="2"
                                                            Text="&#xf054;"
-                                                           FontFamily="{DynamicResource IconFont}"
-                                                           FontSize="12"
-                                                           Foreground="{DynamicResource SubForegroundColor}"
-                                                           VerticalAlignment="Center" />
+                                                           Classes="rowChevron" />
                                             </Grid>
                                         </Button>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+                            <Border Classes="rowDivider" />
                             <Button Classes="settingsRow" Click="OpenFeedback_Click">
-                                <Grid ColumnDefinitions="36,*,Auto">
-                                    <TextBlock Text="&#xf086;"
-                                               FontFamily="{DynamicResource IconFont}"
-                                               FontSize="16"
-                                               VerticalAlignment="Center" />
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                    <Border Classes="iconChip">
+                                        <TextBlock Text="&#xf086;" />
+                                    </Border>
                                     <TextBlock Grid.Column="1"
                                                Text="{loc:Localized FeedbackTitle}"
-                                               FontSize="14"
-                                               VerticalAlignment="Center" />
+                                               Classes="rowTitle"
+                                               FontSize="14" />
                                     <TextBlock Grid.Column="2"
                                                Text="&#xf054;"
-                                               FontFamily="{DynamicResource IconFont}"
-                                               FontSize="12"
-                                               Foreground="{DynamicResource SubForegroundColor}"
-                                               VerticalAlignment="Center" />
+                                               Classes="rowChevron" />
                                 </Grid>
                             </Button>
+                            <Border Classes="rowDivider" />
                             <Button Classes="settingsRow" Click="OpenVersion_Click">
-                                <Grid ColumnDefinitions="36,*,Auto">
-                                    <TextBlock Text="&#xf0c3;"
-                                               FontFamily="{DynamicResource IconFont}"
-                                               FontSize="16"
-                                               VerticalAlignment="Center" />
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                    <Border Classes="iconChip">
+                                        <TextBlock Text="&#xf0c3;" />
+                                    </Border>
                                     <TextBlock Grid.Column="1"
                                                Text="{loc:Localized MobileVersionTitle}"
-                                               FontSize="14"
-                                               VerticalAlignment="Center" />
+                                               Classes="rowTitle"
+                                               FontSize="14" />
                                     <TextBlock Grid.Column="2"
                                                Text="&#xf054;"
-                                               FontFamily="{DynamicResource IconFont}"
-                                               FontSize="12"
-                                               Foreground="{DynamicResource SubForegroundColor}"
-                                               VerticalAlignment="Center" />
+                                               Classes="rowChevron" />
                                 </Grid>
                             </Button>
                         </StackPanel>

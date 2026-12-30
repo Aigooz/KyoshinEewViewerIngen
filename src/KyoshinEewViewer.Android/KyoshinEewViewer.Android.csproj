@@ -9,8 +9,8 @@
         <SupportedOSPlatformVersion>23</SupportedOSPlatformVersion>
         <Nullable>enable</Nullable>
         <ApplicationId>net.ingen084.kyoshineewviewer</ApplicationId>
-        <ApplicationVersion>10211</ApplicationVersion>
-        <ApplicationDisplayVersion>1.2.11</ApplicationDisplayVersion>
+        <ApplicationVersion>10212</ApplicationVersion>
+        <ApplicationDisplayVersion>1.2.12</ApplicationDisplayVersion>
         <ValidateApplicationDisplayVersion>true</ValidateApplicationDisplayVersion>
         <AndroidPackageFormat>apk</AndroidPackageFormat>
         <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
