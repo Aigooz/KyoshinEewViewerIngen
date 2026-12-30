@@ -1196,11 +1196,6 @@
                                FontSize="12"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource SubForegroundColor}" />
-                    <TextBlock Text="{Binding CheckStatus}"
-                               IsVisible="{Binding CheckStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                               FontSize="12"
-                               TextWrapping="Wrap"
-                               Foreground="{DynamicResource SubForegroundColor}" />
                     <Button Content="{loc:Localized MobileVersionDownload}"
                             Command="{Binding DownloadUpdateCommand}"
                             IsVisible="{Binding CanDownloadUpdate}"

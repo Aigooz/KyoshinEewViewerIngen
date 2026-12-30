@@ -109,10 +109,12 @@
         <Style Selector="control|MarkdownViewer">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="CompactTables" Value="True" />
         </Style>
         <Style Selector="control|MarkdownViewer md|MarkdownTextBlock">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="FontSize" Value="13" />
         </Style>
         <Style Selector="Button.mobileAction">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
